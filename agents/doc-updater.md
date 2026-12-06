@@ -127,7 +127,7 @@ Files to update:
 - Validate code snippets compile
 ```
 
-## Example Project-Specific Codemaps
+## Project-Specific Codemaps
 
 ### Frontend Codemap (docs/CODEMAPS/frontend.md)
 ```markdown

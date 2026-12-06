@@ -2,7 +2,9 @@
 
 ## Available Agents
 
-Located in `~/.claude/agents/`:
+`agents/REGISTRY.md` is the single source of truth; this table is a quick index.
+
+Located in `/Users/horizon/Horizon_agent/agents/` (full roster and model routing: `agents/REGISTRY.md`):
 
 | Agent | Purpose | When to Use |
 |-------|---------|-------------|
@@ -15,6 +17,12 @@ Located in `~/.claude/agents/`:
 | e2e-runner | E2E testing | Critical user flows |
 | refactor-cleaner | Dead code cleanup | Code maintenance |
 | doc-updater | Documentation | Updating docs |
+| python-reviewer | Python review | Flask/Python changes |
+| database-reviewer | SQL/schema review | Migrations, queries, indexes |
+| go-reviewer | Go review | Go changes |
+| go-build-resolver | Go build errors | Go build/vet fails |
+| meeting-secretary-agent | Meeting notes | Meeting capture |
+| agent-reviewer | Agent roster review | Agent md changes |
 
 ## Immediate Agent Usage
 

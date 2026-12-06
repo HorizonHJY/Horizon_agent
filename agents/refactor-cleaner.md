@@ -189,7 +189,7 @@ components/Button.tsx (with variant prop)
 }
 ```
 
-## Example Project-Specific Rules
+## Project-Specific Rules
 
 **CRITICAL - NEVER REMOVE:**
 - Privy authentication code

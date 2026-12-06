@@ -31,7 +31,7 @@ Subagents are **ephemeral sessions**, not configured agents. Each spawn can over
 | `agents/doc-updater.md` | Docs and codemaps | Read, Write, Edit, Bash, Grep, Glob | opus | Docs drift after a change |
 | `agents/go-reviewer.md` | Go review | Read, Grep, Glob, Bash | opus | Go changes |
 | `agents/go-build-resolver.md` | Go build errors | Read, Write, Edit, Bash, Grep, Glob | opus | Go build/vet fails |
-| `agents/meeting-secretary-agent.md` | Meeting notes | per file | per file | Meeting capture |
+| `agents/meeting-secretary-agent.md` | Meeting notes | Read | sonnet | Meeting capture |
 | `agents/agent-reviewer.md` | Reviews the agent roster | Read, Grep, Glob, Bash | fable | Agent md changes, roster audit |
 
 ## 3. Model routing policy
@@ -47,6 +47,10 @@ Rules:
 - Review and implementation must not be the same model when the change touches auth, money, data, or permissions.
 - Fable's quota is the constraint; queue non-urgent reviews after the 5-hour reset.
 - Record the actual author model in the final report.
+
+### Claude Code alias note
+
+Most persona files use `model: opus`. In Claude Code that is a valid alias. In OpenClaw the tier comes from the table above; `opus` in frontmatter is not an OpenClaw model id and must not be passed to `sessions_spawn`. Only `agent-reviewer.md` uses a full OpenClaw id (`anthropic/claude-fable-5-1`).
 
 ## 4. Loading a persona in OpenClaw
 

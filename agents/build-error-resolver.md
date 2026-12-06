@@ -261,7 +261,7 @@ export const MyComponent = () => <div />
 export const someConstant = 42
 ```
 
-## Example Project-Specific Build Issues
+## Project-Specific Build Issues
 
 ### Next.js 15 + React 19 Compatibility
 ```typescript

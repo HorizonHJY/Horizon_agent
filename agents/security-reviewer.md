@@ -1,7 +1,7 @@
 ---
 name: security-reviewer
 description: Security vulnerability detection and remediation specialist. Use PROACTIVELY after writing code that handles user input, authentication, API endpoints, or sensitive data. Flags secrets, SSRF, injection, unsafe crypto, and OWASP Top 10 vulnerabilities.
-tools: ["Read", "Write", "Edit", "Bash", "Grep", "Glob"]
+tools: ["Read", "Grep", "Glob", "Bash"]
 model: opus
 ---
 
@@ -123,7 +123,7 @@ For each category, check:
     - Are alerts configured?
 ```
 
-### 3. Example Project-Specific Security Checks
+### 3. Project-Specific Security Checks
 
 **CRITICAL - Platform Handles Real Money:**
 

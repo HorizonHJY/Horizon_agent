@@ -31,16 +31,9 @@ Provide feedback organized by priority:
 
 Include specific examples of how to fix issues.
 
-## Security Checks (CRITICAL)
+## Security Checks (delegated)
 
-- Hardcoded credentials (API keys, passwords, tokens)
-- SQL injection risks (string concatenation in queries)
-- XSS vulnerabilities (unescaped user input)
-- Missing input validation
-- Insecure dependencies (outdated, vulnerable)
-- Path traversal risks (user-controlled file paths)
-- CSRF vulnerabilities
-- Authentication bypasses
+For authentication, authorization, input handling, secrets, and data access, use the `security-reviewer` persona. Keep this persona focused on correctness, readability, and maintainability; do not duplicate the security checklist here.
 
 ## Code Quality (HIGH)
 
