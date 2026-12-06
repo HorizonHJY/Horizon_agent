@@ -33,6 +33,9 @@ Subagents are **ephemeral sessions**, not configured agents. Each spawn can over
 | `agents/go-build-resolver.md` | Go build errors | Read, Write, Edit, Bash, Grep, Glob | opus | Go build/vet fails |
 | `agents/meeting-secretary-agent.md` | Meeting notes | Read | sonnet | Meeting capture |
 | `agents/agent-reviewer.md` | Reviews the agent roster | Read, Grep, Glob, Bash | fable | Agent md changes, roster audit |
+| `agents/requirements-analyst.md` | Turns a request into testable requirements and questions | Read, Grep, Glob | sonnet | Before any plan |
+| `agents/implementer.md` | Executes an approved plan | Read, Write, Edit, Bash, Grep, Glob | codex | After approval |
+| `agents/cfo.md` | End-of-day process and cost review | Read, Grep, Glob, Bash | fable | Daily EOD |
 
 ## 3. Model routing policy
 
@@ -68,3 +71,14 @@ This keeps the md files as portable prompts usable by Claude Code and by OpenCla
 - Every change comes with: reason, trade-off, and the exact diff.
 - Horizon confirms before the edit is applied.
 - After confirmation: edit, commit with why, and update this registry if the role/model mapping changed.
+
+
+## 6. Working pipeline (2026-12-06)
+
+The default task pipeline lives in `WORKFLOW.md`:
+
+main intake → requirements-analyst (Sonnet) → Horizon approval → planner
+(Sonnet) → implementer (Codex) → code-reviewer (Sonnet) → main deploys →
+cfo (Fable) at end of day.
+
+Each stage uses its own persona; do not merge the roles into one prompt.
