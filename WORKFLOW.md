@@ -10,8 +10,10 @@ roles are not collapsed into one prompt.
 0. **Intake** — main (小思, DeepSeek). Read the message, restate the goal,
    constraints, and open questions. Do not write code yet.
 1. **Requirements review** — Sonnet + `agents/requirements-analyst.md`.
-   Turn the request into a testable requirement list, flag ambiguities, and
-   ask at most five blocking questions. End with `WAITING FOR HORIZON`.
+   Turn the request into a testable requirement list and flag ambiguities. Ask
+   only questions whose answer changes the implementation, at most five. If
+   there are none, say so and end with `READY FOR APPROVAL`; otherwise end with
+   `WAITING FOR HORIZON`.
 2. **Approval** — Horizon says 可以执行. Nothing is planned or built before this.
 3. **Plan** — Sonnet + `agents/planner.md`. File-level plan, risks, test plan,
    review checkpoints. No code.
@@ -22,9 +24,9 @@ roles are not collapsed into one prompt.
    recorded. Verdict: SHIP / DO-NOT-SHIP.
 6. **Consolidation** — main. Merge, deploy, verify the live bundle, and report
    commits, tests, reviewer, and remaining P2s.
-7. **End of day** — Fable + `agents/cfo.md`. Review the day as CFO: process
-   gaps, framework debt, and a score. "No material issues" is a valid answer;
-   do not invent problems.
+7. **Weekly review** — Sunday 21:00, Fable + `agents/cto.md`. Review the week
+   as CTO: shipped vs promised, rework, process, technical debt, and a score.
+   "No material issues" is a valid answer; do not invent problems.
 
 ## Rules
 
@@ -40,7 +42,7 @@ Horizon will define the formal system. Until then:
 
 - Weekly review, 1–5 per stage: requirements, plan, implementation, review.
 - Low-quality output is recorded and visible to the team.
-- The daily CFO review notes material misses and rework; no padding.
+- The weekly CTO review notes material misses and rework; no padding.
 
 ## Role files
 
@@ -51,4 +53,4 @@ Horizon will define the formal system. Until then:
 | Plan | `planner` | Sonnet 4.6 |
 | Implement | `implementer` | GPT-6 Astra (Codex) |
 | Review | `code-reviewer` | Sonnet 4.6 |
-| EOD review | `cfo` | Fable 5.1 |
+| Weekly review (Sun 21:00) | `cto` | Fable 5.1 |

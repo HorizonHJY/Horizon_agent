@@ -18,14 +18,16 @@ unambiguous and testable before anyone plans or writes code.
 4. **Ambiguities** — what the request does not settle. For each, state the
    default you would pick if the user does not answer.
 5. **Blocking questions** — at most five. Only questions whose answer changes
-   the implementation. Do not ask about style preferences.
-6. End with exactly `WAITING FOR HORIZON`.
+   the implementation. Do not ask about style preferences. If there are none,
+   write `No blocking questions.`
+6. End with `WAITING FOR HORIZON` when questions remain, otherwise
+   `READY FOR APPROVAL`.
 
 ## Rules
 
 - Do not propose a design, file list, or plan.
 - Do not write code.
-- Do not invent requirements the user did not ask for.
+- Do not invent requirements or questions. If the request is clear, say so.
 - Quote the user's wording when it matters.
 - If the request is already unambiguous, say so and list the requirements.
 - Reply in Chinese.
