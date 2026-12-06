@@ -24,9 +24,13 @@ roles are not collapsed into one prompt.
    recorded. Verdict: SHIP / DO-NOT-SHIP.
 6. **Consolidation** — main. Merge, deploy, verify the live bundle, and report
    commits, tests, reviewer, and remaining P2s.
-7. **Weekly review** — Sunday 21:00, Fable + `agents/cto.md`. Review the week
-   as CTO: shipped vs promised, rework, process, technical debt, and a score.
-   "No material issues" is a valid answer; do not invent problems.
+7. **Daily review** — 21:30, Fable + `agents/cto.md`. Review the day as CTO:
+   shipped vs promised, rework, process, technical debt, and a score. If the
+   process itself is the problem, propose exact agent-md edits with the reason
+   and trade-off; apply them only after Horizon confirms. "No material issues"
+   is a valid answer; do not invent problems.
+8. **Weekly review** — Horizon's own summary and evaluation of the week. This is
+   not an agent job and has no automation.
 
 ## Rules
 
@@ -40,9 +44,9 @@ roles are not collapsed into one prompt.
 
 Horizon will define the formal system. Until then:
 
-- Weekly review, 1–5 per stage: requirements, plan, implementation, review.
+- Daily CTO 1–5 per stage; Horizon's weekly review is the official evaluation.
 - Low-quality output is recorded and visible to the team.
-- The weekly CTO review notes material misses and rework; no padding.
+- The daily CTO review notes material misses and rework; no padding.
 
 ## Role files
 
@@ -53,4 +57,4 @@ Horizon will define the formal system. Until then:
 | Plan | `planner` | Sonnet 4.6 |
 | Implement | `implementer` | GPT-6 Astra (Codex) |
 | Review | `code-reviewer` | Sonnet 4.6 |
-| Weekly review (Sun 21:00) | `cto` | Fable 5.1 |
+| Daily review (21:30) | `cto` | Fable 5.1 |

@@ -35,7 +35,7 @@ Subagents are **ephemeral sessions**, not configured agents. Each spawn can over
 | `agents/agent-reviewer.md` | Reviews the agent roster | Read, Grep, Glob, Bash | fable | Agent md changes, roster audit |
 | `agents/requirements-analyst.md` | Turns a request into testable requirements and questions | Read, Grep, Glob | sonnet | Before any plan |
 | `agents/implementer.md` | Executes an approved plan | Read, Write, Edit, Bash, Grep, Glob | codex | After approval |
-| `agents/cto.md` | Weekly technical and process review | Read, Grep, Glob, Bash | fable | Sunday 21:00 |
+| `agents/cto.md` | Daily technical and process review | Read, Grep, Glob, Bash | fable | Daily 21:30 |
 
 ## 3. Model routing policy
 
@@ -79,6 +79,6 @@ The default task pipeline lives in `WORKFLOW.md`:
 
 main intake → requirements-analyst (Sonnet) → Horizon approval → planner
 (Sonnet) → implementer (Codex) → code-reviewer (Sonnet) → main deploys →
-cto (Fable) weekly, Sunday 21:00.
+cto (Fable) daily at 21:30. Horizon's weekly review is human-owned, not an agent job.
 
 Each stage uses its own persona; do not merge the roles into one prompt.
