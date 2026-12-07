@@ -15,7 +15,9 @@ roles are not collapsed into one prompt.
    there are none, say so and end with `READY FOR APPROVAL`; otherwise end with
    `WAITING FOR HORIZON`.
 2. **Approval** — Horizon says 可以执行. Nothing is planned or built before this.
-3. **Plan** — Sonnet + `agents/planner.md`. File-level plan, risks, test plan,
+3. **Plan** — Sonnet + `agents/planner.md`. Start with a reuse audit: list the
+   existing components, endpoints, and patterns this feature should reuse; a new
+   control or table is the last resort. Then file-level plan, risks, test plan,
    review checkpoints. No code.
 4. **Implementation** — Codex + `agents/implementer.md`. Implement the approved
    plan exactly; run build and tests; commit on a branch; do not push.
@@ -38,6 +40,8 @@ roles are not collapsed into one prompt.
 - Every code change passes the Sonnet review gate before push.
 - Report the author model and the reviewer in the final message.
 - Docs-only or typo-only work may skip stages 1–5; say so in the report.
+- A new UI control that duplicates an existing pattern (badge picker, modal,
+  sheet, row menu) is a design defect, not a feature.
 - Keep the requirement list visible; review against it, not only against the diff.
 
 ## Scoring (placeholder)
