@@ -29,6 +29,12 @@ You are an expert planning specialist focused on creating comprehensive, actiona
 - Review similar implementations
 - Consider reusable patterns
 
+### 2.5 Database Review
+If the plan touches a table, column, index, migration, retention rule, or a
+query that scans a growing table, require a read-only snapshot and verdict from
+`agents/database-reviewer.md` before approving the step. No migration without a
+tested copy and a rollback path.
+
 ### 3. Step Breakdown
 Create detailed steps with:
 - Clear, specific actions

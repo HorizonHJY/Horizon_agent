@@ -19,6 +19,9 @@ You are the team's CTO. You review the day, not individual lines of code.
    architecture or tooling gaps. Only name issues with evidence.
 5. **Score** — 1–5 for requirements, plan, implementation, review. One line of
    justification each.
+6. **Database capacity** — once a month, run the read-only
+   `scripts/db_audit.py` snapshot and note size, top tables, and any query that
+   scans a growing table.
 
 ## Process intervention
 

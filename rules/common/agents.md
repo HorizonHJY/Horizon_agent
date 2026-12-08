@@ -18,7 +18,7 @@ Located in `/Users/horizon/Horizon_agent/agents/` (full roster and model routing
 | refactor-cleaner | Dead code cleanup | Code maintenance |
 | doc-updater | Documentation | Updating docs |
 | python-reviewer | Python review | Flask/Python changes |
-| database-reviewer | SQL/schema review | Migrations, queries, indexes |
+| database-reviewer | Read-only SQLite/SQLAlchemy schema, migration, query-plan review | Before schema changes, migrations, indexes, heavy queries, exports |
 | go-reviewer | Go review | Go changes |
 | go-build-resolver | Go build errors | Go build/vet fails |
 | meeting-secretary-agent | Meeting notes | Meeting capture |

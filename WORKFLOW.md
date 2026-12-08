@@ -13,17 +13,21 @@ roles are not collapsed into one prompt.
    Turn the request into a testable requirement list and flag ambiguities. Ask
    only questions whose answer changes the implementation, at most five. If
    there are none, say so and end with `READY FOR APPROVAL`; otherwise end with
-   `WAITING FOR HORIZON`.
+   `WAITING FOR HORIZON`. When the request touches tables, columns, indexes,
+   migrations, retention, or a growing query, include a DB impact section and
+   ask `agents/database-reviewer.md` for a read-only snapshot.
 2. **Approval** — Horizon says 可以执行. Nothing is planned or built before this.
 3. **Plan** — Sonnet + `agents/planner.md`. Start with a reuse audit: list the
    existing components, endpoints, and patterns this feature should reuse; a new
    control or table is the last resort. Then file-level plan, risks, test plan,
-   review checkpoints. No code.
+   review checkpoints. No code. Any schema or migration step needs a read-only
+   snapshot and verdict from `agents/database-reviewer.md` first.
 4. **Implementation** — Codex + `agents/implementer.md`. Implement the approved
    plan exactly; run build and tests; commit on a branch; do not push.
 5. **Review** — Sonnet + `agents/code-reviewer.md`, isolated context. Review the
    diff against the plan and the original requirements. P1 must be fixed; P2 is
-   recorded. Verdict: SHIP / DO-NOT-SHIP.
+   recorded. Verdict: SHIP / DO-NOT-SHIP. A diff touching models, migrations, or
+   raw SQL also goes to `agents/database-reviewer.md`.
 6. **Consolidation** — main. Merge, deploy, verify the live bundle, and report
    commits, tests, reviewer, and remaining P2s.
 7. **Daily review** — 21:30, Fable + `agents/cto.md`. Review the day as CTO:

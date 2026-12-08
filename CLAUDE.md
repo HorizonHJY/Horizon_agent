@@ -151,13 +151,11 @@ Agents are specialized personas that Claude adopts for specific development task
 - **Tools:** Read, Grep, Glob, Bash
 
 #### 6. **database-reviewer** (`agents/database-reviewer.md`)
-**When to Use:** PostgreSQL/Supabase database work
-- Query optimization (EXPLAIN ANALYZE)
-- Schema design review
-- Row Level Security (RLS) policies
-- Index optimization
-- Concurrency and deadlock prevention
-- Connection pooling configuration
+**When to Use:** Schema changes, migrations, indexes, or heavy queries (read-only)
+- SQLite schema and data-shape review
+- Migration safety and rollback
+- Query plans and index coverage (EXPLAIN QUERY PLAN on a copy)
+- Row growth, database size, lock/busy behavior
 - **Model:** Opus
 - **Tools:** Read, Grep, Glob, Bash
 
@@ -755,7 +753,7 @@ Rules are enforced during agent reviews:
 | General code review | `code-reviewer` | Use for all projects |
 | Python code review | `python-reviewer` | **REQUIRED** for Python |
 | Security scan | `security-reviewer` | Use for all projects |
-| Database optimization | `database-reviewer` | Use for DB work |
+| Database review | `database-reviewer` | **REQUIRED** for schema, migration, index or query-plan changes |
 | TypeScript errors | `build-error-resolver` | Auto-invoked on build errors |
 | E2E testing | `e2e-runner` | Use for integration tests |
 | TDD guidance | `tdd-guide` | Use for test-first development |
@@ -798,7 +796,7 @@ Python Development:
 
 Backend Development:
   ├─ backend-patterns/     → REST API, database, auth
-  └─ database-reviewer     → Query optimization, RLS
+  └─ database-reviewer     → SQLite schema, migrations, query plans (read-only)
 
 Frontend Development:
   ├─ frontend-patterns/    → Components, state, a11y

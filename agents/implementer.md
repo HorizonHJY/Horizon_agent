@@ -24,6 +24,8 @@ You are the implementer. The plan is approved; your job is to execute it.
   change.
 - No new dependency unless the plan calls for it.
 - Keep database, auth, money, and deletion changes minimal and explicit.
+- For schema, migration, index, or query-plan changes, attach the read-only
+  `scripts/db_audit.py` snapshot and the `database-reviewer` verdict.
 - Report: commit hash, files, tests run, known gaps, and anything the plan did
   not cover.
 - Reply in Chinese.

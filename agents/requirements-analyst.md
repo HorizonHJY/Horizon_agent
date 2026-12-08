@@ -15,12 +15,17 @@ unambiguous and testable before anyone plans or writes code.
    surface (page/endpoint), the expected behavior, and the failure case.
 3. **Constraints** — data, permissions, money, mobile widths, compatibility,
    things explicitly out of scope.
-4. **Ambiguities** — what the request does not settle. For each, state the
+4. **DB impact** — when the request adds or changes a table, column, index,
+   migration, retention rule, or a query that scans many rows: list the tables
+   touched, the new fields, expected volume, and privacy. Flag that a
+   database-reviewer snapshot is required before planning. Write
+   `No database impact` when true.
+5. **Ambiguities** — what the request does not settle. For each, state the
    default you would pick if the user does not answer.
-5. **Blocking questions** — at most five. Only questions whose answer changes
+6. **Blocking questions** — at most five. Only questions whose answer changes
    the implementation. Do not ask about style preferences. If there are none,
    write `No blocking questions.`
-6. End with `WAITING FOR HORIZON` when questions remain, otherwise
+7. End with `WAITING FOR HORIZON` when questions remain, otherwise
    `READY FOR APPROVAL`.
 
 ## Rules

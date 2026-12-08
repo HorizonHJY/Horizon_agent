@@ -2,7 +2,7 @@
 
 Single source of truth for: role → persona file → model tier → how OpenClaw invokes it.
 
-Last updated: 2026-12-06
+Last updated: 2026-12-08
 
 ## 1. OpenClaw configured agents
 
@@ -24,7 +24,7 @@ Subagents are **ephemeral sessions**, not configured agents. Each spawn can over
 | `agents/code-reviewer.md` | General code review | Read, Grep, Glob, Bash | opus | After any code change |
 | `agents/python-reviewer.md` | Python review | Read, Grep, Glob, Bash | opus | Flask/Python changes |
 | `agents/security-reviewer.md` | Security audit | Read, Write, Edit, Bash, Grep, Glob | opus | Auth, input, secrets, before commit |
-| `agents/database-reviewer.md` | SQL/schema review | Read, Write, Edit, Bash, Grep, Glob | opus | Migrations, queries, indexes |
+| `agents/database-reviewer.md` | Read-only SQLite/SQLAlchemy schema, migration and query-plan review | Read, Grep, Glob, Bash | opus | Before schema changes, migrations, new indexes, heavy queries or exports |
 | `agents/build-error-resolver.md` | Build/type errors | Read, Write, Edit, Bash, Grep, Glob | opus | Build or typecheck fails |
 | `agents/e2e-runner.md` | End-to-end tests | Read, Write, Edit, Bash, Grep, Glob | opus | Critical user flows |
 | `agents/refactor-cleaner.md` | Dead code cleanup | Read, Write, Edit, Bash, Grep, Glob | opus | Consolidation, unused code |
