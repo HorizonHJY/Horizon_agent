@@ -2,17 +2,31 @@
 
 Single source of truth for: role → persona file → model tier → how OpenClaw invokes it.
 
+**Source-of-truth rule:** every agent persona lives in `agents/`. No inline
+personas, no agent files outside this repo. A new agent needs a persona file, a
+row in this registry, and a Fable review via `agent-reviewer.md` before first
+use. The main agent must pass the persona path in every spawn brief.
+
 Last updated: 2026-12-08
 
 ## 1. OpenClaw configured agents
 
-Actual `agents.entries` in `~/.openclaw/openclaw.json`:
+Actual `agents.entries` in `~/.openclaw/openclaw.json`. Each entry below points
+at a persona file in this repo; `main` is the orchestrator and has no persona.
 
-| Agent id | Model (config) | Runtime | Notes |
+| Agent id | Persona | Model (config) | Notes |
 |---|---|---|---|
-| `main` | `anthropic/claude-opus-4-7` (primary; fallbacks `deepseek/deepseek-v4-pro`, `deepseek/deepseek-v4-flash`) | `claude-cli` | The only configured agent. Sessions may override the model (this chat currently runs `deepseek/deepseek-v4-flash`). |
+| `main` | — | `anthropic/claude-opus-4-7` (fallbacks `deepseek/deepseek-v4-pro`, `deepseek/deepseek-v4-flash`) | Orchestrator. Sessions may override the model. |
+| `architect` | `agents/architect.md` | `anthropic/claude-fable-5-1` | Design and trade-offs. |
+| `reviewer` | `agents/agent-reviewer.md` | `anthropic/claude-fable-5-1` | Reviews the roster and agent md changes. |
+| `implementer` | `agents/implementer.md` | `anthropic/claude-sonnet-4-6` | Approved-plan execution. |
+| `fable-dev` | `agents/implementer.md` | `anthropic/claude-fable-5-1` | Fable fallback for implementation. |
+| `code-reviewer` | `agents/code-reviewer.md` | `anthropic/claude-sonnet-4-6` | Isolated diff review before commit. |
+| `database-reviewer` | `agents/database-reviewer.md` | `anthropic/claude-opus-4-7` | Read-only schema, migration and query-plan review. |
 
-Subagents are **ephemeral sessions**, not configured agents. Each spawn can override the model. That is why the team below is a set of persona files plus a routing policy, not fourteen OpenClaw agents.
+Subagents are **ephemeral sessions**, not configured agents. A spawn may
+override the model. The persona is selected by the `agents/` path in the brief,
+so a configured entry is only an entry point, not a role definition.
 
 ## 2. Personas in this repo
 
