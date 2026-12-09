@@ -200,6 +200,20 @@ spawn will fail or silently route to the wrong model.
   CSS-only change; no Sonnet review was run at Horizon's request. 83 frontend
   tests and build pass.
 
+### 2026-12-09 — Pin chat under topbar for the iOS keyboard (1.0.26)
+
+- `a7bfd4a` + `80f91ee` + `eab5bc6`. The open mobile chat pane is now
+  `position: fixed` under the topbar; `useScrollLock` locks the document while
+  the chat is open; `--kbh` lifts the pane. Removed the `dvh + --kbh`
+  double-count and moved the 8px gap from the pane to `.fr-compose`, so the
+  input sits 8px above the keyboard rather than 20px.
+- Simulated iPhone: pane top stays at 60px, back button/avatar do not move,
+  `scrollTo(0,200)` leaves scrollY 0, composer bottom 8px above the keyboard;
+  plus panel and new-message pill still fit. Desktop 1440 unchanged.
+- Sonnet **PASS WITH P2**; the `dvh` double-count P2 is fixed. The remaining
+  P2 is the per-event `matchMedia()` allocation in the visualViewport handler
+  and the hidden friend-reminder banner under the fixed pane.
+
 ## 4. Recurring lessons
 
 - **UI placement is a requirement.** The What's-new card and the version card
@@ -216,7 +230,7 @@ spawn will fail or silently route to the wrong model.
   about six hours; the fix was one line. Prefer a real interaction check over a
   larger test count.
 
-## 5. Current progress (live 1.0.25)
+## 5. Current progress (live 1.0.26)
 
 Shipped and verified:
 
@@ -241,6 +255,8 @@ Shipped and verified:
   surface, and PWA auto-refresh once per new build (1.0.23).
 - iPhone chat safe area and expired-session re-login fix (1.0.24).
 - iPhone safe-area lift clamped to 8px (1.0.25).
+- Mobile chat pinned under the topbar with page scroll locked for the iOS
+  keyboard; composer 8px above the keyboard (1.0.26).
 - PWA verified working by Horizon on 2026-12-09.
 - Zodiac badge optional visibility is already implemented: `zodiac_visible` on
   the user, a Profile toggle, and public responses omit the zodiac when false.
@@ -251,9 +267,9 @@ Pending / decisions:
 - **Verify on a real installed PWA** after 1.0.23: iOS Safari home-screen and
   Android Chrome home-screen should auto-refresh after a deploy without a
   full app quit.
-- **Verify the chat safe area on a notch iPhone** after 1.0.25; the composer
-  should lift about 8px, not the full inset, and the other 11 `env()` sites
-  should still look right.
+- **Verify the chat safe area on a notch iPhone** after 1.0.26; the composer
+  should lift about 8px, the topbar/back button must stay put when the keyboard
+  opens, and the other 11 `env()` sites should still look right.
 - Password-dump exposure from `_data/users.json.migrated` is treated as test
   credentials by Horizon (2026-12-09); no rotation required. The file is
   removed from the current tree.
