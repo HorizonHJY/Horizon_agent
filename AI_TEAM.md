@@ -115,6 +115,20 @@ spawn will fail or silently route to the wrong model.
   position is measured but not asserted, and six PNGs were committed under
   `Doc/fix-shots/20261209/`.
 
+### 2026-12-09 — Home feature polls (1.0.20)
+
+- `9dfa8bb` + P2 fix `e8d0e94`. Fable implementation.
+- Database reviewer **PASS WITH P2** (schema, partial unique indexes,
+  transactions and concurrency checked); Sonnet **PASS WITH P2** (auth, vote
+  integrity, UI and i18n checked). 12 backend tests, 72 frontend tests, build.
+- Only `horizon` creates/closes/deletes; one active poll; three fixed options
+  plus Other; one vote per user; a custom option becomes votable and counts as
+  its author's vote; counts stay hidden before voting; the card collapses after
+  voting and expands to results.
+- P2 fixes applied: the real total is not returned before voting, and the
+  submit lock is released on request failure. Remaining P2s are recorded in the
+  project log (invalid option status code, admin list N+1, Unicode dedupe).
+
 ## 4. Recurring lessons
 
 - **UI placement is a requirement.** The What's-new card and the version card
@@ -131,7 +145,7 @@ spawn will fail or silently route to the wrong model.
   about six hours; the fix was one line. Prefer a real interaction check over a
   larger test count.
 
-## 5. Current progress (live 1.0.19)
+## 5. Current progress (live 1.0.20)
 
 Shipped and verified:
 
@@ -144,6 +158,8 @@ Shipped and verified:
 - Chat `+` panel upward animation and Enter no longer sends (1.0.18).
 - Mobile Market rail moved under the daily card, with a horizontal snap strip;
   nav groups renamed to 找乐子 / 聚会小游戏 / 实用小工具 (1.0.19).
+- Home feature polls for signed-in members, with horizon-only creation and a
+  collapsed result after voting (1.0.20).
 - PWA verified working by Horizon on 2026-12-09.
 - Zodiac badge optional visibility is already implemented: `zodiac_visible` on
   the user, a Profile toggle, and public responses omit the zodiac when false.
@@ -151,9 +167,6 @@ Shipped and verified:
 Pending / decisions:
 
 - `AI_TEAM.md` created (this file).
-- Feature voting on Home: requirements draft sent; waiting for Horizon to
-  confirm the five defaults (role, one active poll, custom-option vote, results
-  visibility, admin lifecycle).
 - Codex OAuth expires 2026-12-10; confirm renewal.
 - Exact model ids for "Opus 5.5 / Sonnet 5.5 / GPT-6.2 Sol" are unresolved.
 - **Not doing:** super-admin label as a wearable badge; non-product-chat Meetup
