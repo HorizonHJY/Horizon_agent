@@ -180,6 +180,17 @@ spawn will fail or silently route to the wrong model.
   proves detection, one reload, no loop, typed-text safety and two deployments,
   but iOS/Android home-screen caching cannot be reproduced locally.
 
+### 2026-12-09 — iPhone chat safe area and expired-session re-login (1.0.24)
+
+- iPhone chat safe area: `10d46ea`. Added `viewport-fit=cover` and
+  `padding-bottom: env(safe-area-inset-bottom, 0px)` to the open mobile chat
+  pane, so the composer and + panel clear the home-indicator curve. Sonnet
+  **PASS WITH P2**: the viewport change activates 11 previously dormant
+  `env()` sites; spot-check those on a notch iPhone.
+- Expired-session re-login: `869bb1a`. The session-expired modal now clears the
+  stale `user` before navigating to `/login`, so `PublicOnlyRoute` no longer
+  bounces back to `/home`. Sonnet **PASS** with React batching verified.
+
 ## 4. Recurring lessons
 
 - **UI placement is a requirement.** The What's-new card and the version card
@@ -196,7 +207,7 @@ spawn will fail or silently route to the wrong model.
   about six hours; the fix was one line. Prefer a real interaction check over a
   larger test count.
 
-## 5. Current progress (live 1.0.23)
+## 5. Current progress (live 1.0.24)
 
 Shipped and verified:
 
@@ -219,6 +230,7 @@ Shipped and verified:
   editing (1.0.22).
 - Chat composer + panel move together, mobile chat full-screen with a distinct
   surface, and PWA auto-refresh once per new build (1.0.23).
+- iPhone chat safe area and expired-session re-login fix (1.0.24).
 - PWA verified working by Horizon on 2026-12-09.
 - Zodiac badge optional visibility is already implemented: `zodiac_visible` on
   the user, a Profile toggle, and public responses omit the zodiac when false.
@@ -229,6 +241,9 @@ Pending / decisions:
 - **Verify on a real installed PWA** after 1.0.23: iOS Safari home-screen and
   Android Chrome home-screen should auto-refresh after a deploy without a
   full app quit.
+- **Verify the chat safe area on a notch iPhone** after 1.0.24; check the
+  composer is above the home indicator and the other 11 `env()` sites still
+  look right.
 - Password-dump exposure from `_data/users.json.migrated` is treated as test
   credentials by Horizon (2026-12-09); no rotation required. The file is
   removed from the current tree.
