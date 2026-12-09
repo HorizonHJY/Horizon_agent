@@ -103,6 +103,18 @@ spawn will fail or silently route to the wrong model.
 - Meetup label `1.0.16` was a copy-only change (`见面交易` → `预约时间`); no
   code review was required.
 
+### 2026-12-09 — Mobile rail and nav labels (1.0.19)
+
+- `3e78013`, Fable implementation, Sonnet **PASS WITH P2**. At ≤600px the
+  Market rail now sits after DailyCard and before quick access; desktop keeps
+  the rail after the feature cards. The mobile rail is a horizontal
+  scroll-snap strip showing about 1.61 cards, with no page-level overflow.
+- Nav groups renamed: 趣玩 → 找乐子, 游戏 → 聚会小游戏, 工具 → 实用小工具;
+  English Fun / Party Games / Utilities. Routes and page titles unchanged.
+- P2s recorded: the Playwright check is not wired into `npm test`, the swipe
+  position is measured but not asserted, and six PNGs were committed under
+  `Doc/fix-shots/20261209/`.
+
 ## 4. Recurring lessons
 
 - **UI placement is a requirement.** The What's-new card and the version card
@@ -119,7 +131,7 @@ spawn will fail or silently route to the wrong model.
   about six hours; the fix was one line. Prefer a real interaction check over a
   larger test count.
 
-## 5. Current progress (live 1.0.18)
+## 5. Current progress (live 1.0.19)
 
 Shipped and verified:
 
@@ -130,6 +142,8 @@ Shipped and verified:
 - Friend-chat white screen fixed (1.0.17).
 - My Listings status/date order and date-only display (1.0.18).
 - Chat `+` panel upward animation and Enter no longer sends (1.0.18).
+- Mobile Market rail moved under the daily card, with a horizontal snap strip;
+  nav groups renamed to 找乐子 / 聚会小游戏 / 实用小工具 (1.0.19).
 - PWA verified working by Horizon on 2026-12-09.
 - Zodiac badge optional visibility is already implemented: `zodiac_visible` on
   the user, a Profile toggle, and public responses omit the zodiac when false.
@@ -137,6 +151,9 @@ Shipped and verified:
 Pending / decisions:
 
 - `AI_TEAM.md` created (this file).
+- Feature voting on Home: requirements draft sent; waiting for Horizon to
+  confirm the five defaults (role, one active poll, custom-option vote, results
+  visibility, admin lifecycle).
 - Codex OAuth expires 2026-12-10; confirm renewal.
 - Exact model ids for "Opus 5.5 / Sonnet 5.5 / GPT-6.2 Sol" are unresolved.
 - **Not doing:** super-admin label as a wearable badge; non-product-chat Meetup
