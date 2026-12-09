@@ -129,6 +129,26 @@ spawn will fail or silently route to the wrong model.
   submit lock is released on request failure. Remaining P2s are recorded in the
   project log (invalid option status code, admin list N+1, Unicode dedupe).
 
+### 2026-12-09 — Security hardening, backend CI, certificate sentinel (1.0.21)
+
+- Origin certificate renewed: `notAfter` is now 2027-03-09; the previously
+  disabled `certbot-renew.timer` is enabled (next run 2026-12-10 10:03 UTC).
+  A daily workflow now fails if the origin certificate has fewer than 14 days
+  left or the timer is disabled.
+- Passwords are stored with werkzeug scrypt hashes; legacy plaintext rows are
+  re-hashed on the next successful login. The plaintext reveal endpoint is
+  gone, download-db is horizon-only, and SECRET_KEY comes from env or a
+  persistent `_data/secret_key` created with `O_EXCL` (multi-worker safe).
+- Sonnet security review **PASS WITH P2**; Fable security review **PASS WITH
+  P2**, plus a pre-existing P1: `_data/users.json.migrated` was tracked in the
+  public repo with plaintext passwords for `horizon`, `fanfan0315`, `April`,
+  `zwy`, and `kabi`. The file is removed from the current tree and ignored,
+  but it remains in git history: those five passwords must be rotated and the
+  history purge decision is still open.
+- Backend pytest is now a GitHub Actions gate: 299 tests green, after fixtures
+  were fixed and `_data/` is created on the runner. CI is PASS WITH P2; the
+  least-privilege and cert-check timeout fixes were applied.
+
 ## 4. Recurring lessons
 
 - **UI placement is a requirement.** The What's-new card and the version card
@@ -145,7 +165,7 @@ spawn will fail or silently route to the wrong model.
   about six hours; the fix was one line. Prefer a real interaction check over a
   larger test count.
 
-## 5. Current progress (live 1.0.20)
+## 5. Current progress (live 1.0.21)
 
 Shipped and verified:
 
@@ -160,6 +180,10 @@ Shipped and verified:
   nav groups renamed to 找乐子 / 聚会小游戏 / 实用小工具 (1.0.19).
 - Home feature polls for signed-in members, with horizon-only creation and a
   collapsed result after voting (1.0.20).
+- Password hashing with lazy migration, plaintext reveal removed, horizon-only
+  DB download, persistent SECRET_KEY (1.0.21).
+- Backend pytest CI gate and daily certificate-expiry/certbot-timer check
+  (1.0.21).
 - PWA verified working by Horizon on 2026-12-09.
 - Zodiac badge optional visibility is already implemented: `zodiac_visible` on
   the user, a Profile toggle, and public responses omit the zodiac when false.
@@ -167,6 +191,8 @@ Shipped and verified:
 Pending / decisions:
 
 - `AI_TEAM.md` created (this file).
+- **Urgent:** rotate the five passwords exposed in git history (`horizon`,
+  `fanfan0315`, `April`, `zwy`, `kabi`); decide whether to purge the blob.
 - Codex OAuth expires 2026-12-10; confirm renewal.
 - Exact model ids for "Opus 5.5 / Sonnet 5.5 / GPT-6.2 Sol" are unresolved.
 - **Not doing:** super-admin label as a wearable badge; non-product-chat Meetup
