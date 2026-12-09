@@ -191,8 +191,9 @@ Shipped and verified:
 Pending / decisions:
 
 - `AI_TEAM.md` created (this file).
-- **Urgent:** rotate the five passwords exposed in git history (`horizon`,
-  `fanfan0315`, `April`, `zwy`, `kabi`); decide whether to purge the blob.
+- Password-dump exposure from `_data/users.json.migrated` is treated as test
+  credentials by Horizon (2026-12-09); no rotation required. The file is
+  removed from the current tree.
 - Codex OAuth expires 2026-12-10; confirm renewal.
 - Exact model ids for "Opus 5.5 / Sonnet 5.5 / GPT-6.2 Sol" are unresolved.
 - **Not doing:** super-admin label as a wearable badge; non-product-chat Meetup
