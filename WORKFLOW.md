@@ -2,6 +2,8 @@
 
 Owner: Horizon. Adopted 2026-12-06.
 
+Review conclusions and current state: [`AI_TEAM.md`](AI_TEAM.md).
+
 Default pipeline for any non-trivial task. Each stage has its own persona file;
 roles are not collapsed into one prompt.
 

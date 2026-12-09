@@ -1,0 +1,150 @@
+# AI Team — Review Summary & Current State
+
+Last updated: 2026-12-09
+
+This file is the team-level index. Project status and detailed decisions stay in
+each project's own docs; links below point to the source of truth.
+
+## 1. Team and model routing
+
+| Role | Persona | Current model |
+|---|---|---|
+| Orchestration / chat | `main` | `deepseek/deepseek-v4-flash` |
+| Architecture / high-judgment review | `agents/architect.md` | `anthropic/claude-fable-5-1` |
+| Roster / agent-md review | `agents/agent-reviewer.md` | `anthropic/claude-fable-5-1` |
+| Requirements | `agents/requirements-analyst.md` | `anthropic/claude-sonnet-4-6` |
+| Planning | `agents/planner.md` | `anthropic/claude-sonnet-4-6` |
+| Implementation | `agents/implementer.md` | `anthropic/claude-opus-5` |
+| Code review | `agents/code-reviewer.md` | `anthropic/claude-sonnet-4-6` |
+| Database review | `agents/database-reviewer.md` | `anthropic/claude-opus-4-7` |
+| Daily CTO review | `agents/cto.md` | `anthropic/claude-fable-5-1` |
+
+**Model-name caveat (2026-12-09).** Horizon asked for "Opus 5.5 / Sonnet 5.5 /
+GPT-6.2 Sol". Those exact ids are **not declared in this Gateway**. The usable
+ids are `anthropic/claude-opus-5`, `anthropic/claude-sonnet-5`,
+`openai/gpt-6-astra`, and `anthropic/claude-fable-5-1`. Do not put 5.5 or 6.2
+Sol into a spawn until the exact provider ids are confirmed; otherwise the
+spawn will fail or silently route to the wrong model.
+
+## 2. Review gate
+
+- Every code change gets an isolated Claude Sonnet review before merge.
+- The reviewer sees only the repo, the diff, the intent, and the constraints.
+  It does not edit.
+- P1 findings block the merge. P2 findings are recorded in the project log.
+- A diff touching models, migrations, or raw SQL also goes to the
+  database-reviewer.
+- A persona or roster change goes to Fable via `agents/agent-reviewer.md`.
+- UI changes must be rendered at 390 and 1440. Any diff touching
+  `Friends.jsx` chat rendering must be opened against a conversation that
+  contains a card message, or a runtime `ctx` error can ship as a white screen.
+
+## 3. Recent review conclusions
+
+### 2026-12-08 — Housing / landlord listings (1.0.11)
+
+- Implementation: `ab6b918`, fixes `8315c26`.
+- Sonnet: **BLOCK → PASS**. P1s: `LISTING_TYPES` / `typeLabel` were undefined
+  in `Sublets.jsx`; `EMPTY_FORM` lacked `listing_type` and `lease_months`.
+  Both fixed, then re-review passed.
+- 12 backend tests plus 59 frontend tests and build.
+- P2 recorded: server-side sublet errors still use uncoded Chinese strings;
+  type filter is client-side until the feed paginates.
+
+### 2026-12-08 — Read-only database audit (db_audit)
+
+- Implementation: `719c415`, fixes `b92fe11`, `83a4d18`; merged `37eb0a9`.
+- Sonnet: **BLOCK → PASS**. P1: `WITH ... DELETE/INSERT/UPDATE` bypassed the
+  `--explain` gate. P2s: semicolons in string literals were rejected; composite
+  FK coverage was checked per column; no corrupt-file test.
+- Second reviewer found a WAL snapshot failed to open under Python 3.9; the
+  tool now retries with `mode=ro&immutable=1`.
+- 17 tests. Fable reviewed the persona: **APPROVE WITH CHANGES**, all applied.
+- Persona now requires a snapshot copy, never writes production, and covers
+  SQLite table rebuild, `PRAGMA foreign_keys`, single writer, WAL/busy_timeout,
+  and ORM N+1.
+
+### 2026-12-08 — What's new, then release log in System
+
+- `251906a` + `7168711`: Home card. Sonnet **PASS WITH P2**; the three P2s
+  (44px close targets, dead key, history fetch lifetime) were fixed.
+- Horizon later rejected the Home notification. `2535530` + `bd769f4` moved the
+  same content into System → App Version as a collapsed list. Sonnet
+  **PASS WITH P2**; the `aria-controls` target was kept in the DOM when
+  collapsed.
+- `9a3d50e`: version card moved to the top of System Management after Horizon
+  could not find it. Sonnet **PASS**.
+
+### 2026-12-08 — Message-board zodiac badge wrap
+
+- `1e08596`. Sonnet **PASS WITH P2**; the date was a non-shrinking sibling that
+  squeezed the meta column to ~99px at 390. The date now wraps before the
+  badges do. Live measurement: `pillTop == nameTop`, `wrapped=false`.
+
+### 2026-12-08 — Friend-chat white screen (1.0.17)
+
+- `7b53e45`. `renderMessageContent` received a `ctx` object without `t`, while
+  card branches called `ctx.t()`. Entering a conversation with a card message
+  threw `TypeError: a.t is not a function` and React unmounted the root.
+- Sonnet **PASS**; the only call site now passes `t`. 58 frontend tests and
+  build. This defect was introduced by the i18n migration and was not caught by
+  dictionary/helper tests.
+
+### 2026-12-09 — My Listings and chat `+` panel (1.0.18)
+
+- My Listings: `86f5901` + P2 fix `00618fb`. Sonnet **PASS WITH P2**. Status
+  order active → reserved → paused → sold → removed; newest/oldest toggle;
+  date-only on My Listings; 390 toolbar no-wrap. P2s: `removed` count added;
+  timezone constant documented. 72 tests.
+- Chat `+` panel: `ab2eb4f`. Sonnet **PASS WITH P2**. The panel now expands
+  upward between messages and composer; Enter no longer sends. P2: the composer
+  is still a single-line input, so Enter does nothing rather than inserting a
+  newline. A future textarea change is needed for true multiline.
+- Meetup label `1.0.16` was a copy-only change (`见面交易` → `预约时间`); no
+  code review was required.
+
+## 4. Recurring lessons
+
+- **UI placement is a requirement.** The What's-new card and the version card
+  both needed to move after shipping because the page/location/default state
+  was not confirmed first. `WORKFLOW.md` now requires it.
+- **Runtime rendering needs a real page check.** Dictionary parity and pure
+  helper tests cannot catch a missing React context field. `Friends.jsx` chat
+  changes now require a 390px card-message conversation check.
+- **Model docs drifted from reality.** `WORKFLOW.md` said Codex,
+  `REGISTRY.md` said Sonnet, and the gateway ran a different model. All three
+  now point at `anthropic/claude-opus-5` for implementation, with Codex as the
+  quota fallback.
+- **Small UI work can still break production.** The chat white screen lived for
+  about six hours; the fix was one line. Prefer a real interaction check over a
+  larger test count.
+
+## 5. Current progress (live 1.0.18)
+
+Shipped and verified:
+
+- Housing feed with tenant sublets and landlord direct rentals (1.0.11).
+- Release history in System → App Version, collapsed by default, version card
+  at the top (1.0.14 / 1.0.15).
+- Message-board zodiac badge no longer wraps at 390 (1.0.13).
+- Friend-chat white screen fixed (1.0.17).
+- My Listings status/date order and date-only display (1.0.18).
+- Chat `+` panel upward animation and Enter no longer sends (1.0.18).
+- PWA verified working by Horizon on 2026-12-09.
+- Zodiac badge optional visibility is already implemented: `zodiac_visible` on
+  the user, a Profile toggle, and public responses omit the zodiac when false.
+
+Pending / decisions:
+
+- `AI_TEAM.md` created (this file).
+- Codex OAuth expires 2026-12-10; confirm renewal.
+- Exact model ids for "Opus 5.5 / Sonnet 5.5 / GPT-6.2 Sol" are unresolved.
+- **Not doing:** super-admin label as a wearable badge; non-product-chat Meetup
+  (Horizon, 2026-12-09).
+
+## 6. Source docs
+
+- Horisation log: [`../Horisation/Doc/log.md`](../Horisation/Doc/log.md)
+- Horisation todo: [`../Horisation/Doc/todo.md`](../Horisation/Doc/todo.md)
+- Persona registry: [`agents/REGISTRY.md`](agents/REGISTRY.md)
+- Workflow: [`WORKFLOW.md`](WORKFLOW.md)
