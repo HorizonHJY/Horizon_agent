@@ -191,6 +191,15 @@ spawn will fail or silently route to the wrong model.
   stale `user` before navigating to `/login`, so `PublicOnlyRoute` no longer
   bounces back to `/home`. Sonnet **PASS** with React batching verified.
 
+### 2026-12-09 — Clamp iPhone safe-area lift (1.0.25)
+
+- `84fb0ef`, Fable. The mobile chat pane now uses
+  `padding-bottom: min(8px, env(safe-area-inset-bottom, 0px))` instead of the
+  full safe-area inset. With a simulated 34px inset the composer bottom moved
+  from 810 to 836, an **8px** lift; Android inset 0 and desktop 1440 stay at 0.
+  CSS-only change; no Sonnet review was run at Horizon's request. 83 frontend
+  tests and build pass.
+
 ## 4. Recurring lessons
 
 - **UI placement is a requirement.** The What's-new card and the version card
@@ -207,7 +216,7 @@ spawn will fail or silently route to the wrong model.
   about six hours; the fix was one line. Prefer a real interaction check over a
   larger test count.
 
-## 5. Current progress (live 1.0.24)
+## 5. Current progress (live 1.0.25)
 
 Shipped and verified:
 
@@ -231,6 +240,7 @@ Shipped and verified:
 - Chat composer + panel move together, mobile chat full-screen with a distinct
   surface, and PWA auto-refresh once per new build (1.0.23).
 - iPhone chat safe area and expired-session re-login fix (1.0.24).
+- iPhone safe-area lift clamped to 8px (1.0.25).
 - PWA verified working by Horizon on 2026-12-09.
 - Zodiac badge optional visibility is already implemented: `zodiac_visible` on
   the user, a Profile toggle, and public responses omit the zodiac when false.
@@ -241,9 +251,9 @@ Pending / decisions:
 - **Verify on a real installed PWA** after 1.0.23: iOS Safari home-screen and
   Android Chrome home-screen should auto-refresh after a deploy without a
   full app quit.
-- **Verify the chat safe area on a notch iPhone** after 1.0.24; check the
-  composer is above the home indicator and the other 11 `env()` sites still
-  look right.
+- **Verify the chat safe area on a notch iPhone** after 1.0.25; the composer
+  should lift about 8px, not the full inset, and the other 11 `env()` sites
+  should still look right.
 - Password-dump exposure from `_data/users.json.migrated` is treated as test
   credentials by Horizon (2026-12-09); no rotation required. The file is
   removed from the current tree.
