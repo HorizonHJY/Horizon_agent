@@ -164,6 +164,22 @@ spawn will fail or silently route to the wrong model.
 - Item 7 was already satisfied and is **not being built**: export is PNG-only,
   the controller already filters to `active`, and the PDF export was removed.
 
+### 2026-12-09 — Chat composer, mobile surface, PWA auto-refresh (1.0.23)
+
+- Chat composer/background: `45d4a1c`. The `+` panel is back below the composer,
+  so the input and panel move up together. Mobile chat is full-screen with a
+  distinct `--chat-bg` surface and stronger border; desktop is unchanged.
+  Sonnet **PASS WITH P2** (the `:has()` fallback and tablet breakpoint are
+  documented).
+- PWA auto-refresh: `258158f`. The app now probes `/?shell=<ts>` with
+  `no-store`, detects a changed hashed entry, and refreshes once per build via
+  `location.replace` with a `_v` cache-busting query. A sessionStorage guard
+  prevents loops; typing/draft state defers the refresh. The banner remains a
+  fallback. Sonnet **PASS WITH P2**.
+- PWA real-device install verification is still pending: the browser simulation
+  proves detection, one reload, no loop, typed-text safety and two deployments,
+  but iOS/Android home-screen caching cannot be reproduced locally.
+
 ## 4. Recurring lessons
 
 - **UI placement is a requirement.** The What's-new card and the version card
@@ -180,7 +196,7 @@ spawn will fail or silently route to the wrong model.
   about six hours; the fix was one line. Prefer a real interaction check over a
   larger test count.
 
-## 5. Current progress (live 1.0.22)
+## 5. Current progress (live 1.0.23)
 
 Shipped and verified:
 
@@ -201,6 +217,8 @@ Shipped and verified:
   (1.0.21).
 - Chat new-message pill, shared ModuleShell, and in-place listing photo
   editing (1.0.22).
+- Chat composer + panel move together, mobile chat full-screen with a distinct
+  surface, and PWA auto-refresh once per new build (1.0.23).
 - PWA verified working by Horizon on 2026-12-09.
 - Zodiac badge optional visibility is already implemented: `zodiac_visible` on
   the user, a Profile toggle, and public responses omit the zodiac when false.
@@ -208,6 +226,9 @@ Shipped and verified:
 Pending / decisions:
 
 - `AI_TEAM.md` created (this file).
+- **Verify on a real installed PWA** after 1.0.23: iOS Safari home-screen and
+  Android Chrome home-screen should auto-refresh after a deploy without a
+  full app quit.
 - Password-dump exposure from `_data/users.json.migrated` is treated as test
   credentials by Horizon (2026-12-09); no rotation required. The file is
   removed from the current tree.
