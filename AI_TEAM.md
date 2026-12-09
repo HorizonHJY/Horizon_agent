@@ -149,6 +149,21 @@ spawn will fail or silently route to the wrong model.
   were fixed and `_data/` is created on the runner. CI is PASS WITH P2; the
   least-privilege and cert-check timeout fixes were applied.
 
+### 2026-12-09 — Chat pill, ModuleShell, listing photo editing (1.0.22)
+
+- Chat new-message pill: `8624329`. Sonnet **PASS WITH P2** (clarity only).
+  While reading up, incoming messages show “↓ N new messages” instead of
+  force-scrolling; click jumps to the newest message. Verified at 390 with a
+  card-message conversation.
+- ModuleShell: `8ecac47`. Sonnet **PASS WITH P2**. Market and Tasks now share
+  the toast hook, tab bar and search box; Tasks keeps a polite `role="status"`
+  toast after the P2 fix. 390/1440 screenshots are visually equivalent.
+- Listing photo editing: `d2abb2b` + P2 `38555e9`. Sonnet **PASS WITH P2**.
+  Sellers can add/remove photos in EditModal; listing id, share URL and view
+  count survive. R2 cleanup and the 3-photo limit are tested (13 backend tests).
+- Item 7 was already satisfied and is **not being built**: export is PNG-only,
+  the controller already filters to `active`, and the PDF export was removed.
+
 ## 4. Recurring lessons
 
 - **UI placement is a requirement.** The What's-new card and the version card
@@ -165,7 +180,7 @@ spawn will fail or silently route to the wrong model.
   about six hours; the fix was one line. Prefer a real interaction check over a
   larger test count.
 
-## 5. Current progress (live 1.0.21)
+## 5. Current progress (live 1.0.22)
 
 Shipped and verified:
 
@@ -184,6 +199,8 @@ Shipped and verified:
   DB download, persistent SECRET_KEY (1.0.21).
 - Backend pytest CI gate and daily certificate-expiry/certbot-timer check
   (1.0.21).
+- Chat new-message pill, shared ModuleShell, and in-place listing photo
+  editing (1.0.22).
 - PWA verified working by Horizon on 2026-12-09.
 - Zodiac badge optional visibility is already implemented: `zodiac_visible` on
   the user, a Profile toggle, and public responses omit the zodiac when false.
