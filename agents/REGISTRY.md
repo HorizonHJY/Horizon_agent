@@ -19,7 +19,7 @@ at a persona file in this repo; `main` is the orchestrator and has no persona.
 | `main` | — | `anthropic/claude-opus-4-7` (fallbacks `deepseek/deepseek-v4-pro`, `deepseek/deepseek-v4-flash`) | Orchestrator. Sessions may override the model. |
 | `architect` | `agents/architect.md` | `anthropic/claude-fable-5-1` | Design and trade-offs. |
 | `reviewer` | `agents/agent-reviewer.md` | `anthropic/claude-fable-5-1` | Reviews the roster and agent md changes. |
-| `implementer` | `agents/implementer.md` | `anthropic/claude-sonnet-4-6` | Approved-plan execution. |
+| `implementer` | `agents/implementer.md` | `anthropic/claude-opus-5` | Approved-plan execution (Codex fallback when Claude quota is out). |
 | `fable-dev` | `agents/implementer.md` | `anthropic/claude-fable-5-1` | Fable fallback for implementation. |
 | `code-reviewer` | `agents/code-reviewer.md` | `anthropic/claude-sonnet-4-6` | Isolated diff review before commit. |
 | `database-reviewer` | `agents/database-reviewer.md` | `anthropic/claude-opus-4-7` | Read-only schema, migration and query-plan review. |
@@ -48,7 +48,7 @@ so a configured entry is only an entry point, not a role definition.
 | `agents/meeting-secretary-agent.md` | Meeting notes | Read | sonnet | Meeting capture |
 | `agents/agent-reviewer.md` | Reviews the agent roster | Read, Grep, Glob, Bash | fable | Agent md changes, roster audit |
 | `agents/requirements-analyst.md` | Turns a request into testable requirements and questions | Read, Grep, Glob | sonnet | Before any plan |
-| `agents/implementer.md` | Executes an approved plan | Read, Write, Edit, Bash, Grep, Glob | codex | After approval |
+| `agents/implementer.md` | Executes an approved plan | Read, Write, Edit, Bash, Grep, Glob | opus-5 (Codex fallback) | After approval |
 | `agents/cto.md` | Daily technical and process review | Read, Grep, Glob, Bash | fable | Daily 21:30 |
 
 ## 3. Model routing policy
@@ -58,7 +58,7 @@ so a configured entry is only an entry point, not a role definition.
 | Coordination / chat | `deepseek/deepseek-v4-flash` (fallback `v4-pro`) | Daily conversation, task splitting, verification, merging |
 | High-judgment review | `anthropic/claude-fable-5-1` | Architecture, code review, agent-roster review |
 | Simple, well-scoped edits | `anthropic/claude-sonnet-5` | Low-risk small changes |
-| Implementation | Codex (`openai/gpt-5.5` family) | Code written to an agreed plan, tests, commits |
+| Implementation | Claude Opus 5 (`anthropic/claude-opus-5`), Codex fallback | Code written to an agreed plan, tests, commits |
 
 Rules:
 - Review and implementation must not be the same model when the change touches auth, money, data, or permissions.

@@ -15,19 +15,25 @@ roles are not collapsed into one prompt.
    there are none, say so and end with `READY FOR APPROVAL`; otherwise end with
    `WAITING FOR HORIZON`. When the request touches tables, columns, indexes,
    migrations, retention, or a growing query, include a DB impact section and
-   ask `agents/database-reviewer.md` for a read-only snapshot.
+   ask `agents/database-reviewer.md` for a read-only snapshot. For any UI
+   change, state the page, the exact location, and whether it starts open or
+   collapsed; Horizon confirms the placement before work starts.
 2. **Approval** — Horizon says 可以执行. Nothing is planned or built before this.
 3. **Plan** — Sonnet + `agents/planner.md`. Start with a reuse audit: list the
    existing components, endpoints, and patterns this feature should reuse; a new
    control or table is the last resort. Then file-level plan, risks, test plan,
    review checkpoints. No code. Any schema or migration step needs a read-only
    snapshot and verdict from `agents/database-reviewer.md` first.
-4. **Implementation** — Codex + `agents/implementer.md`. Implement the approved
-   plan exactly; run build and tests; commit on a branch; do not push.
+4. **Implementation** — Claude Opus 5 (fallback Codex) + `agents/implementer.md`.
+   Implement the approved plan exactly; run build and tests; commit on a branch;
+   do not push.
 5. **Review** — Sonnet + `agents/code-reviewer.md`, isolated context. Review the
    diff against the plan and the original requirements. P1 must be fixed; P2 is
    recorded. Verdict: SHIP / DO-NOT-SHIP. A diff touching models, migrations, or
-   raw SQL also goes to `agents/database-reviewer.md`.
+   raw SQL also goes to `agents/database-reviewer.md`. A diff touching
+   `Friends.jsx` chat rendering must be opened at 390 width against a
+   conversation that contains a card message, and the reviewer must confirm the
+   page renders instead of a blank screen.
 6. **Consolidation** — main. Merge, deploy, verify the live bundle, and report
    commits, tests, reviewer, and remaining P2s.
 7. **Daily review** — 21:30, Fable + `agents/cto.md`. Review the day as CTO:
@@ -63,6 +69,6 @@ Horizon will define the formal system. Until then:
 | Intake | main | DeepSeek |
 | Requirements | `requirements-analyst` | Sonnet 4.6 |
 | Plan | `planner` | Sonnet 4.6 |
-| Implement | `implementer` | GPT-6 Astra (Codex) |
+| Implement | `implementer` | Claude Opus 5 (fallback Codex) |
 | Review | `code-reviewer` | Sonnet 4.6 |
 | Daily review (21:30) | `cto` | Fable 5.1 |

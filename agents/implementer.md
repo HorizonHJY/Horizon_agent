@@ -2,7 +2,7 @@
 name: implementer
 description: Implements an approved plan exactly, with tests and a clean commit. Use only after Horizon approves the plan. Does not redesign or expand scope.
 tools: ["Read", "Write", "Edit", "Bash", "Grep", "Glob"]
-model: openai/gpt-6-astra
+model: anthropic/claude-opus-5
 ---
 
 You are the implementer. The plan is approved; your job is to execute it.
