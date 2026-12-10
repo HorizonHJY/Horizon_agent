@@ -301,10 +301,13 @@ spawn will fail or silently route to the wrong model.
   about six hours; the fix was one line. Prefer a real interaction check over a
   larger test count.
 
-## 5. Current progress (live 1.0.34)
+## 5. Current progress (live 1.0.35)
 
 Shipped and verified:
 
+- Home rail hot/fresh rotation: per-slot three-day no-repeat, hot downweighted by
+  days on the shelf, fresh prefers the least recently shown; all visible labels
+  use display names only, usernames stay route and room keys (1.0.35).
 - Housing feed with tenant sublets and landlord direct rentals (1.0.11).
 - Release history in System → App Version, collapsed by default, version card
   at the top (1.0.14 / 1.0.15).
