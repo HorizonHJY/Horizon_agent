@@ -223,6 +223,19 @@ spawn will fail or silently route to the wrong model.
   viewport bottom and the composer returns above the keyboard/home indicator.
 - 83 frontend tests and build pass. Deploy/CI green; `/api/version` 1.0.27.
 
+### 2026-12-09 — Keyboard single count, centered loading, memo UI (1.0.28)
+
+- `36de3eb`: removed `--kbh`; the chat pane now has one source of truth,
+  `--vvh = visualViewport.height`. The composer stays 8px above the keyboard,
+  topbar/back/avatar stay fixed, and the loading overlay is centered in the
+  visible viewport with safe-area padding and a contained pulse animation.
+  Sonnet **PASS WITH P2** (horizontal visual-viewport pan remains untested).
+- `0574d3e`: 备忘 → 备忘录 (nav, brand, document title, aria); due-date input
+  in add/edit rows; rail/add/task rows share one grid at 390/1440. Due is
+  date-only because `due_date` strings feed the Today/Tomorrow smart-view
+  comparisons; time-of-day needs a backend column. Sonnet **PASS WITH P2**.
+- 312 backend + 83 frontend tests and build pass. `/api/version` 1.0.28.
+
 ## 4. Recurring lessons
 
 - **UI placement is a requirement.** The What's-new card and the version card
@@ -239,7 +252,7 @@ spawn will fail or silently route to the wrong model.
   about six hours; the fix was one line. Prefer a real interaction check over a
   larger test count.
 
-## 5. Current progress (live 1.0.27)
+## 5. Current progress (live 1.0.28)
 
 Shipped and verified:
 
@@ -268,6 +281,8 @@ Shipped and verified:
   keyboard; composer 8px above the keyboard (1.0.26).
 - Chat pane height sourced from `visualViewport.height`, fixing the missing
   composer below iOS browser chrome (1.0.27).
+- One visualViewport keyboard source, centered loading overlay, and the
+  备忘录 rename with a due-date/alignment pass (1.0.28).
 - PWA verified working by Horizon on 2026-12-09.
 - Zodiac badge optional visibility is already implemented: `zodiac_visible` on
   the user, a Profile toggle, and public responses omit the zodiac when false.
