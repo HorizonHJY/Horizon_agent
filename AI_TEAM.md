@@ -261,6 +261,15 @@ spawn will fail or silently route to the wrong model.
   (non-SQLite path; implicit mobile grid). 343 backend + 83 frontend tests and
   build pass. `/api/version` 1.0.31.
 
+### 2026-12-10 — Remove custom chat keyboard sizing (1.0.32)
+
+- `3bcbea8`: removed the `--kbh`/`--vvh` effect, fixed-pane CSS, and the extra
+  pane/composer padding. The mobile chat is back to a plain in-flow pane with
+  `height: 100dvh - topbar`; iOS handles the keyboard. 343 backend + 83
+  frontend tests and build pass.
+- This is a rollback to native layout, not a real-iPhone-verified fix; Horizon
+  still needs to confirm the composer position on the phone.
+
 ## 4. Recurring lessons
 
 - **UI placement is a requirement.** The What's-new card and the version card
@@ -277,7 +286,7 @@ spawn will fail or silently route to the wrong model.
   about six hours; the fix was one line. Prefer a real interaction check over a
   larger test count.
 
-## 5. Current progress (live 1.0.31)
+## 5. Current progress (live 1.0.32)
 
 Shipped and verified:
 
@@ -311,6 +320,7 @@ Shipped and verified:
 - Chat body lock removed (1.0.29), then the fixed pane reverted to the 1.0.25
   in-flow layout while the real-iPhone keyboard result is confirmed (1.0.30).
 - Memo due time HH:MM with date-only smart-view filters preserved (1.0.31).
+- All custom chat keyboard sizing/padding removed; native in-flow layout (1.0.32).
 - PWA verified working by Horizon on 2026-12-09.
 - Zodiac badge optional visibility is already implemented: `zodiac_visible` on
   the user, a Profile toggle, and public responses omit the zodiac when false.
