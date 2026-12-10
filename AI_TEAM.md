@@ -250,6 +250,17 @@ spawn will fail or silently route to the wrong model.
 - This is a rollback to a known-visible layout, not a real-iPhone-verified
   fix; Horizon still needs to confirm the composer position.
 
+### 2026-12-10 — Memo due time (1.0.31)
+
+- `0cff100`: added nullable `due_time VARCHAR(5)` with an idempotent
+  `BEGIN IMMEDIATE` + `PRAGMA table_info` migration; HH:MM validation (00:00–
+  23:59); add/edit time inputs; same-day ordering by date then time; existing
+  Today/Tomorrow date filters untouched.
+- Database reviewer **PASS WITH P2** (non-SQLite missing-table path; temp
+  B-tree ordering; time-only without date) and Sonnet **PASS WITH P2**
+  (non-SQLite path; implicit mobile grid). 343 backend + 83 frontend tests and
+  build pass. `/api/version` 1.0.31.
+
 ## 4. Recurring lessons
 
 - **UI placement is a requirement.** The What's-new card and the version card
@@ -266,7 +277,7 @@ spawn will fail or silently route to the wrong model.
   about six hours; the fix was one line. Prefer a real interaction check over a
   larger test count.
 
-## 5. Current progress (live 1.0.30)
+## 5. Current progress (live 1.0.31)
 
 Shipped and verified:
 
@@ -299,6 +310,7 @@ Shipped and verified:
   备忘录 rename with a due-date/alignment pass (1.0.28).
 - Chat body lock removed (1.0.29), then the fixed pane reverted to the 1.0.25
   in-flow layout while the real-iPhone keyboard result is confirmed (1.0.30).
+- Memo due time HH:MM with date-only smart-view filters preserved (1.0.31).
 - PWA verified working by Horizon on 2026-12-09.
 - Zodiac badge optional visibility is already implemented: `zodiac_visible` on
   the user, a Profile toggle, and public responses omit the zodiac when false.
