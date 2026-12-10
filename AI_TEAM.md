@@ -214,6 +214,15 @@ spawn will fail or silently route to the wrong model.
   P2 is the per-event `matchMedia()` allocation in the visualViewport handler
   and the hidden friend-reminder banner under the fixed pane.
 
+### 2026-12-09 — Size chat pane from visualViewport (1.0.27)
+
+- `6981517`. The fixed mobile chat pane now gets its height from
+  `visualViewport.height` (`--vvh`) instead of `100vh`. On iOS, `100vh` is
+  larger than the visible viewport, so the composer was pushed below the
+  browser chrome and disappeared. With `--vvh`, the pane ends at the visible
+  viewport bottom and the composer returns above the keyboard/home indicator.
+- 83 frontend tests and build pass. Deploy/CI green; `/api/version` 1.0.27.
+
 ## 4. Recurring lessons
 
 - **UI placement is a requirement.** The What's-new card and the version card
@@ -230,7 +239,7 @@ spawn will fail or silently route to the wrong model.
   about six hours; the fix was one line. Prefer a real interaction check over a
   larger test count.
 
-## 5. Current progress (live 1.0.26)
+## 5. Current progress (live 1.0.27)
 
 Shipped and verified:
 
@@ -257,6 +266,8 @@ Shipped and verified:
 - iPhone safe-area lift clamped to 8px (1.0.25).
 - Mobile chat pinned under the topbar with page scroll locked for the iOS
   keyboard; composer 8px above the keyboard (1.0.26).
+- Chat pane height sourced from `visualViewport.height`, fixing the missing
+  composer below iOS browser chrome (1.0.27).
 - PWA verified working by Horizon on 2026-12-09.
 - Zodiac badge optional visibility is already implemented: `zodiac_visible` on
   the user, a Profile toggle, and public responses omit the zodiac when false.
@@ -267,9 +278,10 @@ Pending / decisions:
 - **Verify on a real installed PWA** after 1.0.23: iOS Safari home-screen and
   Android Chrome home-screen should auto-refresh after a deploy without a
   full app quit.
-- **Verify the chat safe area on a notch iPhone** after 1.0.26; the composer
-  should lift about 8px, the topbar/back button must stay put when the keyboard
-  opens, and the other 11 `env()` sites should still look right.
+- **Verify the chat safe area on a notch iPhone** after 1.0.27; the composer
+  should be visible above the keyboard/home indicator, the topbar/back button
+  must stay put when the keyboard opens, and the other 11 `env()` sites should
+  still look right.
 - Password-dump exposure from `_data/users.json.migrated` is treated as test
   credentials by Horizon (2026-12-09); no rotation required. The file is
   removed from the current tree.
