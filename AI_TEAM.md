@@ -236,6 +236,20 @@ spawn will fail or silently route to the wrong model.
   comparisons; time-of-day needs a backend column. Sonnet **PASS WITH P2**.
 - 312 backend + 83 frontend tests and build pass. `/api/version` 1.0.28.
 
+### 2026-12-09 — Remove chat body lock (1.0.29)
+
+- `667df1d`: removed `useScrollLock` and the `scrollTo(0,0)` rescue from the
+  open chat; the fixed pane remained. Real iPhone still showed the composer
+  at the top, so this was not a fix.
+
+### 2026-12-09 — Revert the fixed chat pane (1.0.30)
+
+- `15c5711`: reverted the mobile chat pane to the 1.0.25 in-flow layout,
+  removing fixed positioning and `--vvh`; restored `--kbh` and kept the
+  composer gap at 8px. 312 backend + 83 frontend tests and build pass.
+- This is a rollback to a known-visible layout, not a real-iPhone-verified
+  fix; Horizon still needs to confirm the composer position.
+
 ## 4. Recurring lessons
 
 - **UI placement is a requirement.** The What's-new card and the version card
@@ -252,7 +266,7 @@ spawn will fail or silently route to the wrong model.
   about six hours; the fix was one line. Prefer a real interaction check over a
   larger test count.
 
-## 5. Current progress (live 1.0.28)
+## 5. Current progress (live 1.0.30)
 
 Shipped and verified:
 
@@ -283,6 +297,8 @@ Shipped and verified:
   composer below iOS browser chrome (1.0.27).
 - One visualViewport keyboard source, centered loading overlay, and the
   备忘录 rename with a due-date/alignment pass (1.0.28).
+- Chat body lock removed (1.0.29), then the fixed pane reverted to the 1.0.25
+  in-flow layout while the real-iPhone keyboard result is confirmed (1.0.30).
 - PWA verified working by Horizon on 2026-12-09.
 - Zodiac badge optional visibility is already implemented: `zodiac_visible` on
   the user, a Profile toggle, and public responses omit the zodiac when false.
