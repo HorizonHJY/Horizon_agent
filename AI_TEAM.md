@@ -270,6 +270,21 @@ spawn will fail or silently route to the wrong model.
 - This is a rollback to native layout, not a real-iPhone-verified fix; Horizon
   still needs to confirm the composer position on the phone.
 
+### 2026-12-10 — Scroll pin removed (1.0.33)
+
+- `41cdf9b` pinned document scroll at 0 while a chat was open. Horizon rejected
+  it as the wrong fix; it was removed in 1.0.34.
+
+### 2026-12-10 — Meetup-history chat target (1.0.34)
+
+- `fb63d96`: removed the 1.0.33 scroll pin. `get_meetups_for_user` now adds
+  `other_display` and `other_avatar` in one batched user lookup; `MarketMeetups`
+  passes them to `Friends` while keeping `other_user` as the room key.
+- Root cause: the data was correct (seller/buyer are usernames), but the
+  frontend synthesized `display_name = username` and `avatar_url = null`, so
+  the correct room looked like an account-id chat. 344 backend + 83 frontend
+  tests and build pass; Sonnet PASS.
+
 ## 4. Recurring lessons
 
 - **UI placement is a requirement.** The What's-new card and the version card
@@ -286,7 +301,7 @@ spawn will fail or silently route to the wrong model.
   about six hours; the fix was one line. Prefer a real interaction check over a
   larger test count.
 
-## 5. Current progress (live 1.0.32)
+## 5. Current progress (live 1.0.34)
 
 Shipped and verified:
 
@@ -321,6 +336,8 @@ Shipped and verified:
   in-flow layout while the real-iPhone keyboard result is confirmed (1.0.30).
 - Memo due time HH:MM with date-only smart-view filters preserved (1.0.31).
 - All custom chat keyboard sizing/padding removed; native in-flow layout (1.0.32).
+- Scroll pin removed and meetup-history chat uses the real display name/avatar
+  while the room key stays username (1.0.34).
 - PWA verified working by Horizon on 2026-12-09.
 - Zodiac badge optional visibility is already implemented: `zodiac_visible` on
   the user, a Profile toggle, and public responses omit the zodiac when false.
