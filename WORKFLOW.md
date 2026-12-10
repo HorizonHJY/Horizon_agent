@@ -29,7 +29,7 @@ roles are not collapsed into one prompt.
 4. **Implementation** — Claude Opus 5 (fallback Codex) + `agents/implementer.md`.
    Implement the approved plan exactly; run build and tests; commit on a branch;
    do not push.
-5. **Review** — Sonnet + `agents/code-reviewer.md`, isolated context. Review the
+5. **Review** — Fable 5.1 in its own visible session + `agents/code-reviewer.md`, isolated context. Review the
    diff against the plan and the original requirements. P1 must be fixed; P2 is
    recorded. Verdict: SHIP / DO-NOT-SHIP. A diff touching models, migrations, or
    raw SQL also goes to `agents/database-reviewer.md`. A diff touching
@@ -49,7 +49,7 @@ roles are not collapsed into one prompt.
 ## Rules
 
 - No implementation before Horizon's explicit approval.
-- Every code change passes the Sonnet review gate before push.
+- Every code change passes the Fable review gate before push.
 - Report the author model and the reviewer in the final message.
 - Docs-only or typo-only work may skip stages 1–5; say so in the report.
 - A new UI control that duplicates an existing pattern (badge picker, modal,
@@ -72,5 +72,5 @@ Horizon will define the formal system. Until then:
 | Requirements | `requirements-analyst` | Sonnet 4.6 |
 | Plan | `planner` | Sonnet 4.6 |
 | Implement | `implementer` | Claude Opus 5 (fallback Codex) |
-| Review | `code-reviewer` | Sonnet 4.6 |
+| Review | `code-reviewer` | Fable 5.1 (own visible session) |
 | Daily review (21:30) | `cto` | Fable 5.1 |
