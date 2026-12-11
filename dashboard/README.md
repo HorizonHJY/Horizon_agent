@@ -1,8 +1,10 @@
-# Agent dashboard
+# Agent dashboard — "Horizon agent overview"
 
-A one-file local page that shows the Horizon_agent roster, who does what, which
-tools and models each persona uses, and what OpenClaw is running right now.
-Read-only: it renders the repo's files, it never edits them.
+A one-file local page that shows the agents as people in an office (who is at a
+desk, who is on the sofa), the workflow stage each running agent is in, and
+below that the roster, who does what, which tools and models each persona uses,
+and what OpenClaw is running right now. Read-only: it renders the repo's files,
+it never edits them.
 
 ## Run
 
@@ -11,6 +13,7 @@ cd /Users/horizon/Horizon_agent          # or any checkout / worktree
 python3 dashboard/serve.py               # http://127.0.0.1:8899/
 python3 dashboard/serve.py --port 9000   # other port
 python3 dashboard/serve.py --check       # print /api/agents JSON, no server
+python3 dashboard/test_serve.py          # unit checks for the /api/active mapping
 ```
 
 Python 3.9+ standard library only. No build step, no packages, no auth, binds
@@ -22,7 +25,7 @@ Python 3.9+ standard library only. No build step, no packages, no auth, binds
 |---|---|
 | `/` | `dashboard/index.html` (vanilla HTML/CSS/JS, auto-refreshes every 30 s) |
 | `/api/agents` | Roster JSON parsed from `agents/*.md` frontmatter and `agents/REGISTRY.md` |
-| `/api/active` | Current OpenClaw activity from the CLI; `{"available": false, ...}` when no CLI works |
+| `/api/active` | Current OpenClaw activity from the CLI; `sessions` is the raw list, `runs` maps each session to a configured agent (see below); `{"available": false, ...}` when no CLI works |
 | `/healthz` | `{"ok": true}` |
 
 ## Sections and their source of truth
@@ -30,7 +33,8 @@ Python 3.9+ standard library only. No build step, no packages, no auth, binds
 | Section | Shows | Source of truth |
 |---|---|---|
 | Header | time of last refresh, registry `Last updated` date | `agents/REGISTRY.md` |
-| Task pipeline | the 8 stages Intake → Requirements → Approval → Plan → Implement → Review → Deploy → Daily CTO, with the persona per stage; the note under it is REGISTRY §6 verbatim | `WORKFLOW.md`, `agents/REGISTRY.md` §6 |
+| Office | **Work area**: one desk per running run of a configured agent (avatar, task label, start time, inferred stage), padded to three desks with empty ones. **Rest area**: every configured agent with no running run sits on the sofa; hover shows their last session. **Persona shelf**: persona-only files in a quiet row, no live state because they are not OpenClaw agents | REGISTRY §1 for the people, `/api/active.runs` for the seats |
+| Workflow | the 8 stages Intake → Requirements → Approval → Plan → Implement → Review → Deploy → Daily CTO, with the persona per stage; running agents appear as chips on the stage `/api/active` inferred, a stage with people on it gets a green border; running agents whose stage could not be inferred are listed in a row under the strip, never placed; the note under it is REGISTRY §6 verbatim; **Recent runs** lists `/api/active.runs` (agent, task, started, state, stage; hover state/stage for the basis) | `WORKFLOW.md`, `agents/REGISTRY.md` §6, `/api/active` |
 | Configured agents | one card per row of REGISTRY §1: agent id, role, configured model, tools, persona path, status dot | `agents/REGISTRY.md` §1 (ids, models, notes); the bound `agents/<name>.md` frontmatter (tools, description); `/api/active` (status dot) |
 | Persona-only agents | `agents/*.md` files that no REGISTRY §1 entry points at; they are loaded by path in a spawn brief | `agents/*.md` frontmatter + REGISTRY §2 role/use-when |
 | Model routing | tier → model → use table plus the bullet rules | `agents/REGISTRY.md` §3 |
@@ -58,6 +62,49 @@ is enough.
 
 Results are cached for 10 s and warmed once at startup. The "Probe details"
 disclosure in the page shows which command answered.
+
+## `/api/active.runs` — how sessions become people, states and stages
+
+Each session from the CLI becomes one `runs` entry when it can be tied to a
+configured agent id (REGISTRY §1), in this order: `agentId` equals an id; the
+session key starts with `agent:<id>:`; the label contains the id as a word.
+Anything else goes to `unmapped` and is counted in the page, not shown as a
+person. Empty `runs` is a valid answer.
+
+Fields: `agent`, `matched_by`, `key`, `kind`, `label`, `task` (label with a
+leading `Name:` prefix stripped; `direct chat` for a direct session with no
+label), `state` + `state_basis`, `started_at` (the CLI's `sessionStartedAt`),
+`updated_at`, `age_ms`, `stage` (1–8 or null) + `stage_name` + `stage_basis`,
+`model`, `parent`, `tokens`.
+
+State, from the CLI's `status`:
+
+| CLI says | state |
+|---|---|
+| `abortedLastRun` | `aborted` |
+| `running` / `active` / `streaming` | `running` |
+| `done` / `idle` / `complete…` | `done` |
+| no status, updated < 10 min ago | `running` |
+| no status, `spawn-child`, updated < 60 min ago | `running` — the CLI reports no status while a child is mid-run and `done` when it ends, but only writes `updatedAt` at turn boundaries, so a child in a long tool loop looks untouched for 20–40 min; the basis string says so |
+| no status, older | `unknown` — shown on the sofa with a dashed ring, never at a desk |
+
+Stage, best effort and only when the evidence supports it:
+
+1. Keyword in the session label, first match wins, in this order so that
+   "requirements review" lands on 2 and "review the plan" on 6:
+   requirement → 2, approv → 3, cto/daily review → 8, deploy/merge/consolidat → 7,
+   review/audit → 6, plan/planner → 4, intake/restate → 1,
+   implement/build/fix/refactor/migrat → 5 (Chinese equivalents included).
+2. Otherwise, the agent's single configured role: `implementer` → 5,
+   `code-reviewer` / `database-reviewer` / `reviewer` → 6.
+3. Otherwise `null`. `main`, `fable-dev` and `architect` do several kinds of
+   work, so they never get a default stage; a label like "dashboard office
+   visualization" stays unplaced on purpose.
+
+Known limits: the CLI exposes only the label, not the spawn brief, so a run
+whose label does not name its stage stays on the floor; `started_at` for a
+long-lived direct session is the session's creation time, so the office shows
+"updated … ago" for those instead of "since …".
 
 ## Parsing notes
 

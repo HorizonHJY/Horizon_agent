@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
-<title>Horizon_agent · roster dashboard</title>
+<title>Horizon agent overview</title>
 <style>
   :root {
     --bg: #0f1216; --panel: #171b21; --panel-2: #1d2229; --line: #2a313b;
@@ -46,6 +46,70 @@
   .pipeline-note { color: var(--muted); font-size: .82rem; margin-top: 8px; }
   @media (max-width: 900px) { .pipeline { grid-template-columns: repeat(4, minmax(0,1fr)); } .stage:nth-child(4)::after { content: ""; } }
   @media (max-width: 520px) { .pipeline { grid-template-columns: repeat(2, minmax(0,1fr)); } .stage:nth-child(even)::after { content: ""; } .stage:nth-child(4)::after { content: ""; } }
+
+  /* office: work area + rest area */
+  :root { --desk: #8a6a4a; --desk-dark: #5e4631; --sofa: #4e5a7a; --sofa-dark: #38435e; --floor: #141920; --floor-2: #1a2029; --rest-floor: #171d19; --rest-floor-2: #1d2420; }
+  @media (prefers-color-scheme: light) { :root { --desk:#b58a60; --desk-dark:#8a6442; --sofa:#8ea0c9; --sofa-dark:#6c7ea8; --floor:#e9edf3; --floor-2:#f1f4f8; --rest-floor:#e8f0ea; --rest-floor-2:#f0f5f1; } }
+  .office { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 12px; }
+  .zone { border: 1px solid var(--line); border-radius: 14px; padding: 12px 12px 14px; min-width: 0; position: relative; }
+  .zone.work { background: repeating-linear-gradient(90deg, var(--floor) 0 38px, var(--floor-2) 38px 40px); }
+  .zone.rest { background: radial-gradient(circle at 30% 20%, var(--rest-floor-2), var(--rest-floor) 70%); }
+  .zone-h { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-weight: 600; font-size: .9rem; margin-bottom: 10px; }
+  .zone-h b { font-weight: 600; white-space: nowrap; }
+  .zone-h span { color: var(--muted); font-weight: 400; font-size: .78rem; }
+  .desks { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+  .desk { background: color-mix(in srgb, var(--panel) 72%, transparent); border: 1px solid var(--line); border-radius: 12px; padding: 8px 8px 10px; display: flex; flex-direction: column; align-items: center; text-align: center; min-width: 0; }
+  .desk svg { width: 120px; height: 60px; display: block; }
+  .desk .seat { margin-top: -6px; position: relative; }
+  .desk .seat::before { content: ""; position: absolute; left: 50%; top: 2px; width: 50px; height: 46px; margin-left: -25px; border-radius: 12px 12px 6px 6px; background: var(--desk-dark); opacity: .55; }
+  .desk .task { font-size: .78rem; line-height: 1.3; margin-top: 6px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+  .desk .since { color: var(--muted); font-size: .72rem; margin-top: 3px; }
+  .desk.empty { opacity: .55; border-style: dashed; }
+  .desk.empty .task { color: var(--muted); }
+  .av { width: 40px; height: 40px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1rem; color: #fff; position: relative; box-shadow: 0 0 0 2px var(--panel); text-shadow: 0 1px 1px rgba(0,0,0,.35); }
+  .av::after { content: ""; position: absolute; right: -2px; bottom: -2px; width: 11px; height: 11px; border-radius: 50%; background: var(--idle); border: 2px solid var(--panel); }
+  .av.working::after { background: var(--ok); animation: pulse 1.4s ease-in-out infinite; }
+  .av.unknown::after { background: transparent; border-style: dashed; border-color: var(--idle); }
+  .av.sm { width: 26px; height: 26px; font-size: .72rem; }
+  .av.sm::after { width: 8px; height: 8px; }
+  .av.ghost { opacity: .6; filter: saturate(.5); }
+  @keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(61,220,132,.6); } 50% { box-shadow: 0 0 0 6px rgba(61,220,132,0); } }
+  @media (prefers-reduced-motion: reduce) { .av.working::after { animation: none; } }
+  .person { display: inline-flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; }
+  .badge { font-family: var(--mono); font-size: .7rem; padding: 1px 6px; border-radius: 6px; background: var(--panel); border: 1px solid var(--line); max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .lounge { position: relative; padding: 18px 8px 6px; }
+  .sofa { position: relative; background: var(--sofa); border-radius: 18px 18px 10px 10px; padding: 14px 18px 10px; min-height: 92px; display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end; gap: 10px 14px; box-shadow: inset 0 -14px 0 var(--sofa-dark); }
+  .sofa::before, .sofa::after { content: ""; position: absolute; top: 24px; bottom: 0; width: 16px; background: var(--sofa-dark); border-radius: 10px; }
+  .sofa::before { left: -6px; } .sofa::after { right: -6px; }
+  .sofa .person { margin-bottom: 4px; }
+  .plant { position: absolute; right: 14px; top: -2px; width: 22px; height: 22px; border-radius: 50% 50% 50% 0; background: var(--ok); opacity: .7; transform: rotate(-45deg); }
+  .plant::after { content: ""; position: absolute; left: 4px; top: 20px; width: 14px; height: 12px; background: var(--desk); border-radius: 0 0 5px 5px; transform: rotate(45deg); transform-origin: top left; }
+  .rest-note { color: var(--muted); font-size: .76rem; margin-top: 10px; text-align: center; }
+  .bench { margin-top: 10px; border: 1px dashed var(--line); border-radius: 12px; padding: 10px 12px; }
+  .bench-row { display: flex; flex-wrap: wrap; gap: 8px 12px; }
+  .bench .person .badge { background: transparent; }
+  .bench .av { opacity: .75; }
+  .office-legend { color: var(--muted); font-size: .78rem; margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; }
+  .office-legend i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; }
+  @media (max-width: 760px) { .office { grid-template-columns: 1fr; } .desks { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); } }
+
+  /* workflow: stages with people on them + recent runs */
+  .stage .who { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; min-height: 26px; align-items: center; }
+  .stage.live { border-color: var(--ok); box-shadow: inset 0 0 0 1px var(--ok); }
+  .stage .who .person { flex-direction: row; gap: 5px; }
+  .stage .who .badge { max-width: 92px; }
+  .floor { margin-top: 10px; padding: 8px 12px; border: 1px dashed var(--line); border-radius: 10px; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; font-size: .82rem; color: var(--muted); }
+  .floor .person { flex-direction: row; gap: 6px; color: var(--fg); }
+  .floor .person .t { font-size: .8rem; max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .runs-h { font-weight: 600; font-size: .9rem; margin: 16px 0 8px; display: flex; gap: 10px; align-items: baseline; }
+  .runs-h span { color: var(--muted); font-weight: 400; font-size: .78rem; }
+  .state { font-size: .74rem; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--line); white-space: nowrap; }
+  .state.running { color: var(--ok); border-color: var(--ok); }
+  .state.done { color: var(--muted); }
+  .state.aborted, .state.error { color: var(--bad); border-color: var(--bad); }
+  .state.unknown { color: var(--warn); border-color: var(--warn); border-style: dashed; }
+  td.task { max-width: 360px; overflow-wrap: anywhere; }
+  @media (max-width: 520px) { .floor .person .t { max-width: 160px; } }
 
   /* cards */
   .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
@@ -100,7 +164,7 @@
 <body>
 <main>
   <header>
-    <h1>Horizon_agent <small>agent roster · division of labour · live activity</small></h1>
+    <h1>Horizon agent overview <small>who is at a desk · which stage · roster &amp; routing</small></h1>
     <div class="meta">
       <span>Refreshed <b id="refreshed">—</b></span>
       <span>Registry updated <b id="reg-updated" class="mono">—</b></span>
@@ -109,10 +173,37 @@
     </div>
   </header>
 
-  <section id="s-pipeline">
-    <h2>Task pipeline <span class="src">WORKFLOW.md · REGISTRY.md §6</span></h2>
+  <section id="s-office">
+    <h2>Office <span class="count" id="office-count"></span> <span class="src">configured agents from REGISTRY.md §1 · seats from /api/active</span></h2>
+    <div class="office">
+      <div class="zone work">
+        <div class="zone-h"><b>Work area</b> <span id="work-sub">—</span></div>
+        <div class="desks" id="desks"></div>
+      </div>
+      <div class="zone rest">
+        <div class="zone-h"><b>Rest area</b> <span id="rest-sub">—</span></div>
+        <div class="lounge"><div class="plant"></div><div class="sofa" id="sofa"></div></div>
+        <div class="rest-note" id="rest-note"></div>
+      </div>
+    </div>
+    <div class="bench">
+      <div class="zone-h"><b>Persona shelf</b> <span>agents/*.md not bound to an OpenClaw entry · loaded by path in a spawn brief · no live state</span></div>
+      <div class="bench-row" id="bench"></div>
+    </div>
+    <div class="office-legend">
+      <span><i style="background:var(--ok)"></i>running: session updating, or status says running</span>
+      <span><i style="background:var(--idle)"></i>idle: no live session in the window</span>
+      <span><i style="border:2px dashed var(--idle);width:7px;height:7px"></i>unknown: no final status and not written for a while, or activity source unavailable</span>
+    </div>
+  </section>
+
+  <section id="s-workflow">
+    <h2>Workflow <span class="src">stages from WORKFLOW.md · REGISTRY.md §6 · people from /api/active</span></h2>
     <div class="pipeline" id="pipeline"></div>
+    <div class="floor" id="floor" hidden></div>
     <div class="pipeline-note" id="pipeline-note"></div>
+    <div class="runs-h">Recent runs <span id="runs-sub">—</span></div>
+    <div class="tablewrap"><table id="runs"><thead><tr><th></th><th>Agent</th><th>Task</th><th>Started</th><th>State</th><th>Stage</th></tr></thead><tbody></tbody></table></div>
   </section>
 
   <section id="s-configured">
@@ -168,8 +259,131 @@
     { n: '8', t: 'Daily CTO',    o: '<code>cto</code> 21:30' }
   ];
   $('#pipeline').innerHTML = STAGES.map(function (s) {
-    return '<div class="stage"><div class="n">Stage ' + s.n + '</div><div class="t">' + esc(s.t) + '</div><div class="o">' + s.o + '</div></div>';
+    return '<div class="stage" data-stage="' + s.n + '"><div class="n">Stage ' + s.n + '</div><div class="t">' + esc(s.t) + '</div><div class="o">' + s.o + '</div><div class="who"></div></div>';
   }).join('');
+
+  // ---- people: deterministic colour + initial per agent id ----
+  function hue(id) { var h = 0; for (var i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0; return h % 360; }
+  function initial(id) { return (id || '?').replace(/^agents\//, '').charAt(0).toUpperCase(); }
+  function avatar(id, cls, title) {
+    return '<span class="av ' + (cls || '') + '" style="background:hsl(' + hue(id) + ',52%,42%)" title="' + esc(title || id) + '">' + esc(initial(id)) + '</span>';
+  }
+  function person(id, cls, title, extra) {
+    return '<span class="person">' + avatar(id, cls, title) + '<span class="badge" title="' + esc(id) + '">' + esc(id) + '</span>' + (extra || '') + '</span>';
+  }
+  function fmtClock(iso) {
+    if (!iso) return '';
+    var d = new Date(iso); if (isNaN(d)) return iso;
+    var t = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    return d.toDateString() === new Date().toDateString() ? t : d.toLocaleDateString([], { month: 'short', day: 'numeric' }) + ' ' + t;
+  }
+  function fmtFor(iso) {
+    if (!iso) return '';
+    var ms = Date.now() - new Date(iso).getTime(); if (isNaN(ms) || ms < 0) return '';
+    return 'for ' + fmtAge(ms).replace(' ago', '');
+  }
+  function deskSvg(id, working) {
+    var c = 'hsl(' + hue(id) + ',52%,42%)';
+    return '<svg viewBox="0 0 120 60" aria-hidden="true">' +
+      '<rect x="40" y="4" width="40" height="26" rx="3" fill="var(--panel-2)" stroke="var(--line)"/>' +
+      '<rect x="44" y="8" width="32" height="18" rx="1" fill="' + (working ? c : 'var(--line)') + '" opacity="' + (working ? '.85' : '.5') + '"/>' +
+      (working ? '<rect x="47" y="12" width="18" height="2" fill="#fff" opacity=".8"/><rect x="47" y="17" width="24" height="2" fill="#fff" opacity=".5"/><rect x="47" y="22" width="12" height="2" fill="#fff" opacity=".5"/>' : '') +
+      '<rect x="57" y="30" width="6" height="5" fill="var(--line)"/>' +
+      '<rect x="8" y="35" width="104" height="8" rx="2" fill="var(--desk)"/>' +
+      '<rect x="14" y="43" width="4" height="17" fill="var(--desk-dark)"/><rect x="102" y="43" width="4" height="17" fill="var(--desk-dark)"/>' +
+      '<rect x="18" y="30" width="12" height="5" rx="1" fill="var(--desk-dark)"/>' +
+      '</svg>';
+  }
+
+  // runs grouped per configured agent id (from /api/active.runs)
+  function runsByAgent() {
+    var out = {};
+    ((activeData && activeData.runs) || []).forEach(function (r) { (out[r.agent] = out[r.agent] || []).push(r); });
+    return out;
+  }
+
+  function renderOffice() {
+    if (!agentsData) return;
+    var conf = (agentsData.registry && agentsData.registry.configured) || [];
+    var avail = !!(activeData && activeData.available);
+    var byAgent = runsByAgent();
+    var working = [], idle = [];
+    conf.forEach(function (c) {
+      var live = (byAgent[c.id] || []).filter(function (r) { return r.state === 'running'; });
+      if (live.length) live.forEach(function (r) { working.push({ id: c.id, run: r }); });
+      else idle.push(c.id);
+    });
+    $('#office-count').textContent = conf.length + ' agents · ' + working.length + ' at desks';
+    $('#work-sub').textContent = avail ? (working.length ? working.length + ' running' : 'nobody at a desk right now') : 'activity source unavailable';
+    var unknownIdle = idle.filter(function (id) { var l = (byAgent[id] || [])[0]; return l && l.state === 'unknown'; });
+    $('#rest-sub').textContent = !avail ? idle.length + ' (state unknown)' : (idle.length - unknownIdle.length) + ' idle' + (unknownIdle.length ? ' · ' + unknownIdle.length + ' unknown' : '');
+
+    var desks = working.map(function (w) {
+      var r = w.run;
+      return '<div class="desk" title="' + esc(r.key) + '">' + deskSvg(w.id, true) +
+        '<div class="seat">' + person(w.id, 'working', r.state_basis) + '</div>' +
+        '<div class="task">' + esc(r.task || r.label || '(no task label)') + '</div>' +
+        '<div class="since">' + (r.started_at && r.kind !== 'direct' ? 'since ' + esc(fmtClock(r.started_at)) + ' · ' + esc(fmtFor(r.started_at)) : 'updated ' + esc(fmtAge(r.age_ms)) + (r.kind === 'direct' ? ' · long-lived session' : '')) +
+          (r.stage ? ' · <span style="color:var(--accent-2)">stage ' + r.stage + ' ' + esc(r.stage_name) + '</span>' : '') + '</div>' +
+      '</div>';
+    });
+    var empties = Math.max(0, 3 - desks.length);
+    for (var i = 0; i < empties; i++) desks.push('<div class="desk empty">' + deskSvg('', false) + '<div class="seat" style="height:46px"></div><div class="task">empty desk</div></div>');
+    $('#desks').innerHTML = desks.join('');
+
+    $('#sofa').innerHTML = idle.map(function (id) {
+      var last = (byAgent[id] || [])[0];
+      var unk = avail && last && last.state === 'unknown';
+      var title = !avail ? 'activity source unavailable' : unk ? 'state unknown: ' + last.state_basis + ' · ' + (last.task || '') : (last ? 'last: ' + (last.task || last.state) + ' · ' + fmtAge(last.age_ms) : 'no session in the last ' + (activeData.window_minutes || '?') + ' min');
+      return person(id, (avail && !unk) ? '' : 'unknown', title);
+    }).join('') || '<span class="rest-note" style="margin:0;color:#fff">everyone is working</span>';
+    $('#rest-note').textContent = avail ? 'hover a person for their last session' : (activeData && activeData.note) || 'no activity source';
+
+    var only = agentsData.persona_only || [];
+    var personasByFile = {};
+    (agentsData.personas || []).forEach(function (p) { personasByFile[p.file] = p; });
+    $('#bench').innerHTML = only.map(function (f) {
+      var p = personasByFile[f] || {};
+      return person(p.name || f.replace(/^agents\//, '').replace(/\.md$/, ''), 'sm', (p.description || f).slice(0, 160));
+    }).join('') || '<span class="note">none</span>';
+  }
+
+  function renderWorkflow() {
+    var runs = (activeData && activeData.runs) || [];
+    var avail = !!(activeData && activeData.available);
+    document.querySelectorAll('.stage').forEach(function (el) { el.classList.remove('live'); el.querySelector('.who').innerHTML = ''; });
+    var floor = [];
+    runs.filter(function (r) { return r.state === 'running'; }).forEach(function (r) {
+      var chip = '<span class="person" title="' + esc((r.task || r.label) + ' · ' + r.stage_basis) + '">' + avatar(r.agent, 'working sm') + '<span class="badge">' + esc(r.agent) + '</span></span>';
+      if (r.stage) {
+        var el = document.querySelector('.stage[data-stage="' + r.stage + '"]');
+        if (el) { el.classList.add('live'); el.querySelector('.who').insertAdjacentHTML('beforeend', chip); return; }
+      }
+      floor.push('<span class="person" title="' + esc(r.stage_basis) + '">' + avatar(r.agent, 'working sm') + '<span class="badge">' + esc(r.agent) + '</span><span class="t">' + esc(r.task || r.label || '') + '</span></span>');
+    });
+    var fl = $('#floor');
+    fl.hidden = !floor.length;
+    fl.innerHTML = floor.length ? '<span>Running, stage not inferable from the session label:</span>' + floor.join('') : '';
+
+    var sub = $('#runs-sub'), body = $('#runs tbody');
+    if (!avail) {
+      sub.textContent = (activeData && activeData.note) || 'activity source unavailable';
+      body.innerHTML = '<tr><td colspan="6" class="empty">No activity source.</td></tr>';
+      return;
+    }
+    sub.textContent = runs.length + ' in the last ' + (activeData.window_minutes || '?') + ' min' + (activeData.unmapped && activeData.unmapped.length ? ' · ' + activeData.unmapped.length + ' session(s) matched no configured agent' : '');
+    if (!runs.length) { body.innerHTML = '<tr><td colspan="6" class="empty">No runs in window.</td></tr>'; return; }
+    body.innerHTML = runs.map(function (r) {
+      return '<tr title="' + esc(r.key) + '">' +
+        '<td>' + avatar(r.agent, 'sm' + (r.state === 'running' ? ' working' : '')) + '</td>' +
+        '<td class="mono">' + esc(r.agent) + (r.matched_by !== 'agentId' ? '<br><span class="note">via ' + esc(r.matched_by) + '</span>' : '') + '</td>' +
+        '<td class="task">' + esc(r.task || r.label || '') + (r.parent ? '<br><span class="note">↳ ' + esc(r.parent) + '</span>' : '') + '</td>' +
+        '<td title="' + esc(r.started_at || '') + '">' + (r.started_at ? esc(fmtClock(r.started_at)) : '<span class="note">—</span>') + '<br><span class="note">upd ' + esc(fmtAge(r.age_ms)) + '</span></td>' +
+        '<td><span class="state ' + esc(r.state) + '" title="' + esc(r.state_basis) + '">' + esc(r.state) + '</span></td>' +
+        '<td title="' + esc(r.stage_basis) + '">' + (r.stage ? esc(r.stage + ' ' + r.stage_name) : '<span class="note">not inferred</span>') + '</td>' +
+      '</tr>';
+    }).join('');
+  }
 
   var agentsData = null, activeData = null;
 
@@ -305,7 +519,7 @@
       getJSON('/api/agents').then(function (d) { agentsData = d; }, function (e) { $('#warnings').textContent = '/api/agents failed: ' + e; }),
       getJSON('/api/active').then(function (d) { activeData = d; }, function (e) { activeData = { available: false, note: '/api/active failed: ' + e }; })
     ]).then(function () {
-      renderAgents(); renderActive();
+      renderAgents(); renderOffice(); renderWorkflow(); renderActive();
       $('#refreshed').textContent = new Date().toLocaleString();
       $('#refresh').disabled = false;
     });
