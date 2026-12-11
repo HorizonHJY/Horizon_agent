@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Horizon_agent · roster dashboard</title>
+<style>
+  :root {
+    --bg: #0f1216; --panel: #171b21; --panel-2: #1d2229; --line: #2a313b;
+    --fg: #e6e9ee; --muted: #9aa4b2; --accent: #6fb6ff; --accent-2: #b48cff;
+    --ok: #3ddc84; --warn: #f5b942; --idle: #5b6673; --bad: #ff6b6b;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, "PingFang SC", "Noto Sans CJK SC", sans-serif;
+  }
+  @media (prefers-color-scheme: light) {
+    :root { --bg:#f5f7fa; --panel:#ffffff; --panel-2:#eef1f5; --line:#d7dde6; --fg:#15191f; --muted:#5a6573; --accent:#0b63c6; --accent-2:#6f3fd1; --idle:#aab3bf; }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.45 var(--sans); }
+  a { color: var(--accent); }
+  code, .mono { font-family: var(--mono); font-size: .92em; }
+  main { max-width: 1400px; margin: 0 auto; padding: 16px; }
+
+  header { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: baseline; justify-content: space-between; padding: 6px 0 14px; border-bottom: 1px solid var(--line); margin-bottom: 18px; }
+  header h1 { margin: 0; font-size: 1.35rem; letter-spacing: .01em; }
+  header h1 small { color: var(--muted); font-weight: 400; font-size: .8rem; margin-left: 8px; }
+  .meta { color: var(--muted); font-size: .85rem; display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; }
+  button { font: inherit; font-size: .85rem; color: var(--fg); background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px; padding: 5px 11px; cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+
+  section { margin-bottom: 26px; }
+  h2 { font-size: 1.02rem; margin: 0 0 10px; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  h2 .src { color: var(--muted); font-weight: 400; font-size: .8rem; }
+  .count { color: var(--muted); font-weight: 400; font-size: .85rem; }
+
+  /* pipeline strip */
+  .pipeline { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; }
+  .stage { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 10px 9px; position: relative; min-width: 0; }
+  .stage .n { color: var(--muted); font-size: .76rem; letter-spacing: .06em; text-transform: uppercase; }
+  .stage .t { font-weight: 600; margin: 2px 0 3px; font-size: .95rem; }
+  .stage .o { color: var(--muted); font-size: .8rem; overflow-wrap: anywhere; }
+  .stage .o code { color: var(--accent-2); }
+  .stage::after { content: "›"; position: absolute; right: -8px; top: 50%; transform: translateY(-55%); color: var(--muted); font-size: 1.3rem; }
+  .stage:last-child::after { content: ""; }
+  .pipeline-note { color: var(--muted); font-size: .82rem; margin-top: 8px; }
+  @media (max-width: 900px) { .pipeline { grid-template-columns: repeat(4, minmax(0,1fr)); } .stage:nth-child(4)::after { content: ""; } }
+  @media (max-width: 520px) { .pipeline { grid-template-columns: repeat(2, minmax(0,1fr)); } .stage:nth-child(even)::after { content: ""; } .stage:nth-child(4)::after { content: ""; } }
+
+  /* cards */
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 13px 14px; display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+  .card .top { display: flex; align-items: center; gap: 9px; }
+  .card .id { font-weight: 700; font-size: 1.02rem; }
+  .card .role { color: var(--fg); font-size: .9rem; }
+  .kv { display: grid; grid-template-columns: 74px 1fr; gap: 3px 10px; font-size: .84rem; color: var(--muted); }
+  .kv b { color: var(--muted); font-weight: 500; }
+  .kv span { color: var(--fg); overflow-wrap: anywhere; }
+  .kv .mono { font-size: .8rem; }
+  .tools { display: flex; flex-wrap: wrap; gap: 4px; }
+  .tag { font-family: var(--mono); font-size: .76rem; padding: 1px 7px; border-radius: 999px; background: var(--panel-2); border: 1px solid var(--line); color: var(--fg); }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--idle); flex: none; box-shadow: 0 0 0 2px var(--panel); }
+  .dot.active { background: var(--ok); box-shadow: 0 0 0 2px var(--panel), 0 0 10px var(--ok); }
+  .dot.recent { background: var(--warn); }
+  .dot.unknown { background: transparent; border: 2px dashed var(--idle); }
+  .status-text { margin-left: auto; color: var(--muted); font-size: .76rem; white-space: nowrap; }
+  .note { color: var(--muted); font-size: .84rem; }
+
+  /* tables */
+  .tablewrap { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+  table { border-collapse: collapse; width: 100%; font-size: .87rem; }
+  th, td { text-align: left; padding: 8px 11px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: .76rem; text-transform: uppercase; letter-spacing: .05em; white-space: nowrap; background: var(--panel-2); }
+  tr:last-child td { border-bottom: 0; }
+  td.mono { white-space: nowrap; }
+  td .tag { margin: 1px 2px 1px 0; }
+  ul.rules { margin: 10px 0 0; padding-left: 20px; color: var(--muted); font-size: .86rem; }
+  @media (max-width: 520px) { td.mono { white-space: normal; overflow-wrap: anywhere; } }
+
+  /* persona-only list */
+  .plist { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 8px; }
+  .prow { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: .86rem; min-width: 0; }
+  .prow .pn { font-weight: 600; }
+  .prow .pf { color: var(--muted); font-size: .76rem; }
+  .prow .pd { color: var(--muted); margin: 4px 0 6px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .prow .pm { color: var(--accent-2); }
+
+  /* activity */
+  .activity-head { display: flex; gap: 8px 16px; flex-wrap: wrap; align-items: center; color: var(--muted); font-size: .84rem; margin-bottom: 8px; }
+  .pill { padding: 1px 8px; border-radius: 999px; border: 1px solid var(--line); font-size: .76rem; }
+  .pill.ok { color: var(--ok); border-color: var(--ok); }
+  .pill.off { color: var(--warn); border-color: var(--warn); }
+  .empty { padding: 16px; color: var(--muted); text-align: center; }
+  .err { color: var(--bad); }
+  details { margin-top: 8px; color: var(--muted); font-size: .8rem; }
+  details pre { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px; overflow: auto; font-size: .76rem; max-height: 260px; }
+  footer { color: var(--muted); font-size: .8rem; padding: 14px 0 20px; border-top: 1px solid var(--line); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Horizon_agent <small>agent roster · division of labour · live activity</small></h1>
+    <div class="meta">
+      <span>Refreshed <b id="refreshed">—</b></span>
+      <span>Registry updated <b id="reg-updated" class="mono">—</b></span>
+      <button id="refresh">Refresh now</button>
+      <label><input type="checkbox" id="auto" checked> auto 30s</label>
+    </div>
+  </header>
+
+  <section id="s-pipeline">
+    <h2>Task pipeline <span class="src">WORKFLOW.md · REGISTRY.md §6</span></h2>
+    <div class="pipeline" id="pipeline"></div>
+    <div class="pipeline-note" id="pipeline-note"></div>
+  </section>
+
+  <section id="s-configured">
+    <h2>Configured agents <span class="count" id="configured-count"></span> <span class="src">REGISTRY.md §1 · agents/*.md frontmatter · status from /api/active</span></h2>
+    <div class="cards" id="configured"></div>
+  </section>
+
+  <section id="s-persona">
+    <h2>Persona-only agents <span class="count" id="persona-count"></span> <span class="src">agents/*.md not bound to an OpenClaw entry; loaded by path in a spawn brief</span></h2>
+    <div class="plist" id="personas"></div>
+  </section>
+
+  <section id="s-routing">
+    <h2>Model routing <span class="src">REGISTRY.md §3</span></h2>
+    <div class="tablewrap"><table id="routing"><thead><tr><th>Tier</th><th>Model</th><th>Use</th></tr></thead><tbody></tbody></table></div>
+    <ul class="rules" id="routing-rules"></ul>
+  </section>
+
+  <section id="s-tools">
+    <h2>Tools by persona <span class="src">frontmatter <code>tools</code> vs REGISTRY.md §2</span></h2>
+    <div class="tablewrap"><table id="tools"><thead><tr><th>Persona</th><th>Role (registry)</th><th>Tools (frontmatter)</th><th>Model (frontmatter)</th><th>Default model (registry)</th><th>Use when</th></tr></thead><tbody></tbody></table></div>
+  </section>
+
+  <section id="s-activity">
+    <h2>Live activity <span class="src">/api/active</span></h2>
+    <div class="activity-head" id="activity-head"></div>
+    <div class="tablewrap"><table id="activity"><thead><tr><th></th><th>Agent</th><th>Session</th><th>Kind</th><th>Status</th><th>Model</th><th>Last update</th><th>Tokens</th></tr></thead><tbody></tbody></table></div>
+    <details id="activity-debug"><summary>Probe details</summary><pre></pre></details>
+  </section>
+
+  <footer>
+    Read-only view. Source of truth: <code>agents/REGISTRY.md</code> for the roster and routing, each <code>agents/&lt;name&gt;.md</code> for persona frontmatter, <code>WORKFLOW.md</code> for the pipeline. Edit those files, not this page.
+    <span id="warnings" class="err"></span>
+  </footer>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (sel) { return document.querySelector(sel); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); };
+  var tags = function (arr) { return (arr || []).map(function (t) { return '<span class="tag">' + esc(t) + '</span>'; }).join(''); };
+
+  // Stage names per the brief; owners come from REGISTRY.md §6 / WORKFLOW.md.
+  var STAGES = [
+    { n: '1', t: 'Intake',       o: '<code>main</code> restates goal, constraints, questions' },
+    { n: '2', t: 'Requirements', o: '<code>requirements-analyst</code> → WAITING FOR HORIZON' },
+    { n: '3', t: 'Approval',     o: 'Horizon: 「可以执行」' },
+    { n: '4', t: 'Plan',         o: '<code>planner</code>' },
+    { n: '5', t: 'Implement',    o: '<code>implementer</code> commit, no push' },
+    { n: '6', t: 'Review',       o: '<code>code-reviewer</code> P1 blocks' },
+    { n: '7', t: 'Deploy',       o: '<code>main</code> merge · deploy · verify · report' },
+    { n: '8', t: 'Daily CTO',    o: '<code>cto</code> 21:30' }
+  ];
+  $('#pipeline').innerHTML = STAGES.map(function (s) {
+    return '<div class="stage"><div class="n">Stage ' + s.n + '</div><div class="t">' + esc(s.t) + '</div><div class="o">' + s.o + '</div></div>';
+  }).join('');
+
+  var agentsData = null, activeData = null;
+
+  function fmtAge(ms) {
+    if (ms == null) return '';
+    var s = Math.round(ms / 1000);
+    if (s < 60) return s + 's ago';
+    var m = Math.round(s / 60);
+    if (m < 60) return m + 'm ago';
+    var h = Math.floor(m / 60);
+    return h + 'h ' + (m % 60) + 'm ago';
+  }
+
+  // status dot per configured agent id, derived from /api/active sessions
+  function statusFor(agentId) {
+    if (!activeData || !activeData.available) return { cls: 'unknown', text: 'activity unavailable' };
+    var rows = (activeData.sessions || []).filter(function (s) { return s.agentId === agentId; });
+    if (!rows.length) return { cls: '', text: 'idle (no session in window)' };
+    var best = rows[0];
+    var running = rows.some(function (s) { return /running|active|streaming/i.test(s.status || ''); });
+    var age = best.ageMs == null ? Infinity : best.ageMs;
+    if (running || age < 10 * 60 * 1000) return { cls: 'active', text: (running ? 'running · ' : 'active · ') + fmtAge(best.ageMs) };
+    if (age < 120 * 60 * 1000) return { cls: 'recent', text: 'recent · ' + fmtAge(best.ageMs) };
+    return { cls: '', text: 'last ' + fmtAge(best.ageMs) };
+  }
+
+  function renderAgents() {
+    if (!agentsData) return;
+    var reg = agentsData.registry || {};
+    var personasByFile = {};
+    (agentsData.personas || []).forEach(function (p) { personasByFile[p.file] = p; });
+    var regByFile = {};
+    (reg.personas || []).forEach(function (p) { regByFile[p.file] = p; });
+
+    $('#reg-updated').textContent = reg.last_updated || '—';
+    $('#pipeline-note').textContent = reg.pipeline_text || '';
+
+    // configured agents
+    var conf = reg.configured || [];
+    $('#configured-count').textContent = conf.length + ' entries';
+    $('#configured').innerHTML = conf.map(function (c) {
+      var p = personasByFile[c.persona] || {};
+      var r = regByFile[c.persona] || {};
+      var st = statusFor(c.id);
+      var role = r.role || (c.persona ? '' : 'Orchestrator (no persona file)');
+      var tools = p.tools && p.tools.length ? tags(p.tools) : (r.tools && r.tools.length ? tags(r.tools) : '<span class="note">—</span>');
+      return '<div class="card">' +
+        '<div class="top"><span class="dot ' + st.cls + '" title="' + esc(st.text) + '"></span><span class="id mono">' + esc(c.id) + '</span><span class="status-text">' + esc(st.text) + '</span></div>' +
+        (role ? '<div class="role">' + esc(role) + '</div>' : '') +
+        '<div class="kv">' +
+          '<b>model</b><span class="mono">' + esc(c.model) + '</span>' +
+          '<b>persona</b><span class="mono">' + (c.persona ? esc(c.persona) : '—') + '</span>' +
+          (p.model ? '<b>fm model</b><span class="mono">' + esc(p.model) + '</span>' : '') +
+          '<b>tools</b><span class="tools">' + tools + '</span>' +
+          (c.notes ? '<b>notes</b><span>' + esc(c.notes) + '</span>' : '') +
+        '</div>' +
+        (p.description ? '<div class="note">' + esc(p.description) + '</div>' : '') +
+      '</div>';
+    }).join('');
+
+    // persona-only
+    var only = agentsData.persona_only || [];
+    $('#persona-count').textContent = only.length + ' of ' + (agentsData.personas || []).length + ' persona files';
+    $('#personas').innerHTML = only.map(function (f) {
+      var p = personasByFile[f] || { file: f };
+      var r = regByFile[f] || {};
+      return '<div class="prow">' +
+        '<div><span class="pn">' + esc(p.name || f) + '</span> <span class="pf mono">' + esc(f) + '</span></div>' +
+        (r.role ? '<div>' + esc(r.role) + '</div>' : '') +
+        '<div class="pd">' + esc(p.description || '') + '</div>' +
+        '<div class="tools">' + tags(p.tools) + '</div>' +
+        '<div class="pf">model <span class="pm mono">' + esc(p.model || '—') + '</span>' + (r.default_model && r.default_model !== p.model ? ' · registry <span class="mono">' + esc(r.default_model) + '</span>' : '') + (r.use_when ? ' · ' + esc(r.use_when) : '') + (p.in_registry ? '' : ' · <span class="err">not in REGISTRY §2</span>') + '</div>' +
+      '</div>';
+    }).join('') || '<div class="empty">none</div>';
+
+    // routing
+    $('#routing tbody').innerHTML = (reg.routing || []).map(function (r) {
+      return '<tr><td>' + esc(r.tier) + '</td><td class="mono">' + esc(r.model) + '</td><td>' + esc(r.use) + '</td></tr>';
+    }).join('');
+    $('#routing-rules').innerHTML = (reg.routing_rules || []).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('');
+
+    // tools table
+    $('#tools tbody').innerHTML = (agentsData.personas || []).map(function (p) {
+      var r = regByFile[p.file] || {};
+      return '<tr><td class="mono">' + esc(p.name) + '</td><td>' + esc(r.role || '') + '</td><td>' + tags(p.tools) + '</td><td class="mono">' + esc(p.model) + '</td><td class="mono">' + esc(r.default_model || '') + '</td><td>' + esc(r.use_when || '') + '</td></tr>';
+    }).join('');
+
+    $('#warnings').textContent = (agentsData.warnings || []).join(' · ');
+  }
+
+  function renderActive() {
+    var head = $('#activity-head'), body = $('#activity tbody'), dbg = $('#activity-debug pre');
+    if (!activeData) { head.innerHTML = '<span class="pill">loading…</span>'; return; }
+    dbg.textContent = JSON.stringify({ source: activeData.source, tried: activeData.tried, note: activeData.note, window_minutes: activeData.window_minutes, stores: activeData.stores, cached: activeData.cached }, null, 2);
+    if (!activeData.available) {
+      head.innerHTML = '<span class="pill off">unavailable</span><span>' + esc(activeData.note || 'no activity source') + '</span>';
+      body.innerHTML = '<tr><td colspan="8" class="empty">Activity source not available. Roster above is still live from the repo.</td></tr>';
+      return;
+    }
+    var rows = activeData.sessions || [];
+    head.innerHTML = '<span class="pill ok">' + esc(activeData.source) + '</span>' +
+      (activeData.window_minutes ? '<span>last ' + activeData.window_minutes + ' min</span>' : '') +
+      '<span>' + rows.length + ' session' + (rows.length === 1 ? '' : 's') + '</span>' +
+      '<span>fetched ' + esc(activeData.fetched_at) + (activeData.cached ? ' (cached)' : '') + '</span>';
+    if (!rows.length) { body.innerHTML = '<tr><td colspan="8" class="empty">No sessions in window.</td></tr>'; return; }
+    body.innerHTML = rows.map(function (s) {
+      if (activeData.raw_shape !== 'sessions') { // unknown shape (e.g. a future subagents CLI) — show raw
+        return '<tr><td></td><td colspan="7" class="mono">' + esc(JSON.stringify(s)) + '</td></tr>';
+      }
+      var age = s.ageMs == null ? Infinity : s.ageMs;
+      var cls = /running|active/i.test(s.status || '') || age < 10 * 60 * 1000 ? 'active' : (age < 120 * 60 * 1000 ? 'recent' : '');
+      var sess = s.key.replace(/^agent:[^:]+:/, '');
+      return '<tr>' +
+        '<td><span class="dot ' + cls + '"></span></td>' +
+        '<td class="mono">' + esc(s.agentId) + '</td>' +
+        '<td class="mono" title="' + esc(s.key) + '">' + esc(sess.length > 48 ? sess.slice(0, 46) + '…' : sess) + (s.spawnedBy ? '<br><span class="note">↳ from ' + esc(s.spawnedBy) + '</span>' : '') + (s.label ? '<br><span class="note">' + esc(s.label) + '</span>' : '') + '</td>' +
+        '<td>' + esc(s.kind) + '</td>' +
+        '<td>' + esc(s.status) + (s.aborted ? ' <span class="err">aborted</span>' : '') + '</td>' +
+        '<td class="mono">' + esc(s.model) + '</td>' +
+        '<td title="' + esc(s.updatedAt) + '">' + esc(fmtAge(s.ageMs)) + '</td>' +
+        '<td class="mono">' + (s.totalTokens != null ? Number(s.totalTokens).toLocaleString() : '') + '</td>' +
+      '</tr>';
+    }).join('');
+  }
+
+  function getJSON(url) {
+    return fetch(url, { cache: 'no-store' }).then(function (r) { return r.json(); });
+  }
+
+  function refresh() {
+    $('#refresh').disabled = true;
+    return Promise.all([
+      getJSON('/api/agents').then(function (d) { agentsData = d; }, function (e) { $('#warnings').textContent = '/api/agents failed: ' + e; }),
+      getJSON('/api/active').then(function (d) { activeData = d; }, function (e) { activeData = { available: false, note: '/api/active failed: ' + e }; })
+    ]).then(function () {
+      renderAgents(); renderActive();
+      $('#refreshed').textContent = new Date().toLocaleString();
+      $('#refresh').disabled = false;
+    });
+  }
+
+  $('#refresh').addEventListener('click', refresh);
+  var timer = null;
+  function arm() { if (timer) clearInterval(timer); timer = null; if ($('#auto').checked) timer = setInterval(refresh, 30000); }
+  $('#auto').addEventListener('change', arm);
+  refresh(); arm();
+})();
+</script>
+</body>
+</html>
