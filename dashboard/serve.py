@@ -4,7 +4,9 @@
 Routes
   /             -> dashboard/index.html
   /api/agents   -> JSON parsed from agents/*.md frontmatter + agents/REGISTRY.md
-  /api/active   -> JSON of current OpenClaw activity (CLI probe, never fatal)
+  /api/active   -> JSON of current OpenClaw activity (CLI probe, never fatal);
+                   `runs` maps each session to a configured agent id with
+                   state, started_at, task and a best-effort pipeline stage
 
 Read-only against the repo. Binds 127.0.0.1 only. No third-party packages.
 Python 3.9+.
@@ -286,13 +288,15 @@ def _run_json(cmd):
 def _normalize_session(s):
     age_ms = s.get("ageMs")
     updated = s.get("updatedAt")
+    started = s.get("sessionStartedAt")
     return {
         "key": s.get("key", ""),
         "agentId": s.get("agentId", ""),
         "kind": s.get("kind", ""),
-        "status": s.get("status", ""),
+        "status": s.get("status") or "",
         "model": "/".join(x for x in [s.get("modelProvider"), s.get("model")] if x),
         "updatedAt": datetime.fromtimestamp(updated / 1000).astimezone().isoformat(timespec="seconds") if updated else "",
+        "startedAt": datetime.fromtimestamp(started / 1000).astimezone().isoformat(timespec="seconds") if started else "",
         "ageMs": age_ms,
         "spawnedBy": s.get("spawnedBy") or s.get("parentSessionKey") or "",
         "label": s.get("label") or s.get("subagentLabel") or s.get("derivedTitle") or "",
@@ -302,11 +306,138 @@ def _normalize_session(s):
     }
 
 
+# --------------------------------------------------------------------------- #
+# session -> configured agent / state / pipeline stage (best effort, no guessing)
+# --------------------------------------------------------------------------- #
+RUNNING_WINDOW_MS = 10 * 60 * 1000          # any session with no status, updated this recently
+SPAWN_RUNNING_WINDOW_MS = 60 * 60 * 1000    # a spawn child with no final status; the CLI does not tick updatedAt mid-run
+
+# Mirrors the 8 stages in index.html / WORKFLOW.md. Index is 1-based.
+STAGES = ["Intake", "Requirements", "Approval", "Plan", "Implement", "Review", "Deploy", "Daily CTO"]
+
+# Ordered: first match wins. Matched against the session label only (the only
+# free text the CLI gives us). "requirements review" must land on 2, "review the
+# plan" on 6, so requirements/cto come before review and review before plan.
+_STAGE_KEYWORDS = [
+    (2, re.compile(r"requirement|需求", re.I)),
+    (3, re.compile(r"approv|可以执行", re.I)),
+    (8, re.compile(r"\bcto\b|daily review|日报|每日复盘", re.I)),
+    (7, re.compile(r"deploy|merge|consolidat|rollout|部署|上线|合并", re.I)),
+    (6, re.compile(r"review|audit|审查|审核|评审", re.I)),
+    (4, re.compile(r"\bplan(ning|ner)?\b|计划|方案", re.I)),
+    (1, re.compile(r"intake|restate|需求澄清", re.I)),
+    (5, re.compile(r"implement|build|fix|refactor|migrat|实现|修复|开发|重构", re.I)),
+]
+
+# Agents whose configured role is a single pipeline stage. Anything not listed
+# (main, fable-dev, architect) does several kinds of work, so no default.
+_AGENT_STAGE = {
+    "implementer": 5,
+    "code-reviewer": 6,
+    "database-reviewer": 6,
+    "reviewer": 6,
+}
+
+_LABEL_PREFIX = re.compile(r"^\s*[A-Za-z][\w .-]{0,24}:\s+")  # "Fable: do x" -> "do x"
+
+
+def _infer_stage(label, agent_id):
+    for idx, rx in _STAGE_KEYWORDS:
+        m = rx.search(label or "")
+        if m:
+            return idx, "label keyword %r" % m.group(0)
+    if agent_id in _AGENT_STAGE:
+        return _AGENT_STAGE[agent_id], "agent role (%s only does this stage)" % agent_id
+    return None, "not inferable from label %r" % (label or "")
+
+
+def _infer_state(sess):
+    status = (sess.get("status") or "").lower()
+    age = sess.get("ageMs")
+    if sess.get("aborted"):
+        return "aborted", "abortedLastRun"
+    if re.search(r"running|active|streaming|busy", status):
+        return "running", "status=%s" % status
+    if re.search(r"done|idle|complete|finished|ended", status):
+        return "done", "status=%s" % status
+    if status in ("error", "failed", "failure"):
+        return "error", "status=%s" % status
+    if not status:
+        # The CLI reports no status while a spawn child is mid-run and "done"
+        # when it finishes; updatedAt is only written at turn boundaries, so a
+        # child deep in a long tool loop looks untouched for many minutes.
+        if age is not None and age < RUNNING_WINDOW_MS:
+            return "running", "no status, updated %ds ago" % (age // 1000)
+        if sess.get("kind") == "spawn-child" and age is not None and age < SPAWN_RUNNING_WINDOW_MS:
+            return "running", "spawn child with no final status, last written %dm ago (CLI does not update mid-run)" % (age // 60000)
+        return "unknown", "no status, last update %s" % (sess.get("updatedAt") or "?")
+    return status, "status=%s" % status
+
+
+def _match_agent(sess, configured_ids):
+    aid = sess.get("agentId") or ""
+    if aid in configured_ids:
+        return aid, "agentId"
+    key = sess.get("key") or ""
+    for cid in sorted(configured_ids, key=len, reverse=True):
+        if key.startswith("agent:%s:" % cid):
+            return cid, "session key"
+    label = (sess.get("label") or "").lower()
+    for cid in sorted(configured_ids, key=len, reverse=True):
+        if re.search(r"(?<![\w-])%s(?![\w-])" % re.escape(cid), label):
+            return cid, "label"
+    return None, "no configured agent id in agentId, key or label"
+
+
+def build_runs(sessions, configured_ids):
+    """Map normalized sessions to configured agents; returns (runs, unmapped)."""
+    runs, unmapped = [], []
+    for s in sessions:
+        agent, how = _match_agent(s, configured_ids)
+        if agent is None:
+            unmapped.append({"key": s.get("key"), "agentId": s.get("agentId"), "label": s.get("label"), "why": how})
+            continue
+        state, state_basis = _infer_state(s)
+        stage, stage_basis = _infer_stage(s.get("label") or "", agent)
+        task = _LABEL_PREFIX.sub("", s.get("label") or "", count=1).strip() or s.get("label") or ""
+        if not task and s.get("kind") == "direct":
+            task = "direct chat"
+        runs.append({
+            "agent": agent,
+            "matched_by": how,
+            "key": s.get("key", ""),
+            "kind": s.get("kind", ""),
+            "label": s.get("label", ""),
+            "task": task,
+            "state": state,
+            "state_basis": state_basis,
+            "started_at": s.get("startedAt", ""),
+            "updated_at": s.get("updatedAt", ""),
+            "age_ms": s.get("ageMs"),
+            "stage": stage,
+            "stage_name": STAGES[stage - 1] if stage else None,
+            "stage_basis": stage_basis,
+            "model": s.get("model", ""),
+            "parent": s.get("spawnedBy", ""),
+            "tokens": s.get("totalTokens"),
+        })
+    order = {"running": 0, "unknown": 1, "error": 2, "aborted": 2, "done": 3}
+    runs.sort(key=lambda r: (order.get(r["state"], 1), r["age_ms"] is None, r["age_ms"] or 0))
+    return runs, unmapped
+
+
+def _configured_ids():
+    try:
+        return [c["id"] for c in load_registry().get("configured", []) if c.get("id")]
+    except Exception:
+        return []
+
+
 def probe_active():
     cli = shutil.which("openclaw")
     tried = []
     if not cli:
-        return {"available": False, "fetched_at": now_iso(), "source": None, "tried": [],
+        return {"available": False, "fetched_at": now_iso(), "source": None, "tried": [], "runs": [], "unmapped": [],
                 "note": "openclaw CLI not found on PATH; activity panel disabled. Roster still renders from the repo."}
 
     # 1) preferred: a subagents listing, if this CLI version has one
@@ -321,7 +452,8 @@ def probe_active():
         runs = data.get("runs") or data.get("subagents") or data if isinstance(data, dict) else data
         return {"available": True, "fetched_at": now_iso(), "source": "openclaw subagents list --json",
                 "tried": tried, "window_minutes": None, "sessions": runs if isinstance(runs, list) else [],
-                "raw_shape": "subagents"}
+                "runs": [], "unmapped": [], "raw_shape": "subagents",
+                "note": "subagents CLI shape is not mapped to agents yet; office/workflow show everyone idle."}
 
     # 2) fallback: stored sessions across all agents, recent window
     cmd = [cli, "sessions", "--json", "--all-agents", "--active", str(ACTIVE_WINDOW_MIN), "--limit", "100"]
@@ -330,13 +462,17 @@ def probe_active():
     if isinstance(data, dict) and isinstance(data.get("sessions"), list):
         sessions = [_normalize_session(s) for s in data["sessions"]]
         sessions.sort(key=lambda s: (s["ageMs"] is None, s["ageMs"] or 0))
+        configured_ids = _configured_ids()
+        runs, unmapped = build_runs(sessions, configured_ids)
         return {"available": True, "fetched_at": now_iso(), "source": "openclaw sessions --json --all-agents",
                 "tried": tried, "window_minutes": ACTIVE_WINDOW_MIN,
                 "count": data.get("count"), "total_count": data.get("totalCount"),
                 "stores": [st.get("agentId") for st in data.get("stores", []) if isinstance(st, dict)],
-                "sessions": sessions, "raw_shape": "sessions"}
+                "sessions": sessions, "raw_shape": "sessions",
+                "configured_ids": configured_ids, "runs": runs, "unmapped": unmapped,
+                "stages": STAGES, "running_window_ms": RUNNING_WINDOW_MS, "spawn_running_window_ms": SPAWN_RUNNING_WINDOW_MS}
 
-    return {"available": False, "fetched_at": now_iso(), "source": None, "tried": tried,
+    return {"available": False, "fetched_at": now_iso(), "source": None, "tried": tried, "runs": [], "unmapped": [],
             "note": "openclaw CLI present but neither `subagents list --json` nor `sessions --json` returned usable JSON."}
 
 
@@ -347,7 +483,7 @@ def get_active():
         try:
             data = probe_active()
         except Exception as exc:  # belt and braces: never 500 the panel
-            data = {"available": False, "fetched_at": now_iso(), "source": None, "tried": [],
+            data = {"available": False, "fetched_at": now_iso(), "source": None, "tried": [], "runs": [], "unmapped": [],
                     "note": "unexpected error probing activity: %s" % exc}
         _active_cache.update(ts=time.time(), data=data)
         return dict(data, cached=False)
