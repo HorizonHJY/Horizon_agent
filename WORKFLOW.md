@@ -37,7 +37,10 @@ roles are not collapsed into one prompt.
    conversation that contains a card message, and the reviewer must confirm the
    page renders instead of a blank screen.
 6. **Consolidation** — main. Merge, deploy, verify the live bundle, and report
-   commits, tests, reviewer, and remaining P2s.
+   commits, tests, reviewer, and remaining P2s. Deploy is done only when the
+   run conclusion is success and the live version/API shows the new sha; a
+   failed or rolled-back run is reported in the same turn, and any promised
+   "I will confirm" is delivered or retracted.
 7. **Daily review** — 21:30, Fable + `agents/cto.md`. Review the day as CTO:
    shipped vs promised, rework, process, technical debt, and a score. If the
    process itself is the problem, propose exact agent-md edits with the reason
@@ -71,6 +74,6 @@ Horizon will define the formal system. Until then:
 | Intake | main | DeepSeek |
 | Requirements | `requirements-analyst` | Sonnet 4.6 |
 | Plan | `planner` | Sonnet 4.6 |
-| Implement | `implementer` | Claude Opus 5 (fallback Codex) |
+| Implement | `implementer` | Fable 5.1 (Opus 5 for parallel scoped subtasks; Codex fallback) |
 | Review | `code-reviewer` | Fable 5.1 (own visible session) |
 | Daily review (21:30) | `cto` | Fable 5.1 |
