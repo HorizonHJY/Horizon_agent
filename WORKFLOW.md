@@ -58,6 +58,21 @@ roles are not collapsed into one prompt.
 - A new UI control that duplicates an existing pattern (badge picker, modal,
   sheet, row menu) is a design defect, not a feature.
 - Keep the requirement list visible; review against it, not only against the diff.
+- Bug fixes are not exempt from the gate. A bug brief states the device, the
+  reproduction steps, the expected result and the acceptance check. When the
+  same symptom is fixed a second time, the brief first states the root cause and
+  what the previous rounds tried, so a fix cannot loop on the same guess.
+- A page change ships only with a route DOM smoke (loads each touched route at
+  390 and 1440, zero pageerror/console error, non-empty root) and an interaction
+  smoke for its primary action. A PR merged from a claude.ai Code thread is a
+  code change like any other: it needs one Fable review record before merge, or
+  the PR title carries `skip-review` and Horizon accepts the risk in writing.
+- Every push that changes app code bumps `release.json`; deploy is complete only
+  when `/api/version` returns that sha. A fix report answers whether the previous
+  round's P2 is related before proposing a new fix.
+- Mobile keyboard, safe-area and viewport changes are held to one real-device
+  check on iPhone PWA before the release bump; Chromium emulation is not evidence
+  for these behaviors.
 
 ## Scoring (placeholder)
 
