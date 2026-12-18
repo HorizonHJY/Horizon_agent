@@ -58,6 +58,8 @@ roles are not collapsed into one prompt.
 - A new UI control that duplicates an existing pattern (badge picker, modal,
   sheet, row menu) is a design defect, not a feature.
 - Keep the requirement list visible; review against it, not only against the diff.
+- A fix that patches one consumer of a shared data shape (timestamps, ids, enums) lists every other consumer in the report and states whether the fix lands at the source or why not.
+- A follow-up fix for a recorded P2 is a code change like any other: it gets its own review record before push, and the ship report names the reviewer or states "unreviewed" in the first line. "The reviewer already described the fix" is not a review of the fix.
 - Bug fixes are not exempt from the gate. A bug brief states the device, the
   reproduction steps, the expected result and the acceptance check. When the
   same symptom is fixed a second time, the brief first states the root cause and
