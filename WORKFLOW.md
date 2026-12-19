@@ -40,7 +40,10 @@ roles are not collapsed into one prompt.
    commits, tests, reviewer, and remaining P2s. Deploy is done only when the
    run conclusion is success and the live version/API shows the new sha; a
    failed or rolled-back run is reported in the same turn, and any promised
-   "I will confirm" is delivered or retracted.
+   "I will confirm" is delivered or retracted. Before merging, read the
+   implementer's evidence README; any item marked "pending with parent"
+   (database-reviewer, real-device check) is resolved or named as skipped in
+   the ship report.
 7. **Daily review** — 21:30, Fable + `agents/cto.md`. Review the day as CTO:
    shipped vs promised, rework, process, technical debt, and a score. If the
    process itself is the problem, propose exact agent-md edits with the reason
@@ -53,6 +56,10 @@ roles are not collapsed into one prompt.
 
 - No implementation before Horizon's explicit approval.
 - Every code change passes the Fable review gate before push.
+- main does not commit app code itself. A change too small to brief Codex
+  still gets a Fable review before the release step; `scripts/release.mjs`
+  refuses to bump when HEAD lacks a `Reviewed-by:` trailer or an explicit
+  `Unreviewed: <author model>` trailer.
 - Report the author model and the reviewer in the final message.
 - Docs-only or typo-only work may skip stages 1–5; say so in the report.
 - A new UI control that duplicates an existing pattern (badge picker, modal,
