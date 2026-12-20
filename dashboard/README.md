@@ -32,7 +32,7 @@ Python 3.9+ standard library only. No build step, no packages, no auth, binds
 
 | Section | Shows | Source of truth |
 |---|---|---|
-| Header | time of last refresh, registry `Last updated` date | `agents/REGISTRY.md` |
+| Header | live seconds since the last successful refresh, registry `Last updated` date | `agents/REGISTRY.md` |
 | Office | **Work area**: one desk per running run of a configured agent (avatar, task label, start time, inferred stage), padded to three desks with empty ones. **Rest area**: every configured agent with no running run sits on the sofa; hover shows their last session. **Persona shelf**: persona-only files in a quiet row, no live state because they are not OpenClaw agents | REGISTRY §1 for the people, `/api/active.runs` for the seats |
 | Workflow | the 8 stages Intake → Requirements → Approval → Plan → Implement → Review → Deploy → Daily CTO, with the persona per stage; running agents appear as chips on the stage `/api/active` inferred, a stage with people on it gets a green border; running agents whose stage could not be inferred are listed in a row under the strip, never placed; the note under it is REGISTRY §6 verbatim; **Recent runs** lists `/api/active.runs` (agent, task, started, state, stage; hover state/stage for the basis) | `WORKFLOW.md`, `agents/REGISTRY.md` §6, `/api/active` |
 | Configured agents | one card per row of REGISTRY §1: agent id, role, configured model, tools, persona path, status dot | `agents/REGISTRY.md` §1 (ids, models, notes); the bound `agents/<name>.md` frontmatter (tools, description); `/api/active` (status dot) |
@@ -49,6 +49,23 @@ The pipeline stage labels are the only text in the page not read from a file at
 runtime; their owners mirror `WORKFLOW.md` and REGISTRY §6. Everything else is
 parsed live on each request, so editing a persona or the registry and reloading
 is enough.
+
+## Phone view
+
+Below 600 CSS pixels, the page switches to a single column of configured-agent
+cards. Each shows the agent name, the same status dot and text as desktop, last
+activity time (local clock), and current running task(s) with inferred stage.
+When no run is running, a recent session label is shown when available; idle,
+unknown or unavailable activity shows a dash. Long names and tasks wrap without
+truncation. The office, workflow, persona lists and tables remain desktop-only;
+resize to 600 pixels or wider to see the unchanged full overview. Both views use
+the same `/api/agents` and `/api/active` responses and light/dark theme variables.
+
+Auto-refresh remains every 30 seconds, with the existing manual refresh and
+checkbox controls. “Last updated: Ns ago” ticks every second and resets only
+after both requests return successfully; a failed refresh keeps the previous
+successful update age and reports the error. An API response explicitly reporting
+activity unavailable still counts as a successful fetch, with unknown status.
 
 ## Activity probe
 

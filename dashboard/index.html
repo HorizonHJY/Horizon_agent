@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
+<link rel="icon" href="data:,">
 <title>Horizon agent overview</title>
 <style>
   :root {
@@ -130,6 +131,26 @@
   .status-text { margin-left: auto; color: var(--muted); font-size: .76rem; white-space: nowrap; }
   .note { color: var(--muted); font-size: .84rem; }
 
+  .mobile-activity { display: none; }
+  @media (max-width: 599px) {
+    main { padding: 12px; }
+    header h1 small { display: none; }
+    .meta > span:nth-child(2), #s-configured .src { display: none; }
+    main > section:not(#s-configured) { display: none; }
+    .cards { grid-template-columns: minmax(0, 1fr); }
+    .card > .role, .card > .kv:not(.mobile-activity), .card > .note { display: none; }
+    .card .top { flex-wrap: wrap; }
+    .card .id { min-inline-size: 0; overflow-wrap: anywhere; }
+    .status-text { flex-basis: 100%; margin-inline-start: 19px; white-space: normal; font-size: .85rem; }
+    .mobile-activity { display: grid; grid-template-columns: 86px minmax(0, 1fr); font-size: .9rem; }
+    button, .meta label { min-block-size: 44px; display: inline-flex; align-items: center; }
+    footer { overflow-wrap: anywhere; }
+  }
+
+  @media (max-width: 599px) and (prefers-color-scheme: light) {
+    :root { --ok: #117a43; --warn: #946200; --idle: #5a6573; }
+  }
+
   /* tables */
   .tablewrap { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
   table { border-collapse: collapse; width: 100%; font-size: .87rem; }
@@ -166,7 +187,7 @@
   <header>
     <h1>Horizon agent overview <small>who is at a desk · which stage · roster &amp; routing</small></h1>
     <div class="meta">
-      <span>Refreshed <b id="refreshed">—</b></span>
+      <span>Last updated: <b id="refreshed">—</b></span>
       <span>Registry updated <b id="reg-updated" class="mono">—</b></span>
       <button id="refresh">Refresh now</button>
       <label><input type="checkbox" id="auto" checked> auto 30s</label>
@@ -422,16 +443,31 @@
     $('#pipeline-note').textContent = reg.pipeline_text || '';
 
     // configured agents
+    var byAgent = runsByAgent();
     var conf = reg.configured || [];
     $('#configured-count').textContent = conf.length + ' entries';
     $('#configured').innerHTML = conf.map(function (c) {
       var p = personasByFile[c.persona] || {};
       var r = regByFile[c.persona] || {};
       var st = statusFor(c.id);
+      var runs = byAgent[c.id] || [];
+      var sessions = ((activeData && activeData.sessions) || []).filter(function (s) { return s.agentId === c.id; });
+      var last = sessions[0];
+      var live = runs.filter(function (r) { return r.state === 'running'; });
+      var current = live.map(function (r) {
+        return (r.task || r.label || '—') + (r.stage ? ' · Stage ' + r.stage + ' ' + (r.stage_name || '') : '');
+      }).join('; ');
+      if (!current && (st.cls === 'active' || st.cls === 'recent') && (!runs[0] || runs[0].state !== 'unknown')) {
+        current = last && last.label || '';
+      }
+      var updated = last && last.updatedAt || (runs[0] && runs[0].updated_at);
+      var activity = '<div class="kv mobile-activity"><b>Last activity</b><span>' + esc(fmtClock(updated) || '—') + '</span>' +
+        '<b>Now</b><span>' + esc(activeData && activeData.available ? current || '—' : '—') + '</span></div>';
       var role = r.role || (c.persona ? '' : 'Orchestrator (no persona file)');
       var tools = p.tools && p.tools.length ? tags(p.tools) : (r.tools && r.tools.length ? tags(r.tools) : '<span class="note">—</span>');
       return '<div class="card">' +
         '<div class="top"><span class="dot ' + st.cls + '" title="' + esc(st.text) + '"></span><span class="id mono">' + esc(c.id) + '</span><span class="status-text">' + esc(st.text) + '</span></div>' +
+        activity +
         (role ? '<div class="role">' + esc(role) + '</div>' : '') +
         '<div class="kv">' +
           '<b>model</b><span class="mono">' + esc(c.model) + '</span>' +
@@ -510,17 +546,30 @@
   }
 
   function getJSON(url) {
-    return fetch(url, { cache: 'no-store' }).then(function (r) { return r.json(); });
+    return fetch(url, { cache: 'no-store' }).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    });
   }
 
+  var lastUpdated = null;
+  function updateRefreshAge() {
+    $('#refreshed').textContent = lastUpdated == null ? '—' : Math.max(0, Math.floor((Date.now() - lastUpdated) / 1000)) + 's ago';
+  }
+  setInterval(updateRefreshAge, 1000);
+
   function refresh() {
+    var succeeded = true;
+    var errors = [];
     $('#refresh').disabled = true;
     return Promise.all([
-      getJSON('/api/agents').then(function (d) { agentsData = d; }, function (e) { $('#warnings').textContent = '/api/agents failed: ' + e; }),
-      getJSON('/api/active').then(function (d) { activeData = d; }, function (e) { activeData = { available: false, note: '/api/active failed: ' + e }; })
+      getJSON('/api/agents').then(function (d) { agentsData = d; }, function (e) { succeeded = false; errors.push('/api/agents failed: ' + e); }),
+      getJSON('/api/active').then(function (d) { activeData = d; }, function (e) { succeeded = false; errors.push('/api/active failed: ' + e); activeData = { available: false, note: '/api/active failed: ' + e }; })
     ]).then(function () {
       renderAgents(); renderOffice(); renderWorkflow(); renderActive();
-      $('#refreshed').textContent = new Date().toLocaleString();
+      if (errors.length) $('#warnings').textContent = errors.join(' · ');
+      if (succeeded) lastUpdated = Date.now();
+      updateRefreshAge();
       $('#refresh').disabled = false;
     });
   }
