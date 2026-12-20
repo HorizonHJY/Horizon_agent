@@ -43,7 +43,10 @@ roles are not collapsed into one prompt.
    "I will confirm" is delivered or retracted. Before merging, read the
    implementer's evidence README; any item marked "pending with parent"
    (database-reviewer, real-device check) is resolved or named as skipped in
-   the ship report.
+   the ship report. Before merging, check that this entry's 「评审」 line in
+   `Doc/log.md` matches the merge commit's `Reviewed-by:` trailer; a child
+   session's "unreviewed" is replaced by the parent with the actual review
+   result, or no release is cut.
 7. **Daily review** — 21:30, Fable + `agents/cto.md`. Review the day as CTO:
    shipped vs promised, rework, process, technical debt, and a score. If the
    process itself is the problem, propose exact agent-md edits with the reason
