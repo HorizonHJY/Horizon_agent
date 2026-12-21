@@ -35,7 +35,9 @@ roles are not collapsed into one prompt.
    raw SQL also goes to `agents/database-reviewer.md`. A diff touching
    `Friends.jsx` chat rendering must be opened at 390 width against a
    conversation that contains a card message, and the reviewer must confirm the
-   page renders instead of a blank screen.
+   page renders instead of a blank screen. The reviewer session is spawned by
+   main, never by the implementer. An implementer that cannot reach a reviewer
+   stops at a branch commit marked unreviewed.
 6. **Consolidation** — main. Merge, deploy, verify the live bundle, and report
    commits, tests, reviewer, and remaining P2s. Deploy is done only when the
    run conclusion is success and the live version/API shows the new sha; a
@@ -64,6 +66,7 @@ roles are not collapsed into one prompt.
   refuses to bump when HEAD lacks a `Reviewed-by:` trailer or an explicit
   `Unreviewed: <author model>` trailer.
 - Report the author model and the reviewer in the final message.
+- Review verdicts and P2 lists are committed to the repo (Doc/fix-shots/<date>-<topic>/verification.md or Horizon_agent/reviews/). A path under /tmp is not a review record.
 - Docs-only or typo-only work may skip stages 1–5; say so in the report.
 - A new UI control that duplicates an existing pattern (badge picker, modal,
   sheet, row menu) is a design defect, not a feature.
