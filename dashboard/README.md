@@ -13,7 +13,7 @@ cd /Users/horizon/Horizon_agent          # or any checkout / worktree
 python3 dashboard/serve.py               # http://127.0.0.1:8899/
 python3 dashboard/serve.py --port 9000   # other port
 python3 dashboard/serve.py --check       # print /api/agents JSON, no server
-python3 dashboard/test_serve.py          # unit checks for the /api/active mapping
+python3 dashboard/test_serve.py          # API, redaction, metadata and activity unit checks
 ```
 
 Python 3.9+ standard library only. No build step, no packages, no auth, binds
@@ -26,6 +26,8 @@ Python 3.9+ standard library only. No build step, no packages, no auth, binds
 | `/` | `dashboard/index.html` (vanilla HTML/CSS/JS, auto-refreshes every 30 s) |
 | `/api/agents` | Roster JSON parsed from `agents/*.md` frontmatter and `agents/REGISTRY.md` |
 | `/api/active` | Current OpenClaw activity from the CLI; `sessions` is the raw list, `runs` maps each session to a configured agent (see below); `{"available": false, ...}` when no CLI works |
+| `/api/definitions` | `{definitions: [{id, title, group, format, size}], agents: {name: metadata}, mcp_servers: [name], automations: [...]}`; no source paths, commands, payloads or config secrets |
+| `/api/definitions/<id>` | Fresh redacted text for a whitelist ID: `{ok, id, title, format, content}`; unknown IDs (including paths) return JSON 404; missing approved files return 503 |
 | `/healthz` | `{"ok": true}` |
 
 ## Sections and their source of truth
@@ -57,7 +59,9 @@ cards. Each shows the agent name, the same status dot and text as desktop, last
 activity time (local clock), and current running task(s) with inferred stage.
 When no run is running, a recent session label is shown when available; idle,
 unknown or unavailable activity shows a dash. Long names and tasks wrap without
-truncation. The office, workflow, persona lists and tables remain desktop-only;
+truncation. Persona-only agents and the new project/MCP/automation sections are also available
+on phones, with a near-full-screen scrollable definitions dialog. The office,
+workflow and other tables remain desktop-only;
 resize to 600 pixels or wider to see the unchanged full overview. Both views use
 the same `/api/agents` and `/api/active` responses and light/dark theme variables.
 
@@ -133,3 +137,46 @@ long-lived direct session is the session's creation time, so the office shows
   becomes empty rather than the page breaking.
 - A persona listed in REGISTRY §2 with no file shows up under `warnings` in
   `/api/agents` and in the page footer.
+
+
+## Read-only agent definitions
+
+Every configured card has a **定义** button, including metadata-only agents with
+no persona. Persona-only cards open the same viewer; **项目说明** lists the six
+approved project documents. **MCP 服务** exposes names only and includes a
+REGISTRY definition button. **触发方式** shows automation names, schedule/time
+fields, enabled status and agent ID, never descriptions, commands or payloads.
+The dialog uses native focus containment/Escape dismissal, a visible close button,
+and a collapsible content area. Markdown is escaped before a minimal renderer
+adds headings, bold, inline/fenced code and lists; leading YAML frontmatter
+is shown as an escaped preformatted block (no raw HTML or active links).
+Other formats use escaped monospace text. There is no edit or save action.
+
+`dashboard/definitions.json` is the administrator-owned whitelist: exactly 19
+agent Markdown files (including REGISTRY) and six project documents. IDs are the
+only request input used for lookup; request strings never become filesystem
+paths. Relative paths resolve from this checkout's repo root. Sibling project
+files may therefore be unavailable in an isolated `/tmp` worktree; the list keeps
+them visible with `size: null` and the viewer reports unavailability. Absolute
+workspace paths are explicitly listed, not expanded from browser input.
+
+Metadata is projected server-side from `/Users/horizon/.openclaw/openclaw.json`:
+agent name, model (`primary` for object models), `Persona: <path>` extracted from
+the description, workspace, tool allow/deny/profile, and main's subagent allowlist.
+Only `mcp.servers` names are returned. Automation data comes from the resolved
+`openclaw automations list --json` executable with the existing 20-second timeout;
+`nextRunAtMs`/`lastRunAtMs` and state timestamps normalize to `nextRunAt`/`lastRunAt`.
+Each source can fail independently with an empty section. The definitions fetch
+runs separately so a slow CLI does not block the existing roster/activity view.
+
+All definition text and metadata strings are redacted before JSON serialization:
+`*_KEY`, `*_TOKEN`, `*_SECRET`, bare/camelCase/hyphenated API key, token, secret
+and password/passwd assignments, Authorization/Bearer values, `sk-`/`ghp_`,
+`github_pat_`, Slack `xoxa-`/`xoxb-`/`xoxp-`, AWS AKIA IDs and IPv4/IPv6
+addresses become `••••`. This does not
+make unapproved files available: `models.json`, `.claude.json`, `.env`,
+`openclaw.json`, and Horizon_MCP README/INSTALL are not whitelist entries.
+The server rejects any `--host` other than `127.0.0.1`.
+
+Implementation checks and pending review status are recorded in
+[`reviews/2026-12-20-agent-definitions.md`](../reviews/2026-12-20-agent-definitions.md).

@@ -1,0 +1,131 @@
+{
+  "agents": [
+    {
+      "id": "architect",
+      "title": "architect",
+      "path": "agents/architect.md"
+    },
+    {
+      "id": "agent-reviewer",
+      "title": "agent-reviewer",
+      "path": "agents/agent-reviewer.md"
+    },
+    {
+      "id": "implementer",
+      "title": "implementer",
+      "path": "agents/implementer.md"
+    },
+    {
+      "id": "code-reviewer",
+      "title": "code-reviewer",
+      "path": "agents/code-reviewer.md"
+    },
+    {
+      "id": "database-reviewer",
+      "title": "database-reviewer",
+      "path": "agents/database-reviewer.md"
+    },
+    {
+      "id": "cto",
+      "title": "cto",
+      "path": "agents/cto.md"
+    },
+    {
+      "id": "planner",
+      "title": "planner",
+      "path": "agents/planner.md"
+    },
+    {
+      "id": "requirements-analyst",
+      "title": "requirements-analyst",
+      "path": "agents/requirements-analyst.md"
+    },
+    {
+      "id": "security-reviewer",
+      "title": "security-reviewer",
+      "path": "agents/security-reviewer.md"
+    },
+    {
+      "id": "doc-updater",
+      "title": "doc-updater",
+      "path": "agents/doc-updater.md"
+    },
+    {
+      "id": "e2e-runner",
+      "title": "e2e-runner",
+      "path": "agents/e2e-runner.md"
+    },
+    {
+      "id": "build-error-resolver",
+      "title": "build-error-resolver",
+      "path": "agents/build-error-resolver.md"
+    },
+    {
+      "id": "go-build-resolver",
+      "title": "go-build-resolver",
+      "path": "agents/go-build-resolver.md"
+    },
+    {
+      "id": "go-reviewer",
+      "title": "go-reviewer",
+      "path": "agents/go-reviewer.md"
+    },
+    {
+      "id": "python-reviewer",
+      "title": "python-reviewer",
+      "path": "agents/python-reviewer.md"
+    },
+    {
+      "id": "refactor-cleaner",
+      "title": "refactor-cleaner",
+      "path": "agents/refactor-cleaner.md"
+    },
+    {
+      "id": "tdd-guide",
+      "title": "tdd-guide",
+      "path": "agents/tdd-guide.md"
+    },
+    {
+      "id": "meeting-secretary-agent",
+      "title": "meeting-secretary-agent",
+      "path": "agents/meeting-secretary-agent.md"
+    },
+    {
+      "id": "registry",
+      "title": "REGISTRY",
+      "path": "agents/REGISTRY.md"
+    }
+  ],
+  "projects": [
+    {
+      "id": "horisation-claude",
+      "title": "Horisation · CLAUDE.md",
+      "path": "../Horisation/CLAUDE.md"
+    },
+    {
+      "id": "horisation-agents",
+      "title": "Horisation · AGENTS.md",
+      "path": "../Horisation/AGENTS.md"
+    },
+    {
+      "id": "horizon-agent-claude",
+      "title": "Horizon_agent · CLAUDE.md",
+      "path": "CLAUDE.md"
+    },
+    {
+      "id": "stocktrading-claude",
+      "title": "StockTrading · CLAUDE.md",
+      "path": "../StockTrading/CLAUDE.md"
+    },
+    {
+      "id": "workspace-agents",
+      "title": "Workspace · AGENTS.md",
+      "path": "/Users/horizon/AGENTS.md"
+    },
+    {
+      "id": "horizon-profile-agents",
+      "title": "horizon_profile · AGENTS.md",
+      "path": "../horizon_profile/AGENTS.md"
+    }
+  ]
+}
