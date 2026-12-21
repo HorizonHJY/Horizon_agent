@@ -196,6 +196,30 @@ class Definitions(unittest.TestCase):
                 self.assertIn(serve.MASK, result)
         self.assertEqual(serve.redact('normal heading and model-v5.1'), 'normal heading and model-v5.1')
 
+    def test_bare_and_camelcase_credential_assignments(self):
+        names = ['api_key', 'apikey', 'api-key', 'apiKey', 'token', 'secret',
+                 'access_token', 'access-token', 'accessToken', 'password', 'passwd',
+                 'SERVICE_KEY', 'SERVICE_TOKEN', 'SERVICE_SECRET']
+        for name in names:
+            for assignment in (name + ': fixture-value', name.upper() + ' = fixture-value',
+                               '"' + name + '": "fixture-value"'):
+                with self.subTest(assignment=assignment):
+                    result = serve.redact(assignment)
+                    self.assertNotIn('fixture-value', result)
+                    self.assertIn(serve.MASK, result)
+        for text in ['notapikey: public', 'mytoken: public', 'secretary: public',
+                     'myaccessToken: public']:
+            with self.subTest(text=text):
+                self.assertEqual(serve.redact(text), text)
+
+    def test_additional_token_prefixes(self):
+        tokens = [prefix + 'fixture123' for prefix in ['xoxa-', 'xoxb-', 'xoxp-', 'github_pat_']]
+        tokens.append('AKIA' + '0123456789ABCDEF')
+        for token in tokens:
+            with self.subTest(prefix=token[:5]):
+                self.assertEqual(serve.redact('credential ' + token + ' end'),
+                                 'credential ' + serve.MASK + ' end')
+
     def test_metadata_projection_and_redaction(self):
         config = {
             'agents': {'entries': {

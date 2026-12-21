@@ -148,7 +148,8 @@ REGISTRY definition button. **触发方式** shows automation names, schedule/ti
 fields, enabled status and agent ID, never descriptions, commands or payloads.
 The dialog uses native focus containment/Escape dismissal, a visible close button,
 and a collapsible content area. Markdown is escaped before a minimal renderer
-adds headings, bold, inline/fenced code and lists (no raw HTML or active links).
+adds headings, bold, inline/fenced code and lists; leading YAML frontmatter
+is shown as an escaped preformatted block (no raw HTML or active links).
 Other formats use escaped monospace text. There is no edit or save action.
 
 `dashboard/definitions.json` is the administrator-owned whitelist: exactly 19
@@ -169,8 +170,10 @@ Each source can fail independently with an empty section. The definitions fetch
 runs separately so a slow CLI does not block the existing roster/activity view.
 
 All definition text and metadata strings are redacted before JSON serialization:
-`*_KEY`, `*_TOKEN`, `*_SECRET`, password/passwd assignments, Authorization/Bearer
-values, `sk-`/`ghp_` tokens and IPv4/IPv6 addresses become `••••`. This does not
+`*_KEY`, `*_TOKEN`, `*_SECRET`, bare/camelCase/hyphenated API key, token, secret
+and password/passwd assignments, Authorization/Bearer values, `sk-`/`ghp_`,
+`github_pat_`, Slack `xoxa-`/`xoxb-`/`xoxp-`, AWS AKIA IDs and IPv4/IPv6
+addresses become `••••`. This does not
 make unapproved files available: `models.json`, `.claude.json`, `.env`,
 `openclaw.json`, and Horizon_MCP README/INSTALL are not whitelist entries.
 The server rejects any `--host` other than `127.0.0.1`.

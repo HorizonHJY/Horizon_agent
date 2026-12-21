@@ -499,13 +499,13 @@ def get_active():
 # --------------------------------------------------------------------------- #
 MASK = "••••"
 _SECRET_ASSIGNMENT = re.compile(
-    r"(?i)(\b(?:[\w-]+_(?:key|token|secret)|password|passwd)\b[\"']?\s*[:=]\s*)"
+    r"(?i)(\b(?:[\w-]+_(?:key|token|secret)|api[_-]?key|(?:access[_-]?)?token|secret|password|passwd)\b[\"']?\s*[:=]\s*)"
     r"(?:\"(?:\\.|[^\"\\\r\n])*\"|'(?:\\.|[^'\\\r\n])*'|[^\r\n,;\}\]]+)")
 _AUTHORIZATION = re.compile(
     r"(?i)(\bauthorization\b[\"']?\s*[:=]\s*)"
     r"(?:\"(?:\\.|[^\"\\\r\n])*\"|'(?:\\.|[^'\\\r\n])*'|[^\r\n,;\}\]]+)")
 _BEARER = re.compile(r"(?i)(\bbearer\s+)[^\s\"'`,;<>\}\]]+")
-_TOKEN = re.compile(r"\b(?:sk-|ghp_)[A-Za-z0-9_-]+")
+_TOKEN = re.compile(r"\b(?:(?:sk-|ghp_|github_pat_|xox[abp]-)[A-Za-z0-9_-]+|AKIA[0-9A-Z]{16}\b)")
 _IP = re.compile(r"(?<![\w:])(?:[\da-fA-F]*:[\da-fA-F:.]+(?:%[\w.-]+)?|(?:\d{1,3}\.){3}\d{1,3})(?![\w])")
 
 
