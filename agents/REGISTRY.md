@@ -50,7 +50,7 @@ so a configured entry is only an entry point, not a role definition.
 | `agents/requirements-analyst.md` | Turns a request into testable requirements and questions | Read, Grep, Glob | sonnet | Before any plan |
 | `agents/implementer.md` | Executes an approved plan | Read, Write, Edit, Bash, Grep, Glob | opus-5 (Codex fallback) | After approval |
 | `agents/cto.md` | Daily technical and process review | Read, Grep, Glob, Bash | fable | Daily 21:30 |
-| `agents/taste-reviewer.md` | Frontend taste review via taste-skill browser checker | Read, Grep, Glob, Bash, Write | fable | 前端审美 review；只读，不改站点代码 |
+| `agents/taste-reviewer.md` | Frontend taste review via taste-skill browser checker | Read, Grep, Glob, Bash | fable | Frontend taste review; read-only, never edits site code |
 
 ## 3. Model routing policy
 
@@ -68,7 +68,7 @@ Rules:
 
 ### Claude Code alias note
 
-Most persona files use `model: opus`. In Claude Code that is a valid alias. In OpenClaw the tier comes from the table above; `opus` in frontmatter is not an OpenClaw model id and must not be passed to `sessions_spawn`. Only `agent-reviewer.md` uses a full OpenClaw id (`anthropic/claude-fable-5-1`).
+Most persona files use `model: opus`. In Claude Code that is a valid alias. In OpenClaw the tier comes from the table above; `opus` in frontmatter is not an OpenClaw model id and must not be passed to `sessions_spawn`. `agent-reviewer.md`, `cto.md`, `implementer.md`, `requirements-analyst.md` and `taste-reviewer.md` use full OpenClaw ids (`anthropic/...`), not aliases.
 
 ## 4. Loading a persona in OpenClaw
 
