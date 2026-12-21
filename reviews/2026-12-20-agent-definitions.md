@@ -2,10 +2,11 @@
 
 Author: Codex (`gpt-6.1-sol`).
 Branch: `feat/agent-definitions`, base `origin/main` at `c211ef7`.
-Review status: Fable 5.1 review of `f351e38`: **PASS WITH P2**, no P1
-(as relayed by main). The P2 follow-up below is **UNREVIEWED — pending with
-parent**; the earlier verdict does not approve this follow-up diff.
-No push, merge or deploy has been performed.
+Review status: reviewed by Fable 5.1 (claude-fable-5-1), read-only, no files
+edited. `f351e38`: **PASS WITH P2**, no P1. Delta `f351e38..894d263`:
+**PASS WITH P2**, no P1 (P2 #1/#4/#5/#6 fixed; P2 #2/#3 remain open, plus one
+new P2 below). No push, merge or deploy had been performed by the implementer.
+Reviewer verdicts and P2 list are recorded in this file.
 
 ## Implemented scope
 
@@ -60,13 +61,12 @@ real sources. Browser runner: `/tmp/hz-definitions-browser-smoke.cjs`; local
 fixture launcher: `/tmp/hz-definitions-browser-server.py`. These temporary
 verification helpers are not runtime dependencies.
 
-## Pending with parent / limits
+## Pending / limits
 
-- Main must arrange review of this P2 follow-up diff and commit the actual
-  verdict before consolidation. The implementer briefly
-  launched a review session, then cancelled it after reading the latest
-  `WORKFLOW.md` restriction that main alone spawns reviewers. That cancelled
-  session is **not a review record** and must not be counted as approval.
+- The implementer briefly launched a review session, then cancelled it after
+  reading the latest `WORKFLOW.md` restriction that main alone spawns
+  reviewers. That cancelled session is **not a review record** and must not be
+  counted as approval. Main spawned the actual reviews recorded above.
 - Four sibling-checkout documents are intentionally unavailable in this isolated
   `/tmp` worktree because whitelist relative paths resolve from this checkout.
   They stay listed with `size: null`; their viewer returns a clear unavailable
@@ -78,7 +78,8 @@ verification helpers are not runtime dependencies.
 
 ## P2 follow-up to the Fable 5.1 review of f351e38
 
-Author model: `gpt-6.1-sol`. Follow-up review: pending with parent.
+Author model: `gpt-6.1-sol`. Delta review: Fable 5.1 (claude-fable-5-1) —
+**PASS WITH P2**, no P1.
 
 - Extended assignment redaction to bare, hyphenated and camelCase credential
   names, case-insensitively with word boundaries; retained suffix matching.
