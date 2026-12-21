@@ -37,7 +37,7 @@ roles are not collapsed into one prompt.
    goes to Opus 5. Once Codex is available, the plan marks each subtask's
    difficulty: hard (auth, money, data, permissions, migrations, concurrency, or
    unclear scope) → Opus 5; clear scope with explicit acceptance criteria → Codex
-   (`implementer` persona + `sessions_spawn` model override `openai/gpt-6.1-sol`).
+   (`implementer` persona + `sessions_spawn` model override `openai/gpt-6.1-sol`; id unverified — confirm in gateway before first spawn).
    Large features may be split into independent features and run in parallel, but
    split by feature, never by layer; only the owner named in the plan edits a
    shared file. Small changes (one endpoint + one component) stay with one
@@ -51,6 +51,7 @@ roles are not collapsed into one prompt.
    5-written → Fable 5.1; Codex-written → Opus 5, except auth / money / data /
    permissions changes go to Fable. When Fable quota is tight, Opus 5-written
    changes may use Sonnet, but the four sensitive classes still wait for Fable.
+   Other authors: Fable-written → Opus 5; Sonnet-written → Fable 5.1.
    In its own visible session + `agents/code-reviewer.md`, isolated context. Review the
    diff against the plan and the original requirements. P1 must be fixed; P2 is
    recorded. Verdict: SHIP / DO-NOT-SHIP. A diff touching models, migrations, or

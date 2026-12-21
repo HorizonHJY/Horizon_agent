@@ -1,6 +1,6 @@
 # AI Team — Review Summary & Current State
 
-Last updated: 2026-12-09
+Last updated: 2026-12-21
 
 This file is the team-level index. Project status and detailed decisions stay in
 each project's own docs; links below point to the source of truth.
@@ -24,7 +24,8 @@ each project's own docs; links below point to the source of truth.
 GPT-6.2 Sol". Those exact ids are **not declared in this Gateway**. The usable
 ids are `anthropic/claude-opus-5`, `anthropic/claude-sonnet-5`,
 `openai/gpt-6-astra`, and `anthropic/claude-fable-5-1`. Workflow v2 names
-`openai/gpt-6.1-sol` for Codex implementation once the Codex CLI is available.
+`openai/gpt-6.1-sol` for Codex implementation once the Codex CLI is available
+(id unverified; confirm in gateway before first spawn).
 Do not put 5.5 or 6.2 Sol into a spawn until the exact provider ids are
 confirmed; otherwise the spawn will fail or silently route to the wrong model.
 
@@ -297,8 +298,8 @@ confirmed; otherwise the spawn will fail or silently route to the wrong model.
   changes now require a 390px card-message conversation check.
 - **Model docs drifted from reality.** `WORKFLOW.md` said Codex,
   `REGISTRY.md` said Sonnet, and the gateway ran a different model. All three
-  now point at `anthropic/claude-opus-5` for implementation, with Codex as the
-  quota fallback.
+  now point at `anthropic/claude-opus-5` for implementation, with Codex per
+  plan difficulty once the CLI is available (workflow v2).
 - **Small UI work can still break production.** The chat white screen lived for
   about six hours; the fix was one line. Prefer a real interaction check over a
   larger test count.

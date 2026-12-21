@@ -78,6 +78,14 @@ Create detailed steps with:
 - [Change 1: file path and description]
 - [Change 2: file path and description]
 
+## Interface Contract
+(Required when the change touches both frontend and backend)
+- Endpoint: `METHOD /path`
+- Request / response schema: ...
+- Error codes: ...
+- Example JSON: ...
+- Shared-file owner: ...
+
 ## Implementation Steps
 
 ### Phase 1: [Phase Name]
@@ -85,6 +93,8 @@ Create detailed steps with:
    - Action: Specific action to take
    - Why: Reason for this step
    - Dependencies: None / Requires step X
+   - Owner: [named shared-file owner, if this step touches one]
+   - Difficulty: Hard → Opus 5 | Clear scope → Codex (when available)
    - Risk: Low/Medium/High
 
 2. **[Step Name]** (File: path/to/file.ts)

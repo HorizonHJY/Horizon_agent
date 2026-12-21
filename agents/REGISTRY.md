@@ -7,7 +7,7 @@ personas, no agent files outside this repo. A new agent needs a persona file, a
 row in this registry, and a Fable review via `agent-reviewer.md` before first
 use. The main agent must pass the persona path in every spawn brief.
 
-Last updated: 2026-12-08
+Last updated: 2026-12-21
 
 ## 1. OpenClaw configured agents
 
@@ -21,7 +21,7 @@ at a persona file in this repo; `main` is the orchestrator and has no persona.
 | `reviewer` | `agents/agent-reviewer.md` | `anthropic/claude-fable-5-1` | Reviews the roster and agent md changes. |
 | `implementer` | `agents/implementer.md` | `anthropic/claude-opus-5` | Approved-plan execution. Current stage: all implementation goes to Opus 5; Codex per plan difficulty when available. |
 | `fable-dev` | `agents/implementer.md` | `anthropic/claude-fable-5-1` | Fable fallback for implementation. |
-| `code-reviewer` | `agents/code-reviewer.md` | `anthropic/claude-sonnet-4-6` | Isolated diff review before commit. |
+| `code-reviewer` | `agents/code-reviewer.md` | `anthropic/claude-sonnet-4-6` | Isolated diff review before commit; main passes the step-5 model override for the author. |
 | `database-reviewer` | `agents/database-reviewer.md` | `anthropic/claude-opus-4-7` | Read-only schema, migration and query-plan review. |
 
 Subagents are **ephemeral sessions**, not configured agents. A spawn may
@@ -29,7 +29,7 @@ override the model. The persona is selected by the `agents/` path in the brief,
 so a configured entry is only an entry point, not a role definition.
 
 Workflow v2 (2026-12-21): Codex implementation uses the `implementer` persona
-with a spawn model override (`openai/gpt-6.1-sol`), once the Codex CLI is logged in.
+with a spawn model override (`openai/gpt-6.1-sol`; id unverified — confirm in gateway before first spawn), once the Codex CLI is logged in.
 
 ## 2. Personas in this repo
 
@@ -63,12 +63,13 @@ with a spawn model override (`openai/gpt-6.1-sol`), once the Codex CLI is logged
 | High-judgment review | `anthropic/claude-fable-5-1` | Architecture, agent-roster review, review of Opus 5-written changes |
 | Acceptance | `anthropic/claude-sonnet-4-6` (requirements-analyst, read-only) | Requirement-list walkthrough + 390/1440 smoke before review |
 | Simple, well-scoped edits | `anthropic/claude-sonnet-5` | Low-risk small changes |
-| Implementation | Claude Opus 5 (`anthropic/claude-opus-5`); Codex `openai/gpt-6.1-sol` when available | Code written to an agreed plan, tests, commits; split by feature, by difficulty, not by layer |
+| Implementation | Claude Opus 5 (`anthropic/claude-opus-5`); Codex `openai/gpt-6.1-sol` when available (id unverified) | Code written to an agreed plan, tests, commits; split by feature, by difficulty, not by layer |
 | Code review | model ≠ author: Opus 5 → Fable 5.1; Codex → Opus 5 (Fable for auth/money/data/permissions); Fable quota tight → Sonnet for non-sensitive Opus work | Review the diff against the plan and requirements |
 
 Rules:
 - The reviewer model must differ from the author model (defaults above).
   Codex-written auth / money / data / permissions changes always go to Fable.
+  Other authors: Fable-written → Opus 5; Sonnet-written → Fable 5.1.
 - Fable's quota is the constraint; queue non-urgent reviews after the 5-hour reset.
 - Record the actual author model in the final report.
 
@@ -99,8 +100,8 @@ This keeps the md files as portable prompts usable by Claude Code and by OpenCla
 The default task pipeline lives in `WORKFLOW.md`:
 
 main intake → requirements-analyst (Sonnet) → Horizon approval → planner (Fable)
-→ implementer (Opus 5；按难度可用 Codex) → acceptance (Sonnet) → review
-(≠ 作者模型) → main deploys → cto (Fable) daily at 21:30. Horizon's weekly review
-is human-owned, not an agent job.
+→ implementer (Opus 5; Codex per difficulty when available) → acceptance (Sonnet)
+→ review (model ≠ author) → main deploys → cto (Fable) daily at 21:30. Horizon's
+weekly review is human-owned, not an agent job.
 
 Each stage uses its own persona; do not merge the roles into one prompt.
