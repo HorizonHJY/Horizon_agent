@@ -1,6 +1,6 @@
 # AI Team — Review Summary & Current State
 
-Last updated: 2026-12-09
+Last updated: 2026-12-21
 
 This file is the team-level index. Project status and detailed decisions stay in
 each project's own docs; links below point to the source of truth.
@@ -13,9 +13,10 @@ each project's own docs; links below point to the source of truth.
 | Architecture / high-judgment review | `agents/architect.md` | `anthropic/claude-fable-5-1` |
 | Roster / agent-md review | `agents/agent-reviewer.md` | `anthropic/claude-fable-5-1` |
 | Requirements | `agents/requirements-analyst.md` | `anthropic/claude-sonnet-4-6` |
-| Planning | `agents/planner.md` | `anthropic/claude-sonnet-4-6` |
-| Implementation | `agents/implementer.md` | `anthropic/claude-opus-5` |
-| Code review | `agents/code-reviewer.md` | `anthropic/claude-sonnet-4-6` |
+| Planning | `agents/planner.md` | `anthropic/claude-fable-5-1` |
+| Implementation | `agents/implementer.md` | `anthropic/claude-opus-5` (Codex `openai/gpt-6.1-sol` per plan difficulty when available) |
+| Acceptance | `agents/requirements-analyst.md` | `anthropic/claude-sonnet-4-6` (read-only) |
+| Code review | `agents/code-reviewer.md` | model ≠ author (Opus 5 → Fable 5.1; Codex → Opus 5, Fable for auth/money/data/permissions) |
 | Database review | `agents/database-reviewer.md` | `anthropic/claude-opus-4-7` |
 | Daily CTO review | `agents/cto.md` | `anthropic/claude-fable-5-1` |
 | Frontend taste review | `agents/taste-reviewer.md` | `anthropic/claude-fable-5-1` |
@@ -23,13 +24,15 @@ each project's own docs; links below point to the source of truth.
 **Model-name caveat (2026-12-09).** Horizon asked for "Opus 5.5 / Sonnet 5.5 /
 GPT-6.2 Sol". Those exact ids are **not declared in this Gateway**. The usable
 ids are `anthropic/claude-opus-5`, `anthropic/claude-sonnet-5`,
-`openai/gpt-6-astra`, and `anthropic/claude-fable-5-1`. Do not put 5.5 or 6.2
-Sol into a spawn until the exact provider ids are confirmed; otherwise the
-spawn will fail or silently route to the wrong model.
+`openai/gpt-6-astra`, and `anthropic/claude-fable-5-1`. Workflow v2 names
+`openai/gpt-6.1-sol` for Codex implementation once the Codex CLI is available
+(id unverified; confirm in gateway before first spawn).
+Do not put 5.5 or 6.2 Sol into a spawn until the exact provider ids are
+confirmed; otherwise the spawn will fail or silently route to the wrong model.
 
 ## 2. Review gate
 
-- Every code change gets an isolated Claude Sonnet review before merge.
+- Every code change gets an isolated review by a model other than the author before merge (Opus 5-written → Fable 5.1; Codex-written → Opus 5, except auth / money / data / permissions go to Fable; when Fable quota is tight, Opus 5-written may use Sonnet except those four classes).
 - The reviewer sees only the repo, the diff, the intent, and the constraints.
   It does not edit.
 - P1 findings block the merge. P2 findings are recorded in the project log.
@@ -296,8 +299,8 @@ spawn will fail or silently route to the wrong model.
   changes now require a 390px card-message conversation check.
 - **Model docs drifted from reality.** `WORKFLOW.md` said Codex,
   `REGISTRY.md` said Sonnet, and the gateway ran a different model. All three
-  now point at `anthropic/claude-opus-5` for implementation, with Codex as the
-  quota fallback.
+  now point at `anthropic/claude-opus-5` for implementation, with Codex per
+  plan difficulty once the CLI is available (workflow v2).
 - **Small UI work can still break production.** The chat white screen lived for
   about six hours; the fix was one line. Prefer a real interaction check over a
   larger test count.

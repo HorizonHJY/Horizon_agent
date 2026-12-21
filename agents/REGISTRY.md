@@ -19,20 +19,23 @@ at a persona file in this repo; `main` is the orchestrator and has no persona.
 | `main` | — | `anthropic/claude-opus-4-7` (fallbacks `deepseek/deepseek-v4-pro`, `deepseek/deepseek-v4-flash`) | Orchestrator. Sessions may override the model. |
 | `architect` | `agents/architect.md` | `anthropic/claude-fable-5-1` | Design and trade-offs. |
 | `reviewer` | `agents/agent-reviewer.md` | `anthropic/claude-fable-5-1` | Reviews the roster and agent md changes. |
-| `implementer` | `agents/implementer.md` | `anthropic/claude-opus-5` | Approved-plan execution (Codex fallback when Claude quota is out). |
+| `implementer` | `agents/implementer.md` | `anthropic/claude-opus-5` | Approved-plan execution. Current stage: all implementation goes to Opus 5; Codex per plan difficulty when available. |
 | `fable-dev` | `agents/implementer.md` | `anthropic/claude-fable-5-1` | Fable fallback for implementation. |
-| `code-reviewer` | `agents/code-reviewer.md` | `anthropic/claude-sonnet-4-6` | Isolated diff review before commit. |
+| `code-reviewer` | `agents/code-reviewer.md` | `anthropic/claude-sonnet-4-6` | Isolated diff review before commit; main passes the step-5 model override for the author. |
 | `database-reviewer` | `agents/database-reviewer.md` | `anthropic/claude-opus-4-7` | Read-only schema, migration and query-plan review. |
 
 Subagents are **ephemeral sessions**, not configured agents. A spawn may
 override the model. The persona is selected by the `agents/` path in the brief,
 so a configured entry is only an entry point, not a role definition.
 
+Workflow v2 (2026-12-21): Codex implementation uses the `implementer` persona
+with a spawn model override (`openai/gpt-6.1-sol`; id unverified — confirm in gateway before first spawn), once the Codex CLI is logged in.
+
 ## 2. Personas in this repo
 
 | File | Role | Tools | Default model | Use when |
 |---|---|---|---|---|
-| `agents/planner.md` | Implementation planning | Read, Grep, Glob | opus | Complex feature or refactor, before code |
+| `agents/planner.md` | Implementation planning | Read, Grep, Glob | fable | Complex feature or refactor, before code; interface contract + difficulty per subtask |
 | `agents/architect.md` | System design, trade-offs | Read, Grep, Glob | opus | Architecture decisions, scalability |
 | `agents/tdd-guide.md` | Tests-first implementation | Read, Write, Edit, Bash, Grep | opus | New feature or bug fix with tests |
 | `agents/code-reviewer.md` | General code review | Read, Grep, Glob, Bash | opus | After any code change |
@@ -47,8 +50,8 @@ so a configured entry is only an entry point, not a role definition.
 | `agents/go-build-resolver.md` | Go build errors | Read, Write, Edit, Bash, Grep, Glob | opus | Go build/vet fails |
 | `agents/meeting-secretary-agent.md` | Meeting notes | Read | sonnet | Meeting capture |
 | `agents/agent-reviewer.md` | Reviews the agent roster | Read, Grep, Glob, Bash | fable | Agent md changes, roster audit |
-| `agents/requirements-analyst.md` | Turns a request into testable requirements and questions | Read, Grep, Glob | sonnet | Before any plan |
-| `agents/implementer.md` | Executes an approved plan | Read, Write, Edit, Bash, Grep, Glob | opus-5 (Codex fallback) | After approval |
+| `agents/requirements-analyst.md` | Turns a request into testable requirements and questions | Read, Grep, Glob, Bash | sonnet | Before any plan; also step 4.5 Acceptance (read-only) |
+| `agents/implementer.md` | Executes an approved plan | Read, Write, Edit, Bash, Grep, Glob | opus-5 (Codex per difficulty when available) | After approval |
 | `agents/cto.md` | Daily technical and process review | Read, Grep, Glob, Bash | fable | Daily 21:30 |
 | `agents/taste-reviewer.md` | Frontend taste review via taste-skill browser checker | Read, Grep, Glob, Bash | fable | Frontend taste review; read-only, never edits site code |
 
@@ -57,18 +60,23 @@ so a configured entry is only an entry point, not a role definition.
 | Tier | Model | Use |
 |---|---|---|
 | Coordination / chat | `deepseek/deepseek-v4-flash` (fallback `v4-pro`) | Daily conversation, task splitting, verification, merging |
-| High-judgment review | `anthropic/claude-fable-5-1` | Architecture, code review, agent-roster review |
+| Plan | `anthropic/claude-fable-5-1` | Approved implementation plan + interface contract; difficulty per subtask |
+| High-judgment review | `anthropic/claude-fable-5-1` | Architecture, agent-roster review, review of Opus 5-written changes |
+| Acceptance | `anthropic/claude-sonnet-4-6` (requirements-analyst, read-only) | Requirement-list walkthrough + 390/1440 smoke before review |
 | Simple, well-scoped edits | `anthropic/claude-sonnet-5` | Low-risk small changes |
-| Implementation | Claude Opus 5 (`anthropic/claude-opus-5`), Codex fallback | Code written to an agreed plan, tests, commits |
+| Implementation | Claude Opus 5 (`anthropic/claude-opus-5`); Codex `openai/gpt-6.1-sol` when available (id unverified) | Code written to an agreed plan, tests, commits; split by feature, by difficulty, not by layer |
+| Code review | model ≠ author: Opus 5 → Fable 5.1; Codex → Opus 5 (Fable for auth/money/data/permissions); Fable quota tight → Sonnet for non-sensitive Opus work | Review the diff against the plan and requirements |
 
 Rules:
-- Review and implementation must not be the same model when the change touches auth, money, data, or permissions.
+- The reviewer model must differ from the author model (defaults above).
+  Codex-written auth / money / data / permissions changes always go to Fable.
+  Other authors: Fable-written → Opus 5; Sonnet-written → Fable 5.1.
 - Fable's quota is the constraint; queue non-urgent reviews after the 5-hour reset.
 - Record the actual author model in the final report.
 
 ### Claude Code alias note
 
-Most persona files use `model: opus`. In Claude Code that is a valid alias. In OpenClaw the tier comes from the table above; `opus` in frontmatter is not an OpenClaw model id and must not be passed to `sessions_spawn`. `agent-reviewer.md`, `cto.md`, `implementer.md`, `requirements-analyst.md` and `taste-reviewer.md` use full OpenClaw ids (`anthropic/...`), not aliases.
+Most persona files use `model: opus`. In Claude Code that is a valid alias. In OpenClaw the tier comes from the table above; `opus` in frontmatter is not an OpenClaw model id and must not be passed to `sessions_spawn`. `agent-reviewer.md`, `cto.md`, `implementer.md`, `requirements-analyst.md`, `planner.md` and `taste-reviewer.md` use full OpenClaw ids (`anthropic/...`).
 
 ## 4. Loading a persona in OpenClaw
 
@@ -92,8 +100,9 @@ This keeps the md files as portable prompts usable by Claude Code and by OpenCla
 
 The default task pipeline lives in `WORKFLOW.md`:
 
-main intake → requirements-analyst (Sonnet) → Horizon approval → planner
-(Sonnet) → implementer (Codex) → code-reviewer (Sonnet) → main deploys →
-cto (Fable) daily at 21:30. Horizon's weekly review is human-owned, not an agent job.
+main intake → requirements-analyst (Sonnet) → Horizon approval → planner (Fable)
+→ implementer (Opus 5; Codex per difficulty when available) → acceptance (Sonnet)
+→ review (model ≠ author) → main deploys → cto (Fable) daily at 21:30. Horizon's
+weekly review is human-owned, not an agent job.
 
 Each stage uses its own persona; do not merge the roles into one prompt.
