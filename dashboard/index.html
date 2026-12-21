@@ -136,7 +136,8 @@
     main { padding: 12px; }
     header h1 small { display: none; }
     .meta > span:nth-child(2), #s-configured .src { display: none; }
-    main > section:not(#s-configured) { display: none; }
+    main > section:not(#s-configured):not(#s-persona):not(.definitions-section) { display: none; }
+    .plist { grid-template-columns: minmax(0, 1fr); }
     .cards { grid-template-columns: minmax(0, 1fr); }
     .card > .role, .card > .kv:not(.mobile-activity), .card > .note { display: none; }
     .card .top { flex-wrap: wrap; }
@@ -180,6 +181,33 @@
   details { margin-top: 8px; color: var(--muted); font-size: .8rem; }
   details pre { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px; overflow: auto; font-size: .76rem; max-height: 260px; }
   footer { color: var(--muted); font-size: .8rem; padding: 14px 0 20px; border-top: 1px solid var(--line); }
+
+  /* Read-only definitions viewer, shared by configured and persona-only agents. */
+  .definition-button { align-self: flex-start; margin-top: 5px; }
+  .definition-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; }
+  .definition-row { min-width: 0; padding: 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow-wrap: anywhere; }
+  #definition-viewer { width: min(960px, calc(100% - 32px)); max-height: 90dvh; padding: 0; color: var(--fg); background: var(--panel); border: 1px solid var(--line); border-radius: 12px; overflow: auto; }
+  #definition-viewer:modal { overscroll-behavior: contain; }
+  #definition-viewer::backdrop { background: #0009; overflow: hidden; overscroll-behavior: contain; }
+  .viewer-head { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; background: var(--panel); border-bottom: 1px solid var(--line); }
+  .viewer-head h1 { margin: 0; font-size: 1.15rem; overflow-wrap: anywhere; }
+  .viewer-head form { flex: none; }
+  .viewer-body { padding: 16px; overflow-wrap: anywhere; }
+  #definition-meta { margin: 0 0 16px; }
+  #definition-meta dt { color: var(--muted); }
+  #definition-meta dd { margin: 0 0 8px; white-space: pre-wrap; font-family: var(--mono); font-size: .85rem; }
+  #definition-viewer details { color: var(--fg); font-size: .95rem; }
+  #definition-viewer summary { cursor: pointer; padding-block: 8px; }
+  #definition-content { line-height: 1.65; }
+  #definition-content pre { white-space: pre; overflow: auto; max-height: 60dvh; padding: 12px; background: var(--panel-2); color: var(--fg); }
+  #definition-content h1, #definition-content h2, #definition-content h3 { margin-block: 20px 8px; }
+  #definition-status { color: var(--muted); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  @media (max-width: 599px) {
+    #definition-viewer { width: calc(100% - 12px); max-height: calc(100dvh - 12px); }
+    .viewer-head, .viewer-body { padding: 12px; }
+    .definition-list { grid-template-columns: minmax(0, 1fr); }
+  }
 </style>
 </head>
 <body>
@@ -237,6 +265,21 @@
     <div class="plist" id="personas"></div>
   </section>
 
+
+  <section id="s-projects" class="definitions-section" lang="zh-CN">
+    <h2>项目说明</h2>
+    <div id="project-definitions" class="definition-list"><p class="note">正在加载…</p></div>
+  </section>
+  <section id="s-mcp" class="definitions-section" lang="zh-CN">
+    <h2>MCP 服务</h2>
+    <div id="mcp-servers" class="tools"></div>
+    <div id="registry-definition"></div>
+  </section>
+  <section id="s-automations" class="definitions-section" lang="zh-CN">
+    <h2>触发方式</h2>
+    <div id="automation-definitions" class="definition-list"><p class="note">正在加载…</p></div>
+  </section>
+
   <section id="s-routing">
     <h2>Model routing <span class="src">REGISTRY.md §3</span></h2>
     <div class="tablewrap"><table id="routing"><thead><tr><th>Tier</th><th>Model</th><th>Use</th></tr></thead><tbody></tbody></table></div>
@@ -260,6 +303,21 @@
     <span id="warnings" class="err"></span>
   </footer>
 </main>
+
+<dialog id="definition-viewer" aria-labelledby="definition-title" lang="zh-CN">
+  <div class="viewer-head">
+    <h1 id="definition-title">定义</h1>
+    <form method="dialog"><button autofocus>关闭</button></form>
+  </div>
+  <div class="viewer-body">
+    <p id="definition-status" role="status"></p>
+    <dl id="definition-meta"></dl>
+    <details id="definition-details" open>
+      <summary>定义内容（只读 · 已脱敏）</summary>
+      <div id="definition-content"></div>
+    </details>
+  </div>
+</dialog>
 
 <script>
 (function () {
@@ -406,7 +464,7 @@
     }).join('');
   }
 
-  var agentsData = null, activeData = null;
+  var agentsData = null, activeData = null, definitionsData = null;
 
   function fmtAge(ms) {
     if (ms == null) return '';
@@ -477,6 +535,7 @@
           (c.notes ? '<b>notes</b><span>' + esc(c.notes) + '</span>' : '') +
         '</div>' +
         (p.description ? '<div class="note">' + esc(p.description) + '</div>' : '') +
+        definitionButton(c.id, c.persona, c.id) +
       '</div>';
     }).join('');
 
@@ -492,6 +551,7 @@
         '<div class="pd">' + esc(p.description || '') + '</div>' +
         '<div class="tools">' + tags(p.tools) + '</div>' +
         '<div class="pf">model <span class="pm mono">' + esc(p.model || '—') + '</span>' + (r.default_model && r.default_model !== p.model ? ' · registry <span class="mono">' + esc(r.default_model) + '</span>' : '') + (r.use_when ? ' · ' + esc(r.use_when) : '') + (p.in_registry ? '' : ' · <span class="err">not in REGISTRY §2</span>') + '</div>' +
+        definitionButton('', f, p.name || f) +
       '</div>';
     }).join('') || '<div class="empty">none</div>';
 
@@ -552,6 +612,96 @@
     });
   }
 
+
+  function definitionFor(persona) {
+    var stem = String(persona || '').split('/').pop().replace(/\.md$/, '').toLowerCase();
+    return ((definitionsData && definitionsData.definitions) || []).find(function (d) { return d.group === 'agents' && d.id === stem; });
+  }
+  function definitionButton(agent, persona, label, definitionId) {
+    var definition = definitionFor(persona);
+    return '<button type="button" class="definition-button" data-definition="' + esc(definitionId || (definition ? definition.id : '')) + '" data-agent="' + esc(agent) + '" data-persona="' + esc(persona || '') + '" data-label="' + esc(label) + '" aria-label="定义 ' + esc(label) + '" lang="zh-CN">定义</button>';
+  }
+  function fmtRunTime(value) {
+    return typeof value === 'number' ? new Date(value).toLocaleString() : value || '—';
+  }
+  function renderDefinitions() {
+    var data = definitionsData || { definitions: [], mcp_servers: [], automations: [] };
+    $('#project-definitions').innerHTML = data.definitions.filter(function (d) { return d.group === 'projects'; }).map(function (d) {
+      return '<div class="definition-row"><b>' + esc(d.title) + '</b><div class="note">' + esc(d.format) + ' · ' + esc(d.size == null ? '文件暂不可用' : d.size + ' bytes') + '</div>' + definitionButton('', '', d.title, d.id) + '</div>';
+    }).join('') || '<p class="note">项目说明暂不可用</p>';
+    $('#mcp-servers').innerHTML = tags(data.mcp_servers) || '<p class="note">服务列表暂不可用</p>';
+    $('#registry-definition').innerHTML = definitionFor('agents/REGISTRY.md') ? definitionButton('', 'agents/REGISTRY.md', 'REGISTRY.md') : '';
+    $('#automation-definitions').innerHTML = data.automations.map(function (a) {
+      var schedule = a.schedule || {};
+      return '<div class="definition-row"><b>' + esc(a.displayName || a.name || '未命名') + '</b>' +
+        '<div class="note">' + esc(a.name || '') + '</div>' +
+        '<dl class="kv"><dt>计划</dt><dd>' + esc([schedule.kind, schedule.expr, schedule.tz].filter(Boolean).join(' · ') || '—') + '</dd>' +
+        '<dt>下次运行</dt><dd>' + esc(fmtRunTime(a.nextRunAt)) + '</dd><dt>上次运行</dt><dd>' + esc(fmtRunTime(a.lastRunAt)) + '</dd>' +
+        '<dt>上次状态</dt><dd>' + esc(a.lastRunStatus || '—') + '</dd><dt>启用</dt><dd>' + esc(a.enabled == null ? '—' : a.enabled ? '是' : '否') + '</dd>' +
+        '<dt>Agent</dt><dd>' + esc(a.agentId || '—') + '</dd></dl></div>';
+    }).join('') || '<p class="note">暂无触发方式，或来源暂不可用</p>';
+  }
+
+  // Escape first; only emit a fixed set of markup, with no links or HTML passthrough.
+  function markdown(text) {
+    function inline(s) { return esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>'); }
+    var lines = text.split(/\r?\n/), out = [], list = '', code = null;
+    function closeList() { if (list) { out.push('</' + list + '>'); list = ''; } }
+    lines.forEach(function (line) {
+      if (/^\s*```/.test(line)) {
+        closeList();
+        if (code === null) code = [];
+        else { out.push('<pre><code>' + esc(code.join('\n')) + '</code></pre>'); code = null; }
+        return;
+      }
+      if (code !== null) { code.push(line); return; }
+      var heading = /^(#{1,6})\s+(.+)$/.exec(line);
+      var item = /^\s*(?:([-*])|\d+\.)\s+(.+)$/.exec(line);
+      if (item) {
+        var type = item[1] ? 'ul' : 'ol';
+        if (list !== type) { closeList(); list = type; out.push('<' + list + '>'); }
+        out.push('<li>' + inline(item[2]) + '</li>'); return;
+      }
+      closeList();
+      if (heading) out.push('<h' + heading[1].length + '>' + inline(heading[2]) + '</h' + heading[1].length + '>');
+      else if (line.trim()) out.push('<p>' + inline(line) + '</p>');
+    });
+    closeList();
+    if (code !== null) out.push('<pre><code>' + esc(code.join('\n')) + '</code></pre>');
+    return out.join('');
+  }
+
+  var viewerRequest = 0;
+  $('#definition-viewer').addEventListener('close', function () { viewerRequest++; });
+  document.addEventListener('click', function (event) {
+    var button = event.target.closest('.definition-button');
+    if (!button) return;
+    var viewer = $('#definition-viewer'), request = ++viewerRequest;
+    var meta = definitionsData && definitionsData.agents[button.dataset.agent];
+    if (!meta && button.dataset.persona && agentsData) {
+      var persona = agentsData.personas.find(function (p) { return p.file === button.dataset.persona; });
+      if (persona) meta = { model: persona.model, tools: persona.tools, persona: persona.file, workspace: null, subagents: [] };
+    }
+    var definition = button.dataset.definition || (definitionFor(meta && meta.persona || button.dataset.persona) || {}).id;
+    $('#definition-title').textContent = button.dataset.label + ' · 定义';
+    $('#definition-status').textContent = definitionsData ? '只读 · 敏感信息已脱敏' : '定义来源暂不可用，请刷新重试';
+    $('#definition-meta').innerHTML = meta ? ['model', 'tools', 'persona', 'workspace', 'subagents'].map(function (key) {
+      var value = meta[key];
+      return '<dt>' + esc(key) + '</dt><dd>' + esc(value == null ? '—' : typeof value === 'object' ? JSON.stringify(value, null, 2) : value) + '</dd>';
+    }).join('') : '';
+    $('#definition-content').textContent = definition ? '正在读取…' : '此 Agent 未绑定白名单定义文件。';
+    $('#definition-details').open = true;
+    viewer.showModal();
+    viewer.scrollTop = 0;
+    if (!definition) return;
+    getJSON('/api/definitions/' + encodeURIComponent(definition)).then(function (d) {
+      if (request !== viewerRequest || !viewer.open) return;
+      $('#definition-content').innerHTML = d.format === 'md' ? markdown(d.content) : '<pre>' + esc(d.content) + '</pre>';
+    }, function () {
+      if (request === viewerRequest && viewer.open) $('#definition-content').textContent = '定义文件暂不可用。';
+    });
+  });
+
   var lastUpdated = null;
   function updateRefreshAge() {
     $('#refreshed').textContent = lastUpdated == null ? '—' : Math.max(0, Math.floor((Date.now() - lastUpdated) / 1000)) + 's ago';
@@ -562,6 +712,7 @@
     var succeeded = true;
     var errors = [];
     $('#refresh').disabled = true;
+    getJSON('/api/definitions').then(function (d) { definitionsData = d; renderDefinitions(); renderAgents(); }, function () { renderDefinitions(); });
     return Promise.all([
       getJSON('/api/agents').then(function (d) { agentsData = d; }, function (e) { succeeded = false; errors.push('/api/agents failed: ' + e); }),
       getJSON('/api/active').then(function (d) { activeData = d; }, function (e) { succeeded = false; errors.push('/api/active failed: ' + e); activeData = { available: false, note: '/api/active failed: ' + e }; })

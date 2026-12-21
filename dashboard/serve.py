@@ -4,6 +4,7 @@
 Routes
   /             -> dashboard/index.html
   /api/agents   -> JSON parsed from agents/*.md frontmatter + agents/REGISTRY.md
+  /api/definitions[/<id>] -> whitelist index + safe metadata / redacted content
   /api/active   -> JSON of current OpenClaw activity (CLI probe, never fatal);
                    `runs` maps each session to a configured agent id with
                    state, started_at, task and a best-effort pipeline stage
@@ -13,6 +14,7 @@ Python 3.9+.
 """
 import argparse
 import json
+import ipaddress
 import os
 import re
 import shutil
@@ -29,6 +31,8 @@ REPO = os.path.dirname(HERE)
 AGENTS_DIR = os.path.join(REPO, "agents")
 REGISTRY = os.path.join(AGENTS_DIR, "REGISTRY.md")
 INDEX = os.path.join(HERE, "index.html")
+DEFINITIONS = os.path.join(HERE, "definitions.json")
+OPENCLAW_CONFIG = "/Users/horizon/.openclaw/openclaw.json"
 
 CLI_TIMEOUT_S = 20
 ACTIVE_CACHE_S = 10
@@ -489,6 +493,179 @@ def get_active():
         return dict(data, cached=False)
 
 
+
+# --------------------------------------------------------------------------- #
+# Read-only definitions: IDs from a local whitelist, never request-supplied paths
+# --------------------------------------------------------------------------- #
+MASK = "••••"
+_SECRET_ASSIGNMENT = re.compile(
+    r"(?i)(\b(?:[\w-]+_(?:key|token|secret)|password|passwd)\b[\"']?\s*[:=]\s*)"
+    r"(?:\"(?:\\.|[^\"\\\r\n])*\"|'(?:\\.|[^'\\\r\n])*'|[^\r\n,;\}\]]+)")
+_AUTHORIZATION = re.compile(
+    r"(?i)(\bauthorization\b[\"']?\s*[:=]\s*)"
+    r"(?:\"(?:\\.|[^\"\\\r\n])*\"|'(?:\\.|[^'\\\r\n])*'|[^\r\n,;\}\]]+)")
+_BEARER = re.compile(r"(?i)(\bbearer\s+)[^\s\"'`,;<>\}\]]+")
+_TOKEN = re.compile(r"\b(?:sk-|ghp_)[A-Za-z0-9_-]+")
+_IP = re.compile(r"(?<![\w:])(?:[\da-fA-F]*:[\da-fA-F:.]+(?:%[\w.-]+)?|(?:\d{1,3}\.){3}\d{1,3})(?![\w])")
+
+
+def redact(text):
+    """Redact credentials and whole IP addresses before returning any source text."""
+    text = _SECRET_ASSIGNMENT.sub(lambda m: m[1] + MASK, text)
+    text = _AUTHORIZATION.sub(lambda m: m[1] + MASK, text)
+    text = _BEARER.sub(lambda m: m[1] + MASK, text)
+    text = _TOKEN.sub(MASK, text)
+
+    def mask_ip(match):
+        candidate = match[0]
+        # A final period/colon can be prose punctuation or an IPv4 port delimiter.
+        try:
+            ipaddress.ip_address(candidate)
+            return MASK
+        except ValueError:
+            for delimiter in (".", ":"):
+                if delimiter in candidate:
+                    address, suffix = candidate.rsplit(delimiter, 1)
+                    try:
+                        ipaddress.ip_address(address)
+                        return MASK + delimiter + suffix
+                    except ValueError:
+                        pass
+            return candidate
+
+    return _IP.sub(mask_ip, text)
+
+
+def redact_data(value):
+    if isinstance(value, str):
+        return redact(value)
+    if isinstance(value, dict):
+        return {redact(str(k)): redact_data(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [redact_data(v) for v in value]
+    return value
+
+
+def load_definitions():
+    """Only this administrator-owned file grants access; no glob or web paths."""
+    with open(DEFINITIONS, encoding="utf-8") as fh:
+        groups = json.load(fh)
+    return {entry["id"]: dict(entry, group=group)
+            for group in ("agents", "projects") for entry in groups.get(group, [])}
+
+
+def definition_path(entry):
+    return os.path.join(REPO, entry["path"])
+
+
+def get_definition(definition_id):
+    entry = load_definitions().get(definition_id)
+    if entry is None:
+        return {"ok": False, "error": "not found"}, 404
+    try:
+        with open(definition_path(entry), encoding="utf-8") as fh:
+            content = fh.read()
+    except (OSError, UnicodeError):
+        return {"ok": False, "error": "definition unavailable"}, 503
+    return redact_data({"ok": True, "id": entry["id"], "title": entry["title"],
+                        "format": os.path.splitext(entry["path"])[1][1:], "content": content}), 200
+
+
+def _text(value):
+    return value if isinstance(value, str) else None
+
+
+def _texts(value):
+    return [v for v in value if isinstance(v, str)] if isinstance(value, list) else []
+
+
+def load_definition_metadata():
+    agents, servers = {}, []
+    try:
+        with open(OPENCLAW_CONFIG, encoding="utf-8") as fh:
+            config = json.load(fh)
+    except (OSError, ValueError):
+        return agents, servers
+    try:
+        for name, entry in config.get("agents", {}).get("entries", {}).items():
+            if not isinstance(entry, dict):
+                continue
+            model = entry.get("model")
+            if isinstance(model, dict):
+                model = model.get("primary")
+            persona = re.search(r"Persona:\s*([^\s`]+)", _text(entry.get("description")) or "")
+            tools = entry.get("tools", {})
+            summary = None
+            if isinstance(tools, dict):
+                summary = {key: _texts(tools[key]) for key in ("allow", "deny") if key in tools}
+                if isinstance(tools.get("profile"), str):
+                    summary["profile"] = tools["profile"]
+            subagents = entry.get("subagents", {})
+            agents[name] = {"name": name, "model": _text(model),
+                            "persona": persona[1] if persona else None,
+                            "workspace": _text(entry.get("workspace")), "tools": summary,
+                            "subagents": _texts(subagents.get("allowAgents"))
+                            if name == "main" and isinstance(subagents, dict) else []}
+    except (AttributeError, TypeError):
+        agents = {}
+    try:
+        servers = list(config.get("mcp", {}).get("servers", {}).keys())
+    except (AttributeError, TypeError):
+        pass
+    return agents, servers
+
+
+def probe_automations():
+    cli = shutil.which("openclaw")
+    if not cli:
+        return []
+    data, _ = _run_json([cli, "automations", "list", "--json"])
+    if isinstance(data, dict):
+        data = data.get("automations", data.get("jobs", []))
+    if not isinstance(data, list):
+        return []
+    out = []
+    for entry in data:
+        if not isinstance(entry, dict):
+            continue
+        # Do not copy nested objects from these free-form CLI fields.
+        row = {key: entry.get(key) if isinstance(entry.get(key), (str, int, float, bool)) else None
+               for key in ("name", "displayName", "nextRunAt", "lastRunAt", "lastRunStatus", "enabled", "agentId")}
+        state = entry.get("state") if isinstance(entry.get("state"), dict) else {}
+        for key in ("nextRunAt", "lastRunAt", "lastRunStatus"):
+            if row[key] is None:
+                value = entry.get(key + "Ms", state.get(key, state.get(key + "Ms")))
+                row[key] = value if isinstance(value, (str, int, float, bool)) else None
+        schedule = entry.get("schedule")
+        row["schedule"] = {key: _text(schedule.get(key)) for key in ("kind", "expr", "tz")} if isinstance(schedule, dict) else None
+        out.append(row)
+    return out
+
+
+def build_definitions_payload():
+    definitions = []
+    try:
+        for entry in load_definitions().values():
+            try:
+                size = os.path.getsize(definition_path(entry))
+            except OSError:
+                size = None
+            definitions.append({key: entry[key] for key in ("id", "title", "group")})
+            definitions[-1].update(format=os.path.splitext(entry["path"])[1][1:], size=size)
+    except (OSError, ValueError, KeyError, TypeError):
+        pass
+    try:
+        agents, servers = load_definition_metadata()
+    except Exception:
+        agents, servers = {}, []
+    try:
+        automations = probe_automations()
+    except Exception:
+        automations = []
+    return redact_data({"definitions": definitions, "agents": agents,
+                        "mcp_servers": servers, "automations": automations})
+
+
 # --------------------------------------------------------------------------- #
 # HTTP
 # --------------------------------------------------------------------------- #
@@ -517,6 +694,11 @@ class Handler(BaseHTTPRequestHandler):
                     self._send(200, fh.read(), "text/html; charset=utf-8")
             elif path == "/api/agents":
                 self._json(build_agents_payload())
+            elif path == "/api/definitions":
+                self._json(build_definitions_payload())
+            elif path.startswith("/api/definitions/"):
+                payload, code = get_definition(path[len("/api/definitions/"):])
+                self._json(payload, code)
             elif path == "/api/active":
                 self._json(get_active())
             elif path == "/healthz":
@@ -536,6 +718,8 @@ def main():
     ap.add_argument("--host", default="127.0.0.1", help="bind address (default 127.0.0.1; keep it local)")
     ap.add_argument("--check", action="store_true", help="print /api/agents JSON and exit (no server)")
     args = ap.parse_args()
+    if args.host != "127.0.0.1":
+        ap.error("dashboard must bind to 127.0.0.1")
     if args.check:
         json.dump(build_agents_payload(), sys.stdout, ensure_ascii=False, indent=1)
         print()
