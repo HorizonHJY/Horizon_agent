@@ -13,22 +13,24 @@ each project's own docs; links below point to the source of truth.
 | Architecture / high-judgment review | `agents/architect.md` | `anthropic/claude-fable-5-1` |
 | Roster / agent-md review | `agents/agent-reviewer.md` | `anthropic/claude-fable-5-1` |
 | Requirements | `agents/requirements-analyst.md` | `anthropic/claude-sonnet-4-6` |
-| Planning | `agents/planner.md` | `anthropic/claude-sonnet-4-6` |
-| Implementation | `agents/implementer.md` | `anthropic/claude-opus-5` |
-| Code review | `agents/code-reviewer.md` | `anthropic/claude-sonnet-4-6` |
+| Planning | `agents/planner.md` | `anthropic/claude-fable-5-1` |
+| Implementation | `agents/implementer.md` | `anthropic/claude-opus-5` (Codex `openai/gpt-6.1-sol` per plan difficulty when available) |
+| Acceptance | `agents/requirements-analyst.md` | `anthropic/claude-sonnet-4-6` (read-only) |
+| Code review | `agents/code-reviewer.md` | model ≠ author (Opus 5 → Fable 5.1; Codex → Opus 5, Fable for auth/money/data/permissions) |
 | Database review | `agents/database-reviewer.md` | `anthropic/claude-opus-4-7` |
 | Daily CTO review | `agents/cto.md` | `anthropic/claude-fable-5-1` |
 
 **Model-name caveat (2026-12-09).** Horizon asked for "Opus 5.5 / Sonnet 5.5 /
 GPT-6.2 Sol". Those exact ids are **not declared in this Gateway**. The usable
 ids are `anthropic/claude-opus-5`, `anthropic/claude-sonnet-5`,
-`openai/gpt-6-astra`, and `anthropic/claude-fable-5-1`. Do not put 5.5 or 6.2
-Sol into a spawn until the exact provider ids are confirmed; otherwise the
-spawn will fail or silently route to the wrong model.
+`openai/gpt-6-astra`, and `anthropic/claude-fable-5-1`. Workflow v2 names
+`openai/gpt-6.1-sol` for Codex implementation once the Codex CLI is available.
+Do not put 5.5 or 6.2 Sol into a spawn until the exact provider ids are
+confirmed; otherwise the spawn will fail or silently route to the wrong model.
 
 ## 2. Review gate
 
-- Every code change gets an isolated Claude Sonnet review before merge.
+- Every code change gets an isolated review by a model other than the author before merge (Opus 5-written → Fable 5.1; Codex-written → Opus 5, except auth / money / data / permissions go to Fable; when Fable quota is tight, Opus 5-written may use Sonnet except those four classes).
 - The reviewer sees only the repo, the diff, the intent, and the constraints.
   It does not edit.
 - P1 findings block the merge. P2 findings are recorded in the project log.

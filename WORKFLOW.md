@@ -21,15 +21,37 @@ roles are not collapsed into one prompt.
    change, state the page, the exact location, and whether it starts open or
    collapsed; Horizon confirms the placement before work starts.
 2. **Approval** — Horizon says 可以执行. Nothing is planned or built before this.
-3. **Plan** — Sonnet + `agents/planner.md`. Start with a reuse audit: list the
+3. **Plan** — Fable 5.1 + `agents/planner.md`. Start with a reuse audit: list the
    existing components, endpoints, and patterns this feature should reuse; a new
    control or table is the last resort. Then file-level plan, risks, test plan,
    review checkpoints. No code. Any schema or migration step needs a read-only
-   snapshot and verdict from `agents/database-reviewer.md` first.
-4. **Implementation** — Claude Opus 5 (fallback Codex) + `agents/implementer.md`.
-   Implement the approved plan exactly; run build and tests; commit on a branch;
-   do not push.
-5. **Review** — Fable 5.1 in its own visible session + `agents/code-reviewer.md`, isolated context. Review the
+   snapshot and verdict from `agents/database-reviewer.md` first. When the change
+   touches both frontend and backend, the plan must first fix the interface
+   contract — endpoint, method, request/response schema, error codes, one
+   example JSON — and name the single owner of shared files (API client, i18n
+   dictionary, type definitions). A plan without the contract does not enter
+   implementation.
+4. **Implementation** — `agents/implementer.md`. One implementer takes a feature
+   from frontend to backend; do not split one feature into a frontend task and a
+   backend task. At present the Codex CLI is not logged in, so all implementation
+   goes to Opus 5. Once Codex is available, the plan marks each subtask's
+   difficulty: hard (auth, money, data, permissions, migrations, concurrency, or
+   unclear scope) → Opus 5; clear scope with explicit acceptance criteria → Codex
+   (`implementer` persona + `sessions_spawn` model override `openai/gpt-6.1-sol`).
+   Large features may be split into independent features and run in parallel, but
+   split by feature, never by layer; only the owner named in the plan edits a
+   shared file. Small changes (one endpoint + one component) stay with one
+   implementer. Implement the approved plan exactly; run build and tests; commit
+   on a branch; do not push.
+4.5 **Acceptance** — Sonnet + `agents/requirements-analyst.md`, read-only. Check
+   the implementation item by item against the requirement list from step 1 and
+   run the 390/1440 smoke checks. Output ACCEPT / REJECT with any missing items;
+   does not edit code.
+5. **Review** — the reviewer model must differ from the author's model: Opus
+   5-written → Fable 5.1; Codex-written → Opus 5, except auth / money / data /
+   permissions changes go to Fable. When Fable quota is tight, Opus 5-written
+   changes may use Sonnet, but the four sensitive classes still wait for Fable.
+   In its own visible session + `agents/code-reviewer.md`, isolated context. Review the
    diff against the plan and the original requirements. P1 must be fixed; P2 is
    recorded. Verdict: SHIP / DO-NOT-SHIP. A diff touching models, migrations, or
    raw SQL also goes to `agents/database-reviewer.md`. A diff touching
@@ -60,9 +82,9 @@ roles are not collapsed into one prompt.
 ## Rules
 
 - No implementation before Horizon's explicit approval.
-- Every code change passes the Fable review gate before push.
-- main does not commit app code itself. A change too small to brief Codex
-  still gets a Fable review before the release step; `scripts/release.mjs`
+- Every code change passes the review gate before push (reviewer model ≠ author model).
+- main does not commit app code itself. A change too small to brief an
+  implementer still gets a review before the release step; `scripts/release.mjs`
   refuses to bump when HEAD lacks a `Reviewed-by:` trailer or an explicit
   `Unreviewed: <author model>` trailer.
 - Report the author model and the reviewer in the final message.
@@ -80,8 +102,8 @@ roles are not collapsed into one prompt.
 - A page change ships only with a route DOM smoke (loads each touched route at
   390 and 1440, zero pageerror/console error, non-empty root) and an interaction
   smoke for its primary action. A PR merged from a claude.ai Code thread is a
-  code change like any other: it needs one Fable review record before merge, or
-  the PR title carries `skip-review` and Horizon accepts the risk in writing.
+  code change like any other: it needs one review record before merge, or the
+  PR title carries `skip-review` and Horizon accepts the risk in writing.
 - Every push that changes app code bumps `release.json`; deploy is complete only
   when `/api/version` returns that sha. A fix report answers whether the previous
   round's P2 is related before proposing a new fix.
@@ -103,7 +125,8 @@ Horizon will define the formal system. Until then:
 |---|---|---|
 | Intake | main | DeepSeek |
 | Requirements | `requirements-analyst` | Sonnet 4.6 |
-| Plan | `planner` | Sonnet 4.6 |
-| Implement | `implementer` | Fable 5.1 (Opus 5 for parallel scoped subtasks; Codex fallback) |
-| Review | `code-reviewer` | Fable 5.1 (own visible session) |
+| Plan | `planner` | Fable 5.1 |
+| Implement | `implementer` | Opus 5 (Codex per difficulty when available) |
+| Acceptance | `requirements-analyst` | Sonnet 4.6 (read-only) |
+| Review | `code-reviewer` | model ≠ author (Opus 5 → Fable 5.1; Codex → Opus 5, Fable for auth/money/data/permissions) |
 | Daily review (21:30) | `cto` | Fable 5.1 |
