@@ -44,7 +44,8 @@ roles are not collapsed into one prompt.
    implementer. Implement the approved plan exactly; run build and tests; commit
    on a branch; do not push.
 4.5 **Acceptance** — Sonnet + `agents/requirements-analyst.md`, read-only. Check
-   the implementation item by item against the requirement list from step 1 and
+   the implementation item by item against the requirement list from the
+   Requirements review and
    run the 390/1440 smoke checks. Output ACCEPT / REJECT with any missing items;
    does not edit code.
 5. **Review** — the reviewer model must differ from the author's model: Opus

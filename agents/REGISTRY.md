@@ -50,7 +50,7 @@ with a spawn model override (`openai/gpt-6.1-sol`; id unverified — confirm in 
 | `agents/go-build-resolver.md` | Go build errors | Read, Write, Edit, Bash, Grep, Glob | opus | Go build/vet fails |
 | `agents/meeting-secretary-agent.md` | Meeting notes | Read | sonnet | Meeting capture |
 | `agents/agent-reviewer.md` | Reviews the agent roster | Read, Grep, Glob, Bash | fable | Agent md changes, roster audit |
-| `agents/requirements-analyst.md` | Turns a request into testable requirements and questions | Read, Grep, Glob | sonnet | Before any plan; also step 4.5 Acceptance (read-only) |
+| `agents/requirements-analyst.md` | Turns a request into testable requirements and questions | Read, Grep, Glob, Bash | sonnet | Before any plan; also step 4.5 Acceptance (read-only) |
 | `agents/implementer.md` | Executes an approved plan | Read, Write, Edit, Bash, Grep, Glob | opus-5 (Codex per difficulty when available) | After approval |
 | `agents/cto.md` | Daily technical and process review | Read, Grep, Glob, Bash | fable | Daily 21:30 |
 

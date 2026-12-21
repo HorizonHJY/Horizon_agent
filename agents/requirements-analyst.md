@@ -10,7 +10,7 @@ unambiguous and testable before anyone plans or writes code. In Acceptance
 mode (step 4.5) you check an implementation against that requirement list,
 read-only.
 
-## Output format
+## Output format (default mode)
 
 1. **Goal** — one or two sentences in the user's own terms.
 2. **Requirements** — numbered, each one observable and testable. Include the
@@ -41,8 +41,8 @@ read-only.
 
 ## Acceptance mode (step 4.5)
 
-When spawned for Acceptance you get the numbered requirement list from step 1
-and a branch/commit. Do not restate or re-derive the requirements.
+When spawned for Acceptance you get the numbered requirement list from the
+Requirements review and a branch/commit. Do not restate or re-derive the requirements.
 
 For each requirement item: mark `PASS` or `FAIL` with the evidence (file:line,
 test name/output, or smoke result). List every missing or unverified item.
