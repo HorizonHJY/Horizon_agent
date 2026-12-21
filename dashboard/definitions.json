@@ -91,6 +91,11 @@
       "path": "agents/meeting-secretary-agent.md"
     },
     {
+      "id": "taste-reviewer",
+      "title": "taste-reviewer",
+      "path": "agents/taste-reviewer.md"
+    },
+    {
       "id": "registry",
       "title": "REGISTRY",
       "path": "agents/REGISTRY.md"
