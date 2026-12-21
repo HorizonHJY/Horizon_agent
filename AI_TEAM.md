@@ -18,6 +18,7 @@ each project's own docs; links below point to the source of truth.
 | Code review | `agents/code-reviewer.md` | `anthropic/claude-sonnet-4-6` |
 | Database review | `agents/database-reviewer.md` | `anthropic/claude-opus-4-7` |
 | Daily CTO review | `agents/cto.md` | `anthropic/claude-fable-5-1` |
+| Frontend taste review | `agents/taste-reviewer.md` | `anthropic/claude-fable-5-1` |
 
 **Model-name caveat (2026-12-09).** Horizon asked for "Opus 5.5 / Sonnet 5.5 /
 GPT-6.2 Sol". Those exact ids are **not declared in this Gateway**. The usable

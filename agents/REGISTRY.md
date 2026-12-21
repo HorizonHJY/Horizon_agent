@@ -7,7 +7,7 @@ personas, no agent files outside this repo. A new agent needs a persona file, a
 row in this registry, and a Fable review via `agent-reviewer.md` before first
 use. The main agent must pass the persona path in every spawn brief.
 
-Last updated: 2026-12-08
+Last updated: 2026-12-21
 
 ## 1. OpenClaw configured agents
 
@@ -50,6 +50,7 @@ so a configured entry is only an entry point, not a role definition.
 | `agents/requirements-analyst.md` | Turns a request into testable requirements and questions | Read, Grep, Glob | sonnet | Before any plan |
 | `agents/implementer.md` | Executes an approved plan | Read, Write, Edit, Bash, Grep, Glob | opus-5 (Codex fallback) | After approval |
 | `agents/cto.md` | Daily technical and process review | Read, Grep, Glob, Bash | fable | Daily 21:30 |
+| `agents/taste-reviewer.md` | Frontend taste review via taste-skill browser checker | Read, Grep, Glob, Bash, Write | fable | 前端审美 review；只读，不改站点代码 |
 
 ## 3. Model routing policy
 
