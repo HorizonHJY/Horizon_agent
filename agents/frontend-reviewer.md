@@ -112,6 +112,7 @@ lines, then read in context; the file:line of every finding goes in the report.
   existing block's prefix.
 - Inline styles added where the file already has a stylesheet.
 - i18n: new user-visible strings that are not keys.
+- The frontend must map the backend error `code` to a user-facing message and must never display the raw `error` string directly.
 
 ## Step 3 — severity
 

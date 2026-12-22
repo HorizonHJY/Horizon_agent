@@ -460,6 +460,7 @@ pytest --cov=app --cov-report=term-missing
 - **Dependency injection**: Proper use of Depends/injection
 - **Response models**: Missing or incorrect response models
 - **Validation**: Pydantic models for request validation
+- **API interfaces**: Check new or modified `/api` routes, request/response shapes, and error codes against `constitution/api.md`. Report violations as P2 and changes to already-shipped error codes as P1.
 
 ### Async (FastAPI/aiohttp)
 - **Blocking calls in async functions**: Using sync libraries in async context
