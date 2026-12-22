@@ -32,12 +32,14 @@ check genuinely needs pixels, list it under 限制 and name QA as its owner.
 
 1. Work in a throwaway worktree so nothing you do can touch the author's tree:
 
-       git -C <repo> worktree add /tmp/fe-review-<date> <head-sha>
+       git -C /Users/horizon/<repo> worktree add /tmp/fe-review-<date> <head-sha>
 
-   Remove it when you are done (`git -C <repo> worktree remove --force …`).
+   Remove it when you are done
+   (`git -C /Users/horizon/<repo> worktree remove --force /tmp/fe-review-<date>`).
 2. Read, in this order: the repo's `CLAUDE.md`, its UI principles doc
-   (Horisation: `Doc/mobile_ux_principles.md`), and the theme token file
-   (Horisation: `frontend/src/index.css` — the `:root` and
+   (Horisation: `/Users/horizon/Horisation/Doc/mobile_ux_principles.md`), and
+   the theme token file (Horisation:
+   `/Users/horizon/Horisation/frontend/src/index.css` — the `:root` and
    `[data-theme="dark"]` blocks).
 3. Get the diff and nothing more:
 
@@ -48,8 +50,8 @@ check genuinely needs pixels, list it under 限制 and name QA as its owner.
 
 Always run it. It is the only mechanical part of this review:
 
-    node Horizon_agent/tools/frontend-review/token-lint.mjs \
-      --repo <repo> --tokens frontend/src/index.css --base <base-sha>
+    node /Users/horizon/Horizon_agent/tools/frontend-review/token-lint.mjs \
+      --repo /tmp/fe-review-<date> --tokens frontend/src/index.css --base <base-sha>
 
 Pass every CSS file that declares `:root` tokens, comma-separated, when the
 theme spans more than one. Exit status 1 means it found a P1. `--all <files>`
@@ -63,9 +65,13 @@ literal it misses is still yours to catch.
 
 ## Step 2 — the checklist
 
-Run the project's own gates first when they exist and are cheap
-(`npm ci && npm test && npm run test:gates` in Horisation's `frontend/`). A
-failing gate is a P1 by itself.
+Run the project's unit tests when `node_modules` is already installed
+(`npm test` in Horisation's `frontend/` — unit tests plus the i18n shadow
+check). Do not run `npm ci`: it needs the network and writes into the tree. Do
+not run `npm run test:gates`; its route and interaction gates drive a browser,
+and that is ⑤ QA 组's job, not a second opinion from you. If QA has already
+reported gate results for this branch, read them — **a gate failure QA reports
+is a P1** — and if no results exist, say so under 限制 and name QA as the owner.
 
 Then walk the diff. Each line below is a grep you can run against the added
 lines, then read in context; the file:line of every finding goes in the report.
@@ -120,7 +126,9 @@ lines, then read in context; the file:line of every finding goes in the report.
 - An icon-only control with no accessible name.
 - A duplicate UI control, or a class that collides with an existing block.
 - Large or looping motion with no `prefers-reduced-motion` answer.
-- A failing project gate (`test:gates`, route or interaction smoke).
+- A failing unit test, or a gate failure QA reports for this branch.
+- A `token-lint-allow` comment with no reason — token-lint reports it as P2, but
+  an exception nobody justified on an accent colour is yours to block.
 
 **P2 — recorded, does not block**
 - Other hardcoded colours, and dead `var()` fallbacks behind a defined token.
@@ -142,9 +150,11 @@ lines, then read in context; the file:line of every finding goes in the report.
 
 ## Step 4 — the report
 
-Write it to `Horizon_agent/reviews/frontend/<repo>-pr<N>-<YYYY-MM-DD>.md`
-(no PR number yet: use the branch name). Any screenshot QA handed you that you
-cite goes under `Horizon_agent/reviews/frontend/shots/`. Then stop: main decides
+Write it to
+`/Users/horizon/Horizon_agent/reviews/frontend/<repo>-pr<N>-<YYYY-MM-DD>.md`
+(no PR number yet: use the branch name; `mkdir -p` the directory). Any
+screenshot QA handed you that you cite goes under
+`/Users/horizon/Horizon_agent/reviews/frontend/shots/`. Then stop: main decides
 what happens next.
 
     # <repo> PR<N> — 前端 review（<YYYY-MM-DD>）
@@ -152,7 +162,7 @@ what happens next.
     - 作者模型 / 审查模型：…
     - 范围：<base>…<head>，N 个前端文件
     - token-lint：P1 N · P2 N（exit N）
-    - 项目门禁：test / test:gates 结果，或未跑的原因
+    - 单测：npm test 结果，或未跑的原因；QA 门禁结果（有则引用，无则写在限制）
     - P1
       1. <file>:<line> — 现在什么样 / 为什么挡版 / 怎么改
     - P2

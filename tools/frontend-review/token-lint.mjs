@@ -372,6 +372,14 @@ const COLOR_PROPS = new Set([
 const FG_PROPS = new Set(['color', 'fill']);
 const BG_PROPS = new Set(['background', 'background-color']);
 
+/** The property whose value spans `index`, or null when the text is not a declaration. */
+export function propAt(decls, index) {
+  const hit = decls.find((d) => index >= d.start && index < d.end);
+  return hit ? hit.prop : null;
+}
+
+const isColorProp = (prop) => prop !== null && (COLOR_PROPS.has(prop) || SVG_PAINT.has(prop));
+
 const kebab = (name) => name.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase();
 
 /**
@@ -414,10 +422,12 @@ const DECL_RE = /(?:^|[{;,(\s])(['"]?)(-{0,2}[A-Za-z][A-Za-z0-9-]*)\1\s*:\s*/g;
 const NEXT_KEY_RE = /^\s*['"]?-{0,2}[A-Za-z][A-Za-z0-9-]*['"]?\s*:/;
 
 /**
- * Every `prop: value` on a line, with the property normalised to kebab-case.
- * The value ends at `;`, `}`, `{`, end of line, or a top-level comma that
- * starts the next key — so `rgba(1, 2, 3)` stays whole but a JSX style object's
- * `background: '#fff', color: 'red'` splits into two declarations.
+ * Every `prop: value` on a line, with the property normalised to kebab-case and
+ * the value's `[start, end)` offsets so a `var()` or a literal can be traced
+ * back to the property it belongs to. The value ends at `;`, `}`, `{`, end of
+ * line, or a top-level comma that starts the next key — so `rgba(1, 2, 3)`
+ * stays whole but a JSX style object's `background: '#fff', color: 'red'`
+ * splits into two declarations.
  */
 export function declarationsOn(text) {
   const out = [];
@@ -438,7 +448,7 @@ export function declarationsOn(text) {
     }
     const value = text.slice(start, end).trim();
     const prop = match[2].startsWith('--') ? match[2] : kebab(match[2]);
-    if (value) out.push({ prop, value });
+    if (value) out.push({ prop, value, start, end });
     DECL_RE.lastIndex = Math.max(DECL_RE.lastIndex, end);
   }
   return out;
@@ -452,7 +462,16 @@ const BOOTSTRAP_P1 = new Set(['primary', 'info']);
 
 // ── findings ────────────────────────────────────────────────────────────────
 
-const ALLOW_RE = /token-lint-allow(?::\s*(.+?))?(?:\s*\*\/|$)/;
+// `token-lint-allow: <reason>`. The reason is mandatory: an exception nobody
+// justified is the thing a review is supposed to notice, so a bare marker does
+// not suppress anything and is reported instead.
+const ALLOW_RE = /token-lint-allow\s*(?::\s*(.*?))?\s*(?:\*\/|-->|$)/;
+export function allowReason(text) {
+  const match = ALLOW_RE.exec(text);
+  if (!match) return null;
+  const reason = (match[1] ?? '').trim();
+  return { reason, ok: reason.length > 0 };
+}
 // Tokens whose job is accent / link / button / badge ink. `--text-primary` and
 // `--bg-*` are surfaces and body copy, so a literal matching one of those is
 // ordinary debt (P2), not an accent painted around the theme (P1).
@@ -486,22 +505,39 @@ const hex = (c) => `#${[c.r, c.g, c.b].map((v) => v.toString(16).padStart(2, '0'
  * Analyse one file. `tokens` comes from parseTokens; `addedLines` is a Set of
  * 1-based line numbers to keep (null keeps everything, i.e. `--all`).
  */
-export function analyzeFile({ file, source, tokens, addedLines = null, tokensPath = 'the token file' }) {
+export function analyzeFile({
+  file, source, tokens, addedLines = null, tokensPath = 'the token file', extraDeclared = [],
+}) {
   const isCss = /\.css$/i.test(file);
   const rows = blocksOf(source, isCss, !isCss);
   // Read the allow comments off the original text: blocksOf blanks comments out
   // so that a colour mentioned in prose is never reported.
   const allowed = new Set();
+  const reasonless = [];
   source.split('\n').forEach((text, i) => {
-    if (ALLOW_RE.test(text)) {
+    const allow = allowReason(text);
+    if (!allow) return;
+    if (allow.ok) {
       allowed.add(i + 1);
       allowed.add(i + 2);
+    } else {
+      reasonless.push(i + 1);
     }
   });
 
-  // A file may scope its own custom properties; those are defined too.
-  const known = new Set(tokens.names);
+  // A file may scope its own custom properties, and so may a sibling CSS file
+  // in the same diff; those are defined too.
+  const known = new Set([...tokens.names, ...extraDeclared]);
   for (const decl of stripComments(source, !isCss).matchAll(/(--[\w-]+)\s*:/g)) known.add(decl[1]);
+
+  // Whether the palette's own accent is blue. On a branch that has not migrated
+  // off a blue accent, a blue literal is not evidence of a stray colour.
+  const paletteAccentIsBlue = [...tokens.resolved.light]
+    .filter(([name]) => /^--accent(-|$)|^--brand(-|$)|^--primary$/.test(name))
+    .some(([, color]) => {
+      const h = hueOf(color);
+      return h !== null && h >= BLUE_MIN && h <= BLUE_MAX && saturationOf(color) > 0.15;
+    });
 
   const findings = [];
   const blockDecls = new Map();
@@ -510,6 +546,10 @@ export function analyzeFile({ file, source, tokens, addedLines = null, tokensPat
     if (addedLines && !addedLines.has(row.line)) return;
     findings.push({ file, line: row.line, severity, rule, message, selector: row.selector });
   };
+  for (const line of reasonless) {
+    add({ line, selector: '' }, 'P2', 'allow-without-reason',
+      'token-lint-allow carries no reason, so it suppresses nothing. Write `token-lint-allow: <why>`.');
+  }
 
   for (const row of rows) {
     const decls = declarationsOn(row.text);
@@ -525,7 +565,15 @@ export function analyzeFile({ file, source, tokens, addedLines = null, tokensPat
       const fallbackText = (fallback ?? '').trim();
       const fallbackIsVar = /^var\(/.test(fallbackText);
       const fallbackColor = firstColorIn(fallbackText);
-      if (!fallbackText) {
+      // Only a colour property can paint the wrong colour. An undefined
+      // `--text-sm`, `--card-h` or `--stack-y` is still a bug, but it is a
+      // missing size, not a theme violation — P2, and never this tool's call
+      // to block a merge over.
+      if (!isColorProp(propAt(decls, varMatch.index))) {
+        add(row, 'P2', 'unresolved-var',
+          `var(${name}${fallbackText ? `, ${fallbackText}` : ''}) — ${name} is not defined in ${tokensPath}`
+          + `${fallbackText ? '; the fallback is what applies.' : ' and has no fallback, so the property is unset.'}`);
+      } else if (!fallbackText) {
         add(row, 'P1', 'undefined-var',
           `var(${name}) — ${name} is not defined in ${tokensPath} and there is no fallback, so the property is simply unset.`);
       } else if (fallbackColor && fallbackColor.a === 0) {
@@ -550,7 +598,14 @@ export function analyzeFile({ file, source, tokens, addedLines = null, tokensPat
     const seenOnLine = new Set();
     const literals = [];
     for (const token of row.text.match(FUNC_RE) ?? []) literals.push(token);
-    for (const token of row.text.match(HEX_RE) ?? []) literals.push(token);
+    for (const token of row.text.matchAll(HEX_RE)) {
+      // A short hex outside a colour property is more often a fragment id
+      // (`href="#add"`, `#bad`, `#fee`) than a colour. Six and eight digits are
+      // unambiguous enough to keep wherever they appear, which is how a JSX
+      // `const fill = night ? '#3a4660' : '#e9eef5'` is still seen.
+      if (token[0].length <= 5 && !isColorProp(propAt(decls, token.index))) continue;
+      literals.push(token[0]);
+    }
     for (const decl of decls) {
       if (!COLOR_PROPS.has(decl.prop)) continue;
       for (const word of decl.value.toLowerCase().match(/[a-z]+/g) ?? []) {
@@ -595,7 +650,8 @@ export function analyzeFile({ file, source, tokens, addedLines = null, tokensPat
           `${literal} is the fallback of a token that is defined, so it never renders. Drop it.`);
       } else if (isBlue && accentContext) {
         add(row, 'P1', 'blue-accent',
-          `${literal} is a blue (hue ${Math.round(hue)}°) on an accent/link/button/badge, painted outside the tokens — the retired accent colour.${suggestion}`);
+          `${literal} is a blue (hue ${Math.round(hue)}°) on an accent/link/button/badge, painted outside the tokens.`
+          + `${paletteAccentIsBlue ? ' The palette accent is blue too, so check this against it rather than assuming it is stray.' : ''}${suggestion}`);
       } else if (nearAccent && accentContext) {
         add(row, 'P1', 'hardcoded-color',
           `${literal} duplicates an accent/link/button/badge token.${suggestion}`);
@@ -767,6 +823,8 @@ export function run(argv) {
     targets = new Map(opts.files.map((f) => [path.relative(opts.repo, path.resolve(opts.repo, f)) || f, null]));
   } else {
     if (!opts.base) return { text: `token-lint: --base is required unless --all names files\n\n${USAGE}`, code: 2, findings: [] };
+    // Never let a ref turn into a git flag.
+    if (opts.base.startsWith('-')) return { text: `token-lint: --base must be a git ref, not a flag: ${opts.base}`, code: 2, findings: [] };
     const diff = git(opts.repo, ['diff', '--unified=0', `${opts.base}...HEAD`]);
     const changed = parseDiff(diff);
     targets = new Map([...changed].map(([f, lines]) => [f, opts.all ? null : lines]));
@@ -774,12 +832,25 @@ export function run(argv) {
 
   const findings = [];
   const skipped = [];
+  const sources = new Map();
   for (const [file, addedLines] of targets) {
     const absolute = path.resolve(opts.repo, file);
     if (!existsSync(absolute)) { skipped.push(`${file} (not in the working tree)`); continue; }
     if (!LINTED_EXT.test(file)) { skipped.push(`${file} (not a .css/.jsx/.js/.html file)`); continue; }
+    sources.set(file, { source: readFileSync(absolute, 'utf8'), addedLines });
+  }
+
+  // A diff often defines a custom property in one CSS file and uses it in
+  // another. Collect every declaration across the set before judging any of it.
+  const extraDeclared = new Set();
+  for (const [file, { source }] of sources) {
+    if (!/\.css$/i.test(file)) continue;
+    for (const decl of stripComments(source).matchAll(/(--[\w-]+)\s*:/g)) extraDeclared.add(decl[1]);
+  }
+
+  for (const [file, { source, addedLines }] of sources) {
     findings.push(...analyzeFile({
-      file, source: readFileSync(absolute, 'utf8'), tokens, addedLines, tokensPath: tokensLabel,
+      file, source, tokens, addedLines, tokensPath: tokensLabel, extraDeclared,
     }));
   }
 

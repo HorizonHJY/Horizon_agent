@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 
 import {
   parseColor, parseTokens, resolveValue, deltaE2000, contrastRatio, hueOf,
-  declarationsOn, blocksOf, analyzeFile, parseDiff, run,
+  declarationsOn, blocksOf, analyzeFile, parseDiff, run, propAt, allowReason,
 } from './token-lint.mjs';
 
 const CLI = fileURLToPath(new URL('./token-lint.mjs', import.meta.url));
@@ -65,6 +65,11 @@ test('parseTokens tracks component-scoped properties as declared, not as palette
 test('a property scoped inside the scanned file is not reported as undefined', () => {
   const scoped = '.bazi { --bz-ink: #333333; }\n.bazi p { color: var(--bz-ink); }\n';
   assert.equal(analyze('a.css', scoped).filter((f) => f.rule === 'undefined-var').length, 0);
+  // Nor one a sibling CSS file in the same diff declares.
+  assert.equal(analyzeFile({
+    file: 'a.css', source: '.bazi p { color: var(--bz-ink); }\n', tokens: tokens(),
+    extraDeclared: ['--bz-ink'],
+  }).filter((f) => f.rule === 'undefined-var').length, 0);
 });
 
 test('parseTokens expands var() references and resolves colours per theme', () => {
@@ -167,6 +172,52 @@ test('declaring a token is where literals belong', () => {
   assert.deepEqual(analyze('a.css', ':root { --fb-color-blue: #6b9cdb; }\n'), []);
 });
 
+test('only a colour property can make an undefined var() a P1', () => {
+  // A missing size or counter is a bug, but not a theme violation. Horisation's
+  // snapshot has 25+ of these (--text-sm, --card-h, --i, --stack-y).
+  for (const decl of ['font-size: var(--text-sm)', 'height: var(--card-h, 60px)',
+    '--delay: calc(var(--i) * 40ms)', 'margin-block: var(--stack-y)']) {
+    const found = analyze('a.css', `.x { ${decl}; }\n`);
+    const unresolved = found.filter((f) => /var$/.test(f.rule) || f.rule === 'unresolved-var');
+    assert.equal(unresolved.length, 1, decl);
+    assert.equal(unresolved[0].severity, 'P2', decl);
+    assert.equal(unresolved[0].rule, 'unresolved-var', decl);
+    assert.equal(found.filter((f) => f.severity === 'P1').length, 0, decl);
+  }
+  // The colour properties still block.
+  assert.equal(analyze('a.css', '.x { color: var(--ink); }\n')[0].severity, 'P1');
+  assert.equal(analyze('a.css', '.x { border-color: var(--edge, #3b82f6); }\n')
+    .find((f) => f.rule === 'undefined-var').severity, 'P1');
+});
+
+test('propAt traces a position back to its property', () => {
+  const text = '.x { height: var(--card-h); color: var(--ink); }';
+  const decls = declarationsOn(text);
+  assert.equal(propAt(decls, text.indexOf('--card-h')), 'height');
+  assert.equal(propAt(decls, text.indexOf('--ink')), 'color');
+  assert.equal(propAt(decls, 0), null);
+});
+
+test('a short hex outside a colour property is a fragment id, not a colour', () => {
+  assert.deepEqual(analyze('a.jsx', '<a href="#add">add</a><b id="bad" data-x="#fee" />\n'), []);
+  // Inside a colour property a short hex is still a colour.
+  assert.equal(analyze('a.css', '.x { color: #fee; }\n').length, 1);
+  // Six digits are unambiguous wherever they appear.
+  assert.equal(analyze('a.jsx', "const fill = night ? '#3a4660' : '#e9eef5'\n").length, 2);
+});
+
+test('a blue palette accent is not called a stray colour', () => {
+  const blueTheme = parseTokens(':root { --accent: #6b9cdb; --accent-hover: #5286c7; --bg-surface: #ffffff; }');
+  const found = analyzeFile({ file: 'a.css', source: '.btn-x { color: #3b82f6; }\n', tokens: blueTheme });
+  const blue = found.find((f) => f.rule === 'blue-accent');
+  assert.equal(blue.severity, 'P1', 'still outside the tokens, still blocks');
+  assert.match(blue.message, /palette accent is blue too/);
+  assert.doesNotMatch(blue.message, /retired/);
+  // On the green palette there is no such caveat.
+  assert.doesNotMatch(analyze('a.css', '.btn-x { color: #3b82f6; }\n')
+    .find((f) => f.rule === 'blue-accent').message, /palette accent is blue/);
+});
+
 test('an undefined var() with a colour fallback is P1; a token fallback is P2', () => {
   const p1 = analyze('a.jsx', "<a style={{ color: 'var(--accent-link, #6b9cdb)' }} />\n");
   const undef = p1.find((f) => f.rule === 'undefined-var');
@@ -234,6 +285,21 @@ test('contrast is measured per rule, in both themes', () => {
 test('a token-lint-allow comment suppresses its line and the next', () => {
   assert.deepEqual(analyze('a.css', '.x { color: #3b82f6; } /* token-lint-allow: data series */\n'), []);
   assert.deepEqual(analyze('a.css', '/* token-lint-allow: data series */\n.x { color: #3b82f6; }\n'), []);
+  assert.deepEqual(analyze('a.jsx', "// token-lint-allow: chart series\nconst c = '#3b82f6'\n"), []);
+});
+
+test('an allow without a reason suppresses nothing and is itself reported', () => {
+  assert.deepEqual(allowReason('/* token-lint-allow: data series */'), { reason: 'data series', ok: true });
+  assert.deepEqual(allowReason('/* token-lint-allow */'), { reason: '', ok: false });
+  assert.deepEqual(allowReason('/* token-lint-allow: */'), { reason: '', ok: false });
+  assert.equal(allowReason('/* nothing here */'), null);
+
+  const found = analyze('a.css', '/* token-lint-allow */\n.btn-x { color: #3b82f6; }\n');
+  assert.equal(found.filter((f) => f.rule === 'blue-accent' && f.severity === 'P1').length, 1,
+    'the finding it tried to hide is still reported');
+  const bare = found.find((f) => f.rule === 'allow-without-reason');
+  assert.equal(bare.severity, 'P2');
+  assert.equal(bare.line, 1);
 });
 
 test('addedLines keeps diff findings to the lines the branch touched', () => {
@@ -319,6 +385,10 @@ test('the CLI exits 1 for P1, 0 for P2 only, and 2 for a usage error', (t) => {
 
   assert.equal(run(['--repo', dir]).code, 2);
   assert.equal(run(['--repo', dir, '--tokens', 'nope.css', '--all', 'src/warn.css']).code, 2);
+  // A ref must never reach git as a flag.
+  const flag = run(['--repo', dir, '--tokens', 'src/index.css', '--base', '--upload-pack=touch /tmp/pwn']);
+  assert.equal(flag.code, 2);
+  assert.match(flag.text, /must be a git ref/);
 
   const spawn = (args) => {
     try {
