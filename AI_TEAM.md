@@ -1,25 +1,36 @@
 # AI Team — Review Summary & Current State
 
-Last updated: 2026-12-21
+Last updated: 2026-12-22
 
 This file is the team-level index. Project status and detailed decisions stay in
 each project's own docs; links below point to the source of truth.
 
 ## 1. Team and model routing
 
-| Role | Persona | Current model |
-|---|---|---|
-| Orchestration / chat | `main` | `deepseek/deepseek-v4-flash` |
-| Architecture / high-judgment review | `agents/architect.md` | `anthropic/claude-fable-5-1` |
-| Roster / agent-md review | `agents/agent-reviewer.md` | `anthropic/claude-fable-5-1` |
-| Requirements | `agents/requirements-analyst.md` | `anthropic/claude-sonnet-4-6` |
-| Planning | `agents/planner.md` | `anthropic/claude-fable-5-1` |
-| Implementation | `agents/implementer.md` | `anthropic/claude-opus-5` (Codex `openai/gpt-6.1-sol` per plan difficulty when available) |
-| Acceptance | `agents/requirements-analyst.md` | `anthropic/claude-sonnet-4-6` (read-only) |
-| Code review | `agents/code-reviewer.md` | model ≠ author (Opus 5 → Fable 5.1; Codex → Opus 5, Fable for auth/money/data/permissions) |
-| Database review | `agents/database-reviewer.md` | `anthropic/claude-opus-4-7` |
-| Daily CTO review | `agents/cto.md` | `anthropic/claude-fable-5-1` |
-| Frontend taste review | `agents/taste-reviewer.md` | `anthropic/claude-fable-5-1` |
+The team is organized as six groups (`WORKFLOW.md`, 2026-12-22):
+main 接单 → ① 需求组 → Horizon 批准 → ② 计划组 → ③ 开发组 → ④ 测试组 → ⑤ QA 组
+→ ⑥ 部署组.
+
+| Group | Role | Persona | Current model |
+|---|---|---|---|
+| Intake | Orchestration / chat | `main` | `deepseek/deepseek-v4-flash` |
+| ① 需求组 | Requirements, iterative rounds | `agents/requirements-analyst.md` + `skills/grill-requirements` | `anthropic/claude-sonnet-4-6` |
+| ② 计划组 | Planning, interface contract, dev sub-group, QA dry run | `agents/planner.md` | `anthropic/claude-fable-5-1` |
+| ② 计划组 | Architecture / high-judgment review | `agents/architect.md` | `anthropic/claude-fable-5-1` |
+| ② 计划组 / ④ 测试组 | Database review | `agents/database-reviewer.md` | `anthropic/claude-opus-4-7` |
+| ③ 开发组 | Implementation (frontend / backend / quant / platform) | `agents/implementer.md` | `anthropic/claude-opus-5` (Codex `openai/gpt-6.1-sol` per plan difficulty when available) |
+| ④ 测试组 | Code review, SHIP / DO-NOT-SHIP / ASK | `agents/code-reviewer.md` | model ≠ author (Opus 5 → Fable 5.1; Codex → Opus 5, Fable for auth/money/data/permissions) |
+| ④ 测试组 | Python / security path review | `agents/python-reviewer.md`, `agents/security-reviewer.md` | `anthropic/claude-opus-5` |
+| ④ 测试组 | Frontend taste review | `agents/taste-reviewer.md` | `anthropic/claude-fable-5-1` |
+| ⑤ QA 组 | Acceptance against expected results | `agents/requirements-analyst.md` (Acceptance) | `anthropic/claude-sonnet-4-6` (read-only) |
+| ⑤ QA 组 | Dry run / e2e, run-only | `agents/e2e-runner.md` | `anthropic/claude-opus-5` |
+| ⑥ 部署组 | 发版前文档检查 + chain-check | `agents/doc-updater.md` | `anthropic/claude-sonnet-4-6` |
+| ⑥ 部署组 | Merge, deploy, verify `/api/version` | `main` | `deepseek/deepseek-v4-flash` |
+| 跨组 | Roster / agent-md review | `agents/agent-reviewer.md` | `anthropic/claude-fable-5-1` |
+| 跨组 | Daily CTO review (21:30) | `agents/cto.md` | `anthropic/claude-fable-5-1` |
+
+Archived 2026-12-22, no longer part of the roster: `agents/_archive/go-reviewer.md`,
+`agents/_archive/go-build-resolver.md` (no Go in the current projects).
 
 **Model-name caveat (2026-12-09).** Horizon asked for "Opus 5.5 / Sonnet 5.5 /
 GPT-6.2 Sol". Those exact ids are **not declared in this Gateway**. The usable

@@ -48,6 +48,17 @@ concurrency, or unclear scope) → Opus 5; clear scope with explicit acceptance
 criteria → Codex (when available). Split large features by feature, never by
 layer.
 
+### 2.8 Developer Sub-group
+Name the ③ 开发组 sub-group that owns the work — frontend / backend / quant /
+platform — with the difficulty per subtask and the single owner of each shared
+file. One implementer still takes a feature from frontend to backend; the
+sub-group says whose area it is, not where to cut the task.
+
+### 2.9 QA Dry Run
+Write the script ⑤ QA 组 will run: the exact commands and steps, what to look
+at, and the expected result per requirement id. A plan whose QA section says
+“run the tests” is not finished.
+
 ### 3. Step Breakdown
 Create detailed steps with:
 - Clear, specific actions
@@ -85,6 +96,16 @@ Create detailed steps with:
 - Error codes: ...
 - Example JSON: ...
 - Shared-file owner: ...
+
+## 分给哪个开发小组
+- 小组：frontend / backend / quant / platform
+- 难度：Hard → Opus 5 | Clear scope → Codex（when available），逐子任务标注
+- 共享文件负责人：<file> → <owner>（API client、i18n 字典、类型定义等）
+
+## QA dry run 脚本
+| 需求 id | 命令 / 步骤 | 看什么 | 预期结果 |
+|---|---|---|---|
+| R1 | `npm test -- <file>` / 打开 `<route>` @ 390 和 1440 | 具体元素、数字、报错 | 与 R1 的预期结果一致 |
 
 ## Implementation Steps
 

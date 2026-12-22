@@ -217,7 +217,7 @@ def load_registry():
     routing = []
     for r in routing_raw:
         routing.append({
-            "tier": r.get("Tier", ""),
+            "tier": r.get("Group", r.get("Tier", "")),  # §3 header became Group with the six-group workflow
             "model": r.get("Model", ""),
             "use": r.get("Use", ""),
         })
