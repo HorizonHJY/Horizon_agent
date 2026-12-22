@@ -54,6 +54,7 @@ with a spawn model override (`openai/gpt-6.1-sol`; id unverified — confirm in 
 | `agents/implementer.md` | Executes an approved plan | Read, Write, Edit, Bash, Grep, Glob | opus-5 (Codex per difficulty when available) | After approval |
 | `agents/cto.md` | Daily technical and process review | Read, Grep, Glob, Bash | fable | Daily 21:30 |
 | `agents/taste-reviewer.md` | Frontend taste review via taste-skill browser checker | Read, Grep, Glob, Bash | fable | Frontend taste review; read-only, never edits site code |
+| `agents/data-viz.md` | Builds and improves charts with the Anthropic data-visualization skill | Read, Write, Edit, Bash, Grep, Glob | opus-5 | Chart work in an approved plan; commits, never pushes |
 
 ## 3. Model routing policy
 
@@ -76,7 +77,7 @@ Rules:
 
 ### Claude Code alias note
 
-Most persona files use `model: opus`. In Claude Code that is a valid alias. In OpenClaw the tier comes from the table above; `opus` in frontmatter is not an OpenClaw model id and must not be passed to `sessions_spawn`. `agent-reviewer.md`, `cto.md`, `implementer.md`, `requirements-analyst.md`, `planner.md` and `taste-reviewer.md` use full OpenClaw ids (`anthropic/...`).
+Most persona files use `model: opus`. In Claude Code that is a valid alias. In OpenClaw the tier comes from the table above; `opus` in frontmatter is not an OpenClaw model id and must not be passed to `sessions_spawn`. `agent-reviewer.md`, `cto.md`, `implementer.md`, `requirements-analyst.md`, `planner.md`, `taste-reviewer.md` and `data-viz.md` use full OpenClaw ids (`anthropic/...`).
 
 ## 4. Loading a persona in OpenClaw
 

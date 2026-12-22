@@ -124,14 +124,14 @@ class Definitions(unittest.TestCase):
 
     def test_whitelist_is_exactly_approved_files(self):
         entries = serve.load_definitions()
-        names = set("architect agent-reviewer implementer code-reviewer database-reviewer cto planner requirements-analyst security-reviewer doc-updater e2e-runner build-error-resolver go-build-resolver go-reviewer python-reviewer refactor-cleaner tdd-guide meeting-secretary-agent taste-reviewer registry".split())
+        names = set("architect agent-reviewer implementer code-reviewer database-reviewer cto planner requirements-analyst security-reviewer doc-updater e2e-runner build-error-resolver go-build-resolver go-reviewer python-reviewer refactor-cleaner tdd-guide meeting-secretary-agent taste-reviewer data-viz registry".split())
         self.assertEqual({k for k, v in entries.items() if v['group'] == 'agents'}, names)
         self.assertEqual({v['path'] for v in entries.values() if v['group'] == 'agents'},
                          {'agents/' + ('REGISTRY' if n == 'registry' else n) + '.md' for n in names})
         self.assertEqual({v['path'] for v in entries.values() if v['group'] == 'projects'}, {
             '../Horisation/CLAUDE.md', '../Horisation/AGENTS.md', 'CLAUDE.md',
             '../StockTrading/CLAUDE.md', '/Users/horizon/AGENTS.md', '../horizon_profile/AGENTS.md'})
-        self.assertEqual(len(entries), 26)
+        self.assertEqual(len(entries), 27)
 
     def test_unlisted_ids_and_traversal_are_404(self):
         variants = ['unknown', '../agents/implementer.md', '%2e%2e/agents/implementer.md',
@@ -282,7 +282,7 @@ class Definitions(unittest.TestCase):
     def test_sources_fail_independently(self):
         with patch.object(serve, 'OPENCLAW_CONFIG', '/does-not-exist'), patch.object(serve, 'probe_automations', side_effect=RuntimeError):
             body = serve.build_definitions_payload()
-        self.assertEqual(len(body['definitions']), 26)
+        self.assertEqual(len(body['definitions']), 27)
         self.assertEqual(body['agents'], {})
         self.assertEqual(body['mcp_servers'], [])
         self.assertEqual(body['automations'], [])

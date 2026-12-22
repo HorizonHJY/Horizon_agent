@@ -96,6 +96,11 @@
       "path": "agents/taste-reviewer.md"
     },
     {
+      "id": "data-viz",
+      "title": "data-viz",
+      "path": "agents/data-viz.md"
+    },
+    {
       "id": "registry",
       "title": "REGISTRY",
       "path": "agents/REGISTRY.md"
