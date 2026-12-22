@@ -56,6 +56,11 @@
       "path": "agents/security-reviewer.md"
     },
     {
+      "id": "frontend-reviewer",
+      "title": "frontend-reviewer",
+      "path": "agents/frontend-reviewer.md"
+    },
+    {
       "id": "taste-reviewer",
       "title": "taste-reviewer",
       "path": "agents/taste-reviewer.md"

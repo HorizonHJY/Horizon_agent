@@ -128,7 +128,7 @@ class Definitions(unittest.TestCase):
         names = set(("requirements-analyst "
                      "planner architect database-reviewer "
                      "implementer tdd-guide build-error-resolver refactor-cleaner "
-                     "code-reviewer python-reviewer security-reviewer taste-reviewer "
+                     "code-reviewer python-reviewer security-reviewer frontend-reviewer taste-reviewer "
                      "e2e-runner "
                      "doc-updater "
                      "agent-reviewer cto meeting-secretary-agent registry").split())
@@ -138,7 +138,7 @@ class Definitions(unittest.TestCase):
         self.assertEqual({v['path'] for v in entries.values() if v['group'] == 'projects'}, {
             '../Horisation/CLAUDE.md', '../Horisation/AGENTS.md', 'CLAUDE.md',
             '../StockTrading/CLAUDE.md', '/Users/horizon/AGENTS.md', '../horizon_profile/AGENTS.md'})
-        self.assertEqual(len(entries), 24)
+        self.assertEqual(len(entries), 25)
 
     def test_unlisted_ids_and_traversal_are_404(self):
         variants = ['unknown', '../agents/implementer.md', '%2e%2e/agents/implementer.md',
@@ -289,7 +289,7 @@ class Definitions(unittest.TestCase):
     def test_sources_fail_independently(self):
         with patch.object(serve, 'OPENCLAW_CONFIG', '/does-not-exist'), patch.object(serve, 'probe_automations', side_effect=RuntimeError):
             body = serve.build_definitions_payload()
-        self.assertEqual(len(body['definitions']), 24)
+        self.assertEqual(len(body['definitions']), 25)
         self.assertEqual(body['agents'], {})
         self.assertEqual(body['mcp_servers'], [])
         self.assertEqual(body['automations'], [])

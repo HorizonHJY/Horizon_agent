@@ -46,6 +46,7 @@ with a spawn model override (`openai/gpt-6.1-sol`; id unverified — confirm in 
 | `agents/code-reviewer.md` | ④ 测试组 | General code review | Read, Grep, Glob, Bash | opus | After any code change |
 | `agents/python-reviewer.md` | ④ 测试组 | Python review | Read, Grep, Glob, Bash | opus | Flask/Python changes |
 | `agents/security-reviewer.md` | ④ 测试组 | Security audit | Read, Write, Edit, Bash, Grep, Glob | opus | Auth, input, secrets, before commit |
+| `agents/frontend-reviewer.md` | ④ 测试组 | Read-only review of a frontend diff: tokens/contrast, 390/1440 layout, motion, a11y basics, consistency | Read, Grep, Glob, Bash | `anthropic/claude-sonnet-4-6` (Fable when the author was Sonnet) | A diff touches `.jsx`/`.css`/`.html`; runs `tools/frontend-review/token-lint.mjs`; no screenshots (⑤ QA owns those) |
 | `agents/taste-reviewer.md` | ④ 测试组 | Frontend taste review via taste-skill browser checker | Read, Grep, Glob, Bash | fable | Frontend taste review; read-only, never edits site code |
 | `agents/e2e-runner.md` | ⑤ QA 组 | End-to-end tests, run-only | Read, Write, Edit, Bash, Grep, Glob | opus | Critical user flows, QA dry run |
 | `agents/doc-updater.md` | ⑥ 部署组 | Docs, codemaps and the pre-release document check | Read, Write, Edit, Bash, Grep, Glob | sonnet | Docs drift after a change; 发版前文档检查 |
@@ -65,7 +66,7 @@ reference, not loaded): `agents/_archive/go-reviewer.md`,
 | ① 需求组 | `anthropic/claude-sonnet-4-6` (requirements-analyst, read-only) | Iterative question rounds via `skills/grill-requirements`; requirement confirmation with expected results |
 | ② 计划组 | `anthropic/claude-fable-5-1` | Approved plan + interface contract; dev sub-group, difficulty per subtask, QA dry-run script |
 | ③ 开发组 | Claude Opus 5 (`anthropic/claude-opus-5`); Codex `openai/gpt-6.1-sol` when available (id unverified) | Code written to an agreed plan, tests, commits; split by feature, by difficulty, not by layer |
-| ④ 测试组 | model ≠ author: Opus 5 → Fable 5.1; Codex → Opus 5 (Fable for auth/money/data/permissions); Fable quota tight → Sonnet for non-sensitive Opus work | Review the diff against the plan and the requirement confirmation; SHIP / DO-NOT-SHIP / ASK |
+| ④ 测试组 | model ≠ author: Opus 5 → Fable 5.1; Codex → Opus 5 (Fable for auth/money/data/permissions); Fable quota tight → Sonnet for non-sensitive Opus work. `frontend-reviewer` runs on Sonnet 4.6, or Fable when the author was Sonnet | Review the diff against the plan and the requirement confirmation; SHIP / DO-NOT-SHIP / ASK |
 | ⑤ QA 组 | `anthropic/claude-sonnet-4-6` (requirements-analyst Acceptance, read-only) + `e2e-runner` run-only | Requirement walkthrough against expected results, dry run, 390/1440 layout measurement, screenshots; ACCEPT / REJECT |
 | ⑥ 部署组 | `anthropic/claude-sonnet-4-6` (doc-updater) + DeepSeek (main) | 发版前文档检查 + chain-check; merge, deploy, verify `/api/version` |
 | High-judgment review (cross-group) | `anthropic/claude-fable-5-1` | Architecture, agent-roster review, review of Opus 5-written changes |
@@ -80,7 +81,7 @@ Rules:
 
 ### Claude Code alias note
 
-Most persona files use `model: opus`. In Claude Code that is a valid alias. In OpenClaw the tier comes from the table above; `opus` in frontmatter is not an OpenClaw model id and must not be passed to `sessions_spawn`. `agent-reviewer.md`, `cto.md`, `implementer.md`, `requirements-analyst.md`, `planner.md`, `doc-updater.md` and `taste-reviewer.md` use full OpenClaw ids (`anthropic/...`).
+Most persona files use `model: opus`. In Claude Code that is a valid alias. In OpenClaw the tier comes from the table above; `opus` in frontmatter is not an OpenClaw model id and must not be passed to `sessions_spawn`. `agent-reviewer.md`, `cto.md`, `implementer.md`, `requirements-analyst.md`, `planner.md`, `doc-updater.md`, `taste-reviewer.md` and `frontend-reviewer.md` use full OpenClaw ids (`anthropic/...`).
 
 ## 4. Loading a persona in OpenClaw
 
