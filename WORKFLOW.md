@@ -99,6 +99,13 @@ context, spawned by main — never by the implementer.
 - Path reviewers join by what the diff touches: `agents/python-reviewer.md` for
   Flask/Python, `agents/database-reviewer.md` for models, migrations or raw SQL,
   `agents/security-reviewer.md` for auth, input and secrets.
+- 改了前端文件的 diff 同时交给 `agents/frontend-reviewer.md`（Sonnet 4.6，
+  作者是 Sonnet 时改用 Fable）。It runs
+  `tools/frontend-review/token-lint.mjs` over the added lines, then checks
+  tokens and contrast, 390/1440 layout, motion, accessibility basics and
+  component consistency. It reads code only — screenshots and layout
+  measurement belong to ⑤ QA 组, and anything it could not check is listed
+  under 限制.
 - A diff touching `Friends.jsx` chat rendering must be opened at 390 width
   against a conversation that contains a card message, and the reviewer must
   confirm the page renders instead of a blank screen.
@@ -203,7 +210,7 @@ Horizon will define the formal system. Until then:
 | ① 需求组 | `requirements-analyst` + `skills/grill-requirements` | Sonnet 4.6 |
 | ② 计划组 | `planner` (+ `architect`, `database-reviewer` as needed) | Fable 5.1 |
 | ③ 开发组 | `implementer` | Opus 5 (Codex per difficulty when available) |
-| ④ 测试组 | `code-reviewer` (+ `python-reviewer`, `database-reviewer`, `security-reviewer` by path) | model ≠ author (Opus 5 → Fable 5.1; Codex → Opus 5, Fable for auth/money/data/permissions) |
+| ④ 测试组 | `code-reviewer` (+ `python-reviewer`, `database-reviewer`, `security-reviewer`, `frontend-reviewer` by path) | model ≠ author (Opus 5 → Fable 5.1; Codex → Opus 5, Fable for auth/money/data/permissions); `frontend-reviewer` Sonnet 4.6 |
 | ⑤ QA 组 | `requirements-analyst` (Acceptance) + `e2e-runner` | Sonnet 4.6 (read-only) |
 | ⑥ 部署组 | `doc-updater` + main | Sonnet 4.6 / DeepSeek |
 | Daily review (21:30) | `cto` | Fable 5.1 |

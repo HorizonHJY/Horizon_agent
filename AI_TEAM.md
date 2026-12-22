@@ -21,6 +21,7 @@ main 接单 → ① 需求组 → Horizon 批准 → ② 计划组 → ③ 开�
 | ③ 开发组 | Implementation (frontend / backend / quant / platform) | `agents/implementer.md` | `anthropic/claude-opus-5` (Codex `openai/gpt-6.1-sol` per plan difficulty when available) |
 | ④ 测试组 | Code review, SHIP / DO-NOT-SHIP / ASK | `agents/code-reviewer.md` | model ≠ author (Opus 5 → Fable 5.1; Codex → Opus 5, Fable for auth/money/data/permissions) |
 | ④ 测试组 | Python / security path review | `agents/python-reviewer.md`, `agents/security-reviewer.md` | `anthropic/claude-opus-5` |
+| ④ 测试组 | Frontend diff review (tokens/contrast, 390/1440, motion, a11y) | `agents/frontend-reviewer.md` | `anthropic/claude-sonnet-4-6` (Fable when the author was Sonnet) |
 | ④ 测试组 | Frontend taste review | `agents/taste-reviewer.md` | `anthropic/claude-fable-5-1` |
 | ⑤ QA 组 | Acceptance against expected results | `agents/requirements-analyst.md` (Acceptance) | `anthropic/claude-sonnet-4-6` (read-only) |
 | ⑤ QA 组 | Dry run / e2e, run-only | `agents/e2e-runner.md` | `anthropic/claude-opus-5` |
@@ -50,6 +51,10 @@ confirmed; otherwise the spawn will fail or silently route to the wrong model.
 - A diff touching models, migrations, or raw SQL also goes to the
   database-reviewer.
 - A persona or roster change goes to Fable via `agents/agent-reviewer.md`.
+- A diff touching `.jsx`, `.css` or `.html` also goes to
+  `agents/frontend-reviewer.md`, which runs
+  `tools/frontend-review/token-lint.mjs` over the added lines. It reads code
+  only; screenshots and layout measurement stay with ⑤ QA 组.
 - UI changes must be rendered at 390 and 1440. Any diff touching
   `Friends.jsx` chat rendering must be opened against a conversation that
   contains a card message, or a runtime `ctx` error can ship as a white screen.
