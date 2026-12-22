@@ -1,34 +1,9 @@
 {
   "agents": [
     {
-      "id": "architect",
-      "title": "architect",
-      "path": "agents/architect.md"
-    },
-    {
-      "id": "agent-reviewer",
-      "title": "agent-reviewer",
-      "path": "agents/agent-reviewer.md"
-    },
-    {
-      "id": "implementer",
-      "title": "implementer",
-      "path": "agents/implementer.md"
-    },
-    {
-      "id": "code-reviewer",
-      "title": "code-reviewer",
-      "path": "agents/code-reviewer.md"
-    },
-    {
-      "id": "database-reviewer",
-      "title": "database-reviewer",
-      "path": "agents/database-reviewer.md"
-    },
-    {
-      "id": "cto",
-      "title": "cto",
-      "path": "agents/cto.md"
+      "id": "requirements-analyst",
+      "title": "requirements-analyst",
+      "path": "agents/requirements-analyst.md"
     },
     {
       "id": "planner",
@@ -36,49 +11,19 @@
       "path": "agents/planner.md"
     },
     {
-      "id": "requirements-analyst",
-      "title": "requirements-analyst",
-      "path": "agents/requirements-analyst.md"
+      "id": "architect",
+      "title": "architect",
+      "path": "agents/architect.md"
     },
     {
-      "id": "security-reviewer",
-      "title": "security-reviewer",
-      "path": "agents/security-reviewer.md"
+      "id": "database-reviewer",
+      "title": "database-reviewer",
+      "path": "agents/database-reviewer.md"
     },
     {
-      "id": "doc-updater",
-      "title": "doc-updater",
-      "path": "agents/doc-updater.md"
-    },
-    {
-      "id": "e2e-runner",
-      "title": "e2e-runner",
-      "path": "agents/e2e-runner.md"
-    },
-    {
-      "id": "build-error-resolver",
-      "title": "build-error-resolver",
-      "path": "agents/build-error-resolver.md"
-    },
-    {
-      "id": "go-build-resolver",
-      "title": "go-build-resolver",
-      "path": "agents/go-build-resolver.md"
-    },
-    {
-      "id": "go-reviewer",
-      "title": "go-reviewer",
-      "path": "agents/go-reviewer.md"
-    },
-    {
-      "id": "python-reviewer",
-      "title": "python-reviewer",
-      "path": "agents/python-reviewer.md"
-    },
-    {
-      "id": "refactor-cleaner",
-      "title": "refactor-cleaner",
-      "path": "agents/refactor-cleaner.md"
+      "id": "implementer",
+      "title": "implementer",
+      "path": "agents/implementer.md"
     },
     {
       "id": "tdd-guide",
@@ -86,14 +31,59 @@
       "path": "agents/tdd-guide.md"
     },
     {
-      "id": "meeting-secretary-agent",
-      "title": "meeting-secretary-agent",
-      "path": "agents/meeting-secretary-agent.md"
+      "id": "build-error-resolver",
+      "title": "build-error-resolver",
+      "path": "agents/build-error-resolver.md"
+    },
+    {
+      "id": "refactor-cleaner",
+      "title": "refactor-cleaner",
+      "path": "agents/refactor-cleaner.md"
+    },
+    {
+      "id": "code-reviewer",
+      "title": "code-reviewer",
+      "path": "agents/code-reviewer.md"
+    },
+    {
+      "id": "python-reviewer",
+      "title": "python-reviewer",
+      "path": "agents/python-reviewer.md"
+    },
+    {
+      "id": "security-reviewer",
+      "title": "security-reviewer",
+      "path": "agents/security-reviewer.md"
     },
     {
       "id": "taste-reviewer",
       "title": "taste-reviewer",
       "path": "agents/taste-reviewer.md"
+    },
+    {
+      "id": "e2e-runner",
+      "title": "e2e-runner",
+      "path": "agents/e2e-runner.md"
+    },
+    {
+      "id": "doc-updater",
+      "title": "doc-updater",
+      "path": "agents/doc-updater.md"
+    },
+    {
+      "id": "agent-reviewer",
+      "title": "agent-reviewer",
+      "path": "agents/agent-reviewer.md"
+    },
+    {
+      "id": "cto",
+      "title": "cto",
+      "path": "agents/cto.md"
+    },
+    {
+      "id": "meeting-secretary-agent",
+      "title": "meeting-secretary-agent",
+      "path": "agents/meeting-secretary-agent.md"
     },
     {
       "id": "registry",

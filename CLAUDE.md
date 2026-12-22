@@ -34,8 +34,9 @@ Horizon_agent/
 │   ├── doc-updater.md
 │   ├── refactor-cleaner.md
 │   ├── tdd-guide.md
-│   ├── go-reviewer.md
-│   └── go-build-resolver.md
+│   └── _archive/          # retired personas, not loaded
+│       ├── go-reviewer.md
+│       └── go-build-resolver.md
 │
 ├── commands/            # 12 user-invoked workflows
 │   ├── code-review.md
@@ -159,8 +160,8 @@ Agents are specialized personas that Claude adopts for specific development task
 - **Model:** Opus
 - **Tools:** Read, Grep, Glob, Bash
 
-#### 7. **go-reviewer** (`agents/go-reviewer.md`)
-**When to Use:** Go language code review
+#### 7. **go-reviewer** (`agents/_archive/go-reviewer.md`) — archived 2026-12-22
+**When to Use:** no longer part of the roster; kept for reference only
 - Go idioms and best practices
 - Error handling patterns
 - Concurrency safety
@@ -181,8 +182,8 @@ Agents are specialized personas that Claude adopts for specific development task
 - **Model:** Sonnet (for speed)
 - **Tools:** Read, Edit, Bash
 
-#### 9. **go-build-resolver** (`agents/go-build-resolver.md`)
-**When to Use:** Go compilation errors
+#### 9. **go-build-resolver** (`agents/_archive/go-build-resolver.md`) — archived 2026-12-22
+**When to Use:** no longer part of the roster; kept for reference only
 - Go build errors resolution
 - Dependency issues
 - Import path problems

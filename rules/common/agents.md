@@ -3,6 +3,8 @@
 ## Available Agents
 
 `agents/REGISTRY.md` is the single source of truth; this table is a quick index.
+Personas are organized into six groups in `WORKFLOW.md`. `go-reviewer` and
+`go-build-resolver` were archived 2026-12-22 to `agents/_archive/`.
 
 Located in `/Users/horizon/Horizon_agent/agents/` (full roster and model routing: `agents/REGISTRY.md`):
 
@@ -19,8 +21,10 @@ Located in `/Users/horizon/Horizon_agent/agents/` (full roster and model routing
 | doc-updater | Documentation | Updating docs |
 | python-reviewer | Python review | Flask/Python changes |
 | database-reviewer | Read-only SQLite/SQLAlchemy schema, migration, query-plan review | Before schema changes, migrations, indexes, heavy queries, exports |
-| go-reviewer | Go review | Go changes |
-| go-build-resolver | Go build errors | Go build/vet fails |
+| requirements-analyst | Requirements and acceptance | Before any plan; QA acceptance |
+| implementer | Executes an approved plan | After Horizon approves |
+| taste-reviewer | Frontend taste review | Finished pages |
+| cto | Daily technical and process review | Daily 21:30 |
 | meeting-secretary-agent | Meeting notes | Meeting capture |
 | agent-reviewer | Agent roster review | Agent md changes |
 
