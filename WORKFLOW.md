@@ -61,30 +61,29 @@ Persona: `agents/planner.md` (Fable 5.1). `agents/architect.md` and
   platform), the difficulty per subtask, and the shared-file owner.
 - **QA dry run 脚本**: the exact commands and steps QA will run, what to look
   at, and the expected result per requirement id.
-- 待 Horizon 定：计划是否要先给 Horizon 过目再进开发。
+- 计划不用先给 Horizon 看，但每份都必须存档，出问题时回查。存档位置：各项目仓库的 `Doc/plans/<日期>-<主题>.md`（不放总部，总部是公开仓库）。
 
 ### ③ 开发组 — Development
 
-Persona: `agents/implementer.md` (Opus 5; Codex per plan difficulty when
-available). Sub-groups: frontend / backend / quant / platform.
+Persona: `agents/implementer.md`. Sub-groups: frontend / backend / quant /
+platform.
 
 - One implementer takes a feature from frontend to backend. Do not split one
   feature into a frontend task and a backend task.
 - Chart-only subtasks go to `agents/data-viz.md`; a feature with chart and
   non-chart work stays with one implementer.
-- At present the Codex CLI is not logged in, so all implementation goes to
-  Opus 5. Once Codex is available, the plan marks each subtask's difficulty:
-  hard (auth, money, data, permissions, migrations, concurrency, or unclear
-  scope) → Opus 5; clear scope with explicit acceptance criteria → Codex
-  (`implementer` persona + `sessions_spawn` model override `openai/gpt-6.1-sol`;
-  id unverified — confirm in gateway before first spawn).
+- The plan marks each subtask's difficulty: hard (auth, money, data,
+  permissions, migrations, concurrency, or unclear scope) → Opus 5; clear scope
+  with explicit acceptance criteria → Codex (`implementer` persona + spawn model
+  override `openai/gpt-6.1-sol`; `openai/gpt-6-sol` is also observed). Both
+  Codex models are configured and in use.
 - Large features may be split into independent features and run in parallel,
   but split by feature, never by layer; only the owner named in the plan edits a
   shared file. Small changes (one endpoint + one component) stay with one
   implementer.
 - Implement the approved plan exactly; run build and tests; commit on a branch;
   do not push.
-- 待 Horizon 定：是否引入 lint 工具（ESLint / ruff）作为开发组的提交前门槛。
+- 不新增 ESLint / ruff；前端颜色 token 由 ④ 测试组的 token-lint 检查。
 
 ### ④ 测试组 — Code review
 
@@ -105,13 +104,10 @@ context, spawned by main — never by the implementer.
   `agents/frontend-reviewer.md` (改了前端文件的 diff 同时交给前端审查) on
   Sonnet 4.6, or Fable when the author was Sonnet. It runs
   `tools/frontend-review/token-lint.mjs` over the added lines, then checks
-  tokens and contrast, 390/1440 layout, motion, accessibility basics and
-  component consistency. It reads code and runs unit tests only — screenshots,
-  layout measurement and the browser gates belong to ⑤ QA 组, and anything it
-  could not check is listed under 限制.
-- A diff touching `Friends.jsx` chat rendering must be opened at 390 width
-  against a conversation that contains a card message, and the reviewer must
-  confirm the page renders instead of a blank screen.
+  tokens and contrast, motion, accessibility basics and component consistency.
+  It reads code and runs unit tests only — screenshots, layout measurement and
+  the browser gates belong to ⑤ QA 组, and anything it could not check is listed
+  under 限制.
 - Verdict: **SHIP / DO-NOT-SHIP / ASK**. `ASK` means the diff cannot be judged
   without an answer from Horizon or the planner; it blocks like DO-NOT-SHIP
   until answered.
@@ -126,14 +122,14 @@ the e2e suite, does not change product code).
 
 - Walk the requirement confirmation item by item against its **预期结果**, not
   against the diff.
-- Run the plan's QA dry-run script, the 390/1440 route smoke, and measure the
-  layout at both widths (text/background contrast, no overflow, nothing
-  clipped). Take screenshots.
+- Run the plan's QA dry-run script and the acceptance steps in the project's
+  `projects/<project>.md` record. Take screenshots and record the measurements
+  there.
 - Evidence goes in the repo: `Doc/fix-shots/<date>-<topic>/` for screenshots and
   measurements, `Doc/log.md` for the result. A path under `/tmp` is not
   evidence.
 - Verdict: **ACCEPT / REJECT**, with the missing or unverified items named.
-- 待 Horizon 定：发版前是否每次都要把截图交给 Horizon 过目。
+- 开发完先由 agent 自己验收；验收通过后把截图发给 Horizon；Horizon 看完说没问题，才能上生产。没等到他点头不上线。项目验收档案明确写明无生产目标、可 agent 自验收的例外，按项目档案执行。
 
 ### ⑥ 部署组 — Release
 
@@ -189,20 +185,28 @@ merges, deploys and verifies.
   reproduction steps, the expected result and the acceptance check. When the
   same symptom is fixed a second time, the brief first states the root cause and
   what the previous rounds tried, so a fix cannot loop on the same guess.
-- A page change ships only with a route DOM smoke (loads each touched route at
-  390 and 1440, zero pageerror/console error, non-empty root) and an interaction
-  smoke for its primary action. A PR merged from a claude.ai Code thread is a
-  code change like any other: it needs one review record before merge, or the
-  PR title carries `skip-review` and Horizon accepts the risk in writing.
+- A PR merged from a claude.ai Code thread is a code change like any other: it
+  needs one review record before merge, or the PR title carries `skip-review`
+  and Horizon accepts the risk in writing.
 - Every push that changes app code bumps `release.json`; deploy is complete only
   when `/api/version` returns that sha. A fix report answers whether the previous
   round's P2 is related before proposing a new fix.
   The stamped `git_sha` must equal the commit main is deployed from:
   merge feature branches with squash or fast-forward, or have the deploy
   workflow write the sha at build time. A mismatch is a failed deploy check.
-- Mobile keyboard, safe-area and viewport changes are held to one real-device
-  check on iPhone PWA before the release bump; Chromium emulation is not evidence
-  for these behaviors.
+
+## 回流规则（backflow）
+
+1. **按环境引用总部，开工先 pull。**
+   - OpenClaw (Mac): `/Users/horizon/Horizon_agent`.
+   - Local Claude Code / Codex: the sibling `Horizon_agent` checkout.
+   - Cloud session: add the `Horizon_agent` repository to the session.
+   - Exception: skills installed in `~/.claude/skills` and `~/.openclaw/` are mirrored copies; edit the HQ copy and sync, never hand-edit the mirror.
+2. **先分类。** 只和本项目有关的（业务规则、页面、数据）留在项目文档。换个项目也会遇到的（agent 漏查、流程缺一步、skill 不好用、Horizon 提的做事方式）回流总部。
+3. **怎么记。** 子 agent 不开 issue，只在汇报里加一行「通用问题：…」。由 main（小思）在 `Horizon_agent` 开 issue。issue 只当收件箱：一个模板，标题前缀写来源项目，如 `[archbay]`，不建标签。内容四项：发生了什么、证据（PR 或 commit）、应该改哪个文件、建议怎么改。
+4. **谁分拣。** 每日 CTO 复盘加一步：看未处理的回流 issue，重复的合并，值得改的开 PR。这要改 `agents/cto.md`（persona 改动，按 §5 审）。
+5. **怎么算完。** 一律按 `REGISTRY.md` §5：persona / workflow 改动由 agent-reviewer 审，Horizon 确认后生效。总部 PR 合并后，issue 关联该 PR 再关闭。
+6. **保密。** 总部按公开仓库对待：不写密码、密钥、账号名、花费、持仓、用户信息、私有仓库细节，只写抽象后的问题。存量内容按 2026-12-23 清理记录处理。
 
 ## Scoring (placeholder)
 
@@ -214,13 +218,6 @@ Horizon will define the formal system. Until then:
 
 ## Role files
 
-| Group | Persona | Model |
-|---|---|---|
-| Intake | main | DeepSeek |
-| ① 需求组 | `requirements-analyst` + `skills/grill-requirements` | Sonnet 4.6 |
-| ② 计划组 | `planner` (+ `architect`, `database-reviewer` as needed) | Fable 5.1 |
-| ③ 开发组 | `implementer` (+ `data-viz` for chart-only subtasks) | Opus 5 (Codex per difficulty when available) |
-| ④ 测试组 | `code-reviewer` (+ `python-reviewer`, `database-reviewer`, `security-reviewer`, `frontend-reviewer` by path) | model ≠ author (Opus 5 → Fable 5.1; Codex → Opus 5, Fable for auth/money/data/permissions); `frontend-reviewer` Sonnet 4.6 |
-| ⑤ QA 组 | `requirements-analyst` (Acceptance) + `e2e-runner` | Sonnet 4.6 (read-only) |
-| ⑥ 部署组 | `doc-updater` + main | Sonnet 4.6 / DeepSeek |
-| Daily review (21:30) | `cto` | Fable 5.1 |
+The current model for every configured agent is in `agents/REGISTRY.md` §1
+(OpenClaw config). Group/persona mapping is in `agents/REGISTRY.md` §2 and §6.
+Do not duplicate model ids here.
