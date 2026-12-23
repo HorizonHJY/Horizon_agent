@@ -8,5 +8,6 @@ Horizon_agent is the headquarters for Horizon's agent team. **Read `README.md` f
 - `projects/<project>.md` — acceptance record for each project.
 - `rules/` — common and language-specific rules; `rules/common/agents.md` points to REGISTRY.
 - `skills/` — skill library (categories under subfolders); synced copies under `~/.claude/skills` and `~/.openclaw/` are not edited directly.
+- Other retained directories: `commands/`, `hooks/`, `dashboard/`, `tools/`, `horizon_prompt/`.
 
-The old long framework manual (individual persona listings, Next.js/Supabase/Solana examples and hook catalogue) was removed on 2026-12-23; its still-current general conventions live in `rules/` and `WORKFLOW.md`. See the PR description for the moved/deleted list.
+The old long framework manual (individual persona listings, Next.js/Supabase/Solana examples and hook catalogue) was removed on 2026-12-23; its still-current general conventions live in `rules/` and `WORKFLOW.md`.

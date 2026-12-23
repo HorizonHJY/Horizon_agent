@@ -67,9 +67,9 @@ For each requirement item: compare the actual behavior against that item's
 name/output, or smoke result). List every missing or unverified item.
 
 Run what is needed to verify: the plan's dry-run script, the tests for the
-touched area, and the 390/1440 route smoke with the layout measured at both
-widths. `agents/e2e-runner.md` runs the e2e suite for you; it does not change
-product code either. Screenshots and measurements go under
+touched area, and the project acceptance steps in `projects/<project>.md`.
+`agents/e2e-runner.md` runs the e2e suite for you; it does not change product
+code either. Screenshots and measurements go under
 `Doc/fix-shots/<date>-<topic>/`; a path under `/tmp` is not evidence. You may
 read files and run commands; you must not edit code, tests, docs or
 configuration.

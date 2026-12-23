@@ -1,6 +1,6 @@
 # AI Team — Review Summary & Current State
 
-Last updated: 2026-12-22
+Last updated: 2026-12-23
 
 This file is the team-level index. Project status and detailed decisions stay in
 each project's own docs; links below point to the source of truth.
@@ -16,7 +16,7 @@ Model routing per group: see `agents/REGISTRY.md` §1 (OpenClaw config) and §3 
 Archived 2026-12-22, no longer part of the roster: `agents/_archive/go-reviewer.md`,
 `agents/_archive/go-build-resolver.md` (no Go in the current projects).
 
-**Actual model use (2026-12-09 audit).** AGENTS.md and WORKFLOW.md now point at
+**Actual model use (2026-12-23 audit, window 2026-12-09..23).** AGENTS.md and WORKFLOW.md now point at
 `agents/REGISTRY.md` §1 for model ids. The observed models are: main
 `deepseek/deepseek-v4-flash`; implementation Codex `openai/gpt-6.1-sol`
 (3,506 calls) and `openai/gpt-6-sol` (133 calls); Claude review/CTO
@@ -355,9 +355,9 @@ Pending / decisions:
   should be visible above the keyboard/home indicator, the topbar/back button
   must stay put when the keyboard opens, and the other 11 `env()` sites should
   still look right.
-- Password-dump exposure from `_data/users.json.migrated` is treated as test
-  credentials by Horizon (2026-12-09); no rotation required. The file is
-  removed from the current tree.
+- Legacy credential-file exposure was assessed by Horizon on 2026-12-09 as test
+  data; account names and password details are omitted from this public
+  document. The file is removed from the current tree.
 - Exact model ids for "Opus 5.5 / Sonnet 5.5 / GPT-6.2 Sol" are unresolved.
 - **Not doing:** super-admin label as a wearable badge; non-product-chat Meetup
   (Horizon, 2026-12-09).

@@ -129,7 +129,7 @@ the e2e suite, does not change product code).
   measurements, `Doc/log.md` for the result. A path under `/tmp` is not
   evidence.
 - Verdict: **ACCEPT / REJECT**, with the missing or unverified items named.
-- 开发完先由 agent 自己验收；验收通过后把截图发给 Horizon；Horizon 看完说没问题，才能上生产。没等到他点头不上线。
+- 开发完先由 agent 自己验收；验收通过后把截图发给 Horizon；Horizon 看完说没问题，才能上生产。没等到他点头不上线。项目验收档案明确写明无生产目标、可 agent 自验收的例外，按项目档案执行。
 
 ### ⑥ 部署组 — Release
 
