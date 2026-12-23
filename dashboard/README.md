@@ -152,7 +152,7 @@ adds headings, bold, inline/fenced code and lists; leading YAML frontmatter
 is shown as an escaped preformatted block (no raw HTML or active links).
 Other formats use escaped monospace text. There is no edit or save action.
 
-`dashboard/definitions.json` is the administrator-owned whitelist: exactly 19
+`dashboard/definitions.json` is the administrator-owned whitelist: exactly 20
 agent Markdown files (including REGISTRY), listed in the `WORKFLOW.md` group
 order, and six project documents. IDs are the
 only request input used for lookup; request strings never become filesystem

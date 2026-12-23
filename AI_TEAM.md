@@ -23,6 +23,7 @@ main 接单 → ① 需求组 → Horizon 批准 → ② 计划组 → ③ 开�
 | ④ 测试组 | Python / security path review | `agents/python-reviewer.md`, `agents/security-reviewer.md` | `anthropic/claude-opus-5` |
 | ④ 测试组 | Frontend diff review (tokens/contrast, 390/1440, motion, a11y) | `agents/frontend-reviewer.md` | `anthropic/claude-sonnet-4-6` (Fable when the author was Sonnet) |
 | ④ 测试组 | Frontend taste review | `agents/taste-reviewer.md` | `anthropic/claude-fable-5-1` |
+| ③ 开发组 | Data visualization (chart-only subtasks) | `agents/data-viz.md` | `anthropic/claude-opus-5` |
 | ⑤ QA 组 | Acceptance against expected results | `agents/requirements-analyst.md` (Acceptance) | `anthropic/claude-sonnet-4-6` (read-only) |
 | ⑤ QA 组 | Dry run / e2e, run-only | `agents/e2e-runner.md` | `anthropic/claude-opus-5` |
 | ⑥ 部署组 | 发版前文档检查 + chain-check | `agents/doc-updater.md` | `anthropic/claude-sonnet-4-6` |

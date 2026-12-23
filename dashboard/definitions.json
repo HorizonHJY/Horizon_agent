@@ -41,6 +41,11 @@
       "path": "agents/refactor-cleaner.md"
     },
     {
+      "id": "data-viz",
+      "title": "data-viz",
+      "path": "agents/data-viz.md"
+    },
+    {
       "id": "code-reviewer",
       "title": "code-reviewer",
       "path": "agents/code-reviewer.md"
