@@ -45,7 +45,7 @@ implementation.
 ### 2.7 Implementation Difficulty
 Mark each subtask: hard (auth, money, data, permissions, migrations,
 concurrency, or unclear scope) → Opus 5; clear scope with explicit acceptance
-criteria → Codex (when available). Split large features by feature, never by
+criteria → Codex. Split large features by feature, never by
 layer.
 
 ### 2.8 Developer Sub-group
@@ -99,7 +99,7 @@ Create detailed steps with:
 
 ## 分给哪个开发小组
 - 小组：frontend / backend / quant / platform
-- 难度：Hard → Opus 5 | Clear scope → Codex（when available），逐子任务标注
+- 难度：Hard → Opus 5 | Clear scope → Codex，逐子任务标注
 - 共享文件负责人：<file> → <owner>（API client、i18n 字典、类型定义等）
 
 ## QA dry run 脚本
@@ -115,7 +115,7 @@ Create detailed steps with:
    - Why: Reason for this step
    - Dependencies: None / Requires step X
    - Owner: [named shared-file owner, if this step touches one]
-   - Difficulty: Hard → Opus 5 | Clear scope → Codex (when available)
+   - Difficulty: Hard → Opus 5 | Clear scope → Codex
    - Risk: Low/Medium/High
 
 2. **[Step Name]** (File: path/to/file.ts)

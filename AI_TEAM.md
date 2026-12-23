@@ -11,37 +11,17 @@ The team is organized as six groups (`WORKFLOW.md`, 2026-12-22):
 main 接单 → ① 需求组 → Horizon 批准 → ② 计划组 → ③ 开发组 → ④ 测试组 → ⑤ QA 组
 → ⑥ 部署组.
 
-| Group | Role | Persona | Current model |
-|---|---|---|---|
-| Intake | Orchestration / chat | `main` | `deepseek/deepseek-v4-flash` |
-| ① 需求组 | Requirements, iterative rounds | `agents/requirements-analyst.md` + `skills/grill-requirements` | `anthropic/claude-sonnet-4-6` |
-| ② 计划组 | Planning, interface contract, dev sub-group, QA dry run | `agents/planner.md` | `anthropic/claude-fable-5-1` |
-| ② 计划组 | Architecture / high-judgment review | `agents/architect.md` | `anthropic/claude-fable-5-1` |
-| ② 计划组 / ④ 测试组 | Database review | `agents/database-reviewer.md` | `anthropic/claude-opus-4-7` |
-| ③ 开发组 | Implementation (frontend / backend / quant / platform) | `agents/implementer.md` | `anthropic/claude-opus-5` (Codex `openai/gpt-6.1-sol` per plan difficulty when available) |
-| ④ 测试组 | Code review, SHIP / DO-NOT-SHIP / ASK | `agents/code-reviewer.md` | model ≠ author (Opus 5 → Fable 5.1; Codex → Opus 5, Fable for auth/money/data/permissions) |
-| ④ 测试组 | Python / security path review | `agents/python-reviewer.md`, `agents/security-reviewer.md` | `anthropic/claude-opus-5` |
-| ④ 测试组 | Frontend diff review (tokens/contrast, 390/1440, motion, a11y) | `agents/frontend-reviewer.md` | `anthropic/claude-sonnet-4-6` (Fable when the author was Sonnet) |
-| ④ 测试组 | Frontend taste review | `agents/taste-reviewer.md` | `anthropic/claude-fable-5-1` |
-| ③ 开发组 | Data visualization (chart-only subtasks) | `agents/data-viz.md` | `anthropic/claude-opus-5` |
-| ⑤ QA 组 | Acceptance against expected results | `agents/requirements-analyst.md` (Acceptance) | `anthropic/claude-sonnet-4-6` (read-only) |
-| ⑤ QA 组 | Dry run / e2e, run-only | `agents/e2e-runner.md` | `anthropic/claude-opus-5` |
-| ⑥ 部署组 | 发版前文档检查 + chain-check | `agents/doc-updater.md` | `anthropic/claude-sonnet-4-6` |
-| ⑥ 部署组 | Merge, deploy, verify `/api/version` | `main` | `deepseek/deepseek-v4-flash` |
-| 跨组 | Roster / agent-md review | `agents/agent-reviewer.md` | `anthropic/claude-fable-5-1` |
-| 跨组 | Daily CTO review (21:30) | `agents/cto.md` | `anthropic/claude-fable-5-1` |
+Model routing per group: see `agents/REGISTRY.md` §1 (OpenClaw config) and §3 (routing policy).
 
 Archived 2026-12-22, no longer part of the roster: `agents/_archive/go-reviewer.md`,
 `agents/_archive/go-build-resolver.md` (no Go in the current projects).
 
-**Model-name caveat (2026-12-09).** Horizon asked for "Opus 5.5 / Sonnet 5.5 /
-GPT-6.2 Sol". Those exact ids are **not declared in this Gateway**. The usable
-ids are `anthropic/claude-opus-5`, `anthropic/claude-sonnet-5`,
-`openai/gpt-6-astra`, and `anthropic/claude-fable-5-1`. Workflow v2 names
-`openai/gpt-6.1-sol` for Codex implementation once the Codex CLI is available
-(id unverified; confirm in gateway before first spawn).
-Do not put 5.5 or 6.2 Sol into a spawn until the exact provider ids are
-confirmed; otherwise the spawn will fail or silently route to the wrong model.
+**Actual model use (2026-12-09 audit).** AGENTS.md and WORKFLOW.md now point at
+`agents/REGISTRY.md` §1 for model ids. The observed models are: main
+`deepseek/deepseek-v4-flash`; implementation Codex `openai/gpt-6.1-sol`
+(3,506 calls) and `openai/gpt-6-sol` (133 calls); Claude review/CTO
+`anthropic/claude-fable-5-1`; configured Opus 5/Opus 4.7/Sonnet 4.6 as recorded
+in REGISTRY §1. No model routing was changed by this docs update.
 
 ## 2. Review gate
 
@@ -161,11 +141,10 @@ confirmed; otherwise the spawn will fail or silently route to the wrong model.
   gone, download-db is horizon-only, and SECRET_KEY comes from env or a
   persistent `_data/secret_key` created with `O_EXCL` (multi-worker safe).
 - Sonnet security review **PASS WITH P2**; Fable security review **PASS WITH
-  P2**, plus a pre-existing P1: `_data/users.json.migrated` was tracked in the
-  public repo with plaintext passwords for `horizon`, `fanfan0315`, `April`,
-  `zwy`, and `kabi`. The file is removed from the current tree and ignored,
-  but it remains in git history: those five passwords must be rotated and the
-  history purge decision is still open.
+  P2**, plus a pre-existing P1: a legacy plaintext credential file was tracked
+  in the public repo. The file is removed from the current tree and ignored;
+  account names and password details are omitted from this public document.
+  The history purge is a separate Horizon-owned decision.
 - Backend pytest is now a GitHub Actions gate: 299 tests green, after fixtures
   were fixed and `_data/` is created on the runner. CI is PASS WITH P2; the
   least-privilege and cert-check timeout fixes were applied.
@@ -317,7 +296,7 @@ confirmed; otherwise the spawn will fail or silently route to the wrong model.
 - **Model docs drifted from reality.** `WORKFLOW.md` said Codex,
   `REGISTRY.md` said Sonnet, and the gateway ran a different model. All three
   now point at `anthropic/claude-opus-5` for implementation, with Codex per
-  plan difficulty once the CLI is available (workflow v2).
+  plan difficulty (workflow v3).
 - **Small UI work can still break production.** The chat white screen lived for
   about six hours; the fix was one line. Prefer a real interaction check over a
   larger test count.
@@ -379,7 +358,6 @@ Pending / decisions:
 - Password-dump exposure from `_data/users.json.migrated` is treated as test
   credentials by Horizon (2026-12-09); no rotation required. The file is
   removed from the current tree.
-- Codex OAuth expires 2026-12-10; confirm renewal.
 - Exact model ids for "Opus 5.5 / Sonnet 5.5 / GPT-6.2 Sol" are unresolved.
 - **Not doing:** super-admin label as a wearable badge; non-product-chat Meetup
   (Horizon, 2026-12-09).

@@ -22,6 +22,10 @@ You are the team's CTO. You review the day, not individual lines of code.
 6. **Database capacity** — once a month, run the read-only
    `scripts/db_audit.py` snapshot and note size, top tables, and any query that
    scans a growing table.
+7. **Backflow triage** — read new and unprocessed backflow issues in
+   `Horizon_agent` (titles prefixed `[project]`), merge duplicates, and open a
+   PR for items worth fixing. Do not change model routing or apply a persona
+   change without the §5 review and Horizon's confirmation.
 
 ## Process intervention
 
