@@ -43,6 +43,7 @@ with a spawn model override (`openai/gpt-6.1-sol`; id unverified — confirm in 
 | `agents/tdd-guide.md` | ③ 开发组 | Tests-first implementation | Read, Write, Edit, Bash, Grep | opus | New feature or bug fix with tests |
 | `agents/build-error-resolver.md` | ③ 开发组 | Build/type errors | Read, Write, Edit, Bash, Grep, Glob | opus | Build or typecheck fails |
 | `agents/refactor-cleaner.md` | ③ 开发组 | Dead code cleanup | Read, Write, Edit, Bash, Grep, Glob | opus | Consolidation, unused code |
+| `agents/data-viz.md` | ③ 开发组 | Builds and improves charts with the Anthropic data-visualization skill | Read, Write, Edit, Bash, Grep, Glob | opus-5 | Chart-only work in an approved plan; commits, never pushes |
 | `agents/code-reviewer.md` | ④ 测试组 | General code review | Read, Grep, Glob, Bash | opus | After any code change |
 | `agents/python-reviewer.md` | ④ 测试组 | Python review | Read, Grep, Glob, Bash | opus | Flask/Python changes |
 | `agents/security-reviewer.md` | ④ 测试组 | Security audit | Read, Write, Edit, Bash, Grep, Glob | opus | Auth, input, secrets, before commit |

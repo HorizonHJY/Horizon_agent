@@ -70,6 +70,8 @@ available). Sub-groups: frontend / backend / quant / platform.
 
 - One implementer takes a feature from frontend to backend. Do not split one
   feature into a frontend task and a backend task.
+- Chart-only subtasks go to `agents/data-viz.md`; a feature with chart and
+  non-chart work stays with one implementer.
 - At present the Codex CLI is not logged in, so all implementation goes to
   Opus 5. Once Codex is available, the plan marks each subtask's difficulty:
   hard (auth, money, data, permissions, migrations, concurrency, or unclear
