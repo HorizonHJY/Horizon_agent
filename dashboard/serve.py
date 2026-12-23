@@ -29,6 +29,7 @@ from urllib.parse import urlparse
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
 AGENTS_DIR = os.path.join(REPO, "agents")
+SKILLS_DIR = os.path.join(REPO, "skills")
 REGISTRY = os.path.join(AGENTS_DIR, "REGISTRY.md")
 INDEX = os.path.join(HERE, "index.html")
 DEFINITIONS = os.path.join(HERE, "definitions.json")
@@ -175,6 +176,38 @@ def _bullets(lines):
         if s.startswith("- "):
             out.append(_clean_cell(s[2:]))
     return out
+
+
+def load_skills():
+    """Scan ``skills/**/SKILL.md`` and return frontmatter summaries."""
+    skills = []
+    if not os.path.isdir(SKILLS_DIR):
+        return skills
+    for dirpath, _dirnames, filenames in os.walk(SKILLS_DIR):
+        if "SKILL.md" not in filenames:
+            continue
+        path = os.path.join(dirpath, "SKILL.md")
+        try:
+            with open(path, encoding="utf-8") as fh:
+                text = fh.read()
+        except (OSError, UnicodeError):
+            continue
+        fm, _body = parse_frontmatter(text)
+        relative = os.path.relpath(dirpath, SKILLS_DIR)
+        if relative == ".":
+            category = "general"
+        elif os.sep not in relative:
+            category = "team"
+        else:
+            category = relative.split(os.sep)[0]
+        skills.append({
+            "name": fm.get("name") or os.path.basename(dirpath),
+            "category": category,
+            "description": fm.get("description", ""),
+            "path": os.path.relpath(path, REPO),
+        })
+    skills.sort(key=lambda item: (item["category"], item["name"]))
+    return skills
 
 
 def load_registry():
@@ -699,6 +732,8 @@ class Handler(BaseHTTPRequestHandler):
             elif path.startswith("/api/definitions/"):
                 payload, code = get_definition(path[len("/api/definitions/"):])
                 self._json(payload, code)
+            elif path == "/api/skills":
+                self._json({"skills": load_skills()})
             elif path == "/api/active":
                 self._json(get_active())
             elif path == "/healthz":
