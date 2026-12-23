@@ -140,6 +140,10 @@ the e2e suite, does not change product code).
 Persona: `agents/doc-updater.md` (Sonnet 4.6) for the document gate; main
 merges, deploys and verifies.
 
+**上线检查（必须）**
+
+- 凡涉及数据落地或部署流程的改动，上线前必须在 EC2 上用真实数据从头跑一遍（包括 `--land`），把真实输出贴给 Horizon，才算完成。
+
 - `doc-updater` runs **发版前文档检查** (the Horisation 「Before Every Push」
   table) and the `skills/chain-check/SKILL.md` list, and reports what is missing.
 - main merges, deploys, verifies the live bundle, and reports commits, tests,
