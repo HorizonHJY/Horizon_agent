@@ -16,11 +16,11 @@ at a persona file in this repo; `main` is the orchestrator and has no persona.
 
 | Agent id | Persona | Model (config) | Notes |
 |---|---|---|---|
-| `main` | — | `anthropic/claude-opus-4-7` (fallbacks `deepseek/deepseek-v4-pro`, `deepseek/deepseek-v4-flash`) | Orchestrator. Sessions may override the model. Observed 2026-12-09..23: almost all calls ran on `deepseek/deepseek-v4-flash` via session/routing override; see `reviews/2026-12-23-model-division.md`. |
+| `main` | — | **currently `deepseek/deepseek-v4-flash`** (current practice, not a hard rule) | Orchestrator. Observed 2026-12-09..23: almost all calls ran on `deepseek/deepseek-v4-flash`; `agents.entries` has no model. This is the current setup and can change. |
 | `architect` | `agents/architect.md` | `anthropic/claude-fable-5-1` | Design and trade-offs. |
 | `reviewer` | `agents/agent-reviewer.md` | `anthropic/claude-fable-5-1` | Reviews the roster and agent md changes. |
-| `implementer` | `agents/implementer.md` | `anthropic/claude-opus-5` | Approved-plan execution. Config is Opus 5; in practice most implementation used Codex (see `reviews/2026-12-23-model-division.md`). |
-| `fable-dev` | `agents/implementer.md` | `anthropic/claude-fable-5-1` | Fable fallback for implementation. |
+| `implementer` | `agents/implementer.md` | **currently Codex `openai/gpt-6.1-sol` / `openai/gpt-6-sol`** (current practice; not a hard rule) | Approved-plan execution. Config entry is `anthropic/claude-opus-5`; in the audit window most implementation used Codex (`3,506` + `133` calls). Current setup can change. |
+| `fable-dev` | `agents/implementer.md` | **currently `anthropic/claude-fable-5-1`** (current practice; not a hard rule) | Fable fallback for implementation. In the audit window 22 calls were overridden to `deepseek/deepseek-v4-pro`; current setup can change. |
 | `code-reviewer` | `agents/code-reviewer.md` | `anthropic/claude-sonnet-4-6` | Isolated diff review before commit; main passes the ④ 测试组 model override for the author. |
 | `database-reviewer` | `agents/database-reviewer.md` | `anthropic/claude-opus-4-7` | Read-only schema, migration and query-plan review. |
 
@@ -66,7 +66,7 @@ reference, not loaded): `agents/_archive/go-reviewer.md`,
 | Intake / coordination | `deepseek/deepseek-v4-flash` (fallback `v4-pro`) | Daily conversation, task splitting, verification, merging |
 | ① 需求组 | `anthropic/claude-sonnet-4-6` (requirements-analyst, read-only) | Iterative question rounds via `skills/grill-requirements`; requirement confirmation with expected results |
 | ② 计划组 | `anthropic/claude-fable-5-1` | Approved plan + interface contract; dev sub-group, difficulty per subtask, QA dry-run script |
-| ③ 开发组 | Claude Opus 5 (`anthropic/claude-opus-5`); Codex `openai/gpt-6.1-sol` / `openai/gpt-6-sol` | Code written to an agreed plan, tests, commits; split by feature, by difficulty, not by layer |
+| ③ 开发组 | Currently mostly Codex `openai/gpt-6.1-sol` / `openai/gpt-6-sol`; `anthropic/claude-opus-5` also configured (current setup, can change) | Code written to an agreed plan, tests, commits; split by feature, by difficulty, not by layer |
 | ④ 测试组 | model ≠ author: Opus 5 → Fable 5.1; Codex → Opus 5 (Fable for auth/money/data/permissions); Fable quota tight → Sonnet for non-sensitive Opus work. `frontend-reviewer` runs on Sonnet 4.6, or Fable when the author was Sonnet | Review the diff against the plan and the requirement confirmation; SHIP / DO-NOT-SHIP / ASK |
 | ⑤ QA 组 | `anthropic/claude-sonnet-4-6` (requirements-analyst Acceptance, read-only) + `e2e-runner` run-only | Requirement walkthrough against expected results, dry run, project acceptance steps from `projects/<project>.md`, screenshots; ACCEPT / REJECT |
 | ⑥ 部署组 | `anthropic/claude-sonnet-4-6` (doc-updater) + DeepSeek (main) | 发版前文档检查 + chain-check; merge, deploy, verify `/api/version` |

@@ -174,6 +174,7 @@ merges, deploys and verifies.
   `Unreviewed: <author model>` trailer.
 - Report the author model and the reviewer in the final message.
 - Review verdicts and P2 lists are committed to the repo (Doc/fix-shots/<date>-<topic>/verification.md or Horizon_agent/reviews/). A path under /tmp is not a review record.
+- Project review records and screenshots live in that project's own repo; `Horizon_agent/reviews/` is for reviews about Horizon_agent itself (agents, skills, workflow).
 - Docs-only or typo-only work may skip groups ① to ⑤; say so in the report.
 - A new UI control that duplicates an existing pattern (badge picker, modal,
   sheet, row menu) is a design defect, not a feature.

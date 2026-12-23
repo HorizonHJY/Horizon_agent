@@ -1,7 +1,7 @@
 # 2026-12-23 — Horizon_agent docs alignment review
 
-- Reviewer: Fable 5.1 (`agent-reviewer`, read-only)
-- Scope: PR #16 commits `923f765`, `8dc902d`, `6f34eb8`, plus the v2 additions
+- Reviewer: Fable 5.1 (`agent-reviewer`, read-only)\n- Reviewer session: `agent:reviewer:subagent:bfcd876f-afa2-40da-913d-9319abfa30bb`\n- Model receipt: `resolvedModel=anthropic/claude-fable-5-1`, `modelApplied=true`
+- Scope: PR #16 commits through `62c84c8` and the follow-up docs fixes (latest review covers `923f765..62c84c8`)
 - Verdict: **APPROVE WITH CHANGES**; P1/P2 findings below were fixed in `6f34eb8` and later commits.
 
 ## P1 findings (fixed)
