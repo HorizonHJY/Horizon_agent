@@ -191,6 +191,9 @@ merges, deploys and verifies.
 - Every push that changes app code bumps `release.json`; deploy is complete only
   when `/api/version` returns that sha. A fix report answers whether the previous
   round's P2 is related before proposing a new fix.
+  The stamped `git_sha` must equal the commit main is deployed from:
+  merge feature branches with squash or fast-forward, or have the deploy
+  workflow write the sha at build time. A mismatch is a failed deploy check.
 - Mobile keyboard, safe-area and viewport changes are held to one real-device
   check on iPhone PWA before the release bump; Chromium emulation is not evidence
   for these behaviors.
