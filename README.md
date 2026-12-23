@@ -38,6 +38,21 @@ Daily CTO review runs at 21:30 (Fable 5.1).
 - `projects/hj_yys.md` — HJ_YYS scripts
 - `projects/horizon_profile.md` — Horizon Profile
 
+
+## 临时加入的 agent 怎么读
+
+如果你是被临时拉进来的 agent，只读两样：
+1. 本 README 和它指到的几份：`WORKFLOW.md`、`agents/REGISTRY.md`、`constitution/`。
+2. 本项目入口文件（`CLAUDE.md` 或 `AGENTS.md`）。
+
+通用规矩只在总部写；项目入口只写项目特有的事（怎么跑、结构、验收和上线方式、项目约定）。不要要求新 agent 再读一份项目里的通用流程副本。
+
+## 文档分层（v2）
+
+- **总部层（Horizon_agent）：** 通用流程（`WORKFLOW.md`）、通用编码规矩（`constitution/`、`rules/`）、回流规则、模型和角色。
+- **项目层：** 入口文件固定开头「先读总部」，下列只写本项目特有内容。
+- 一条规矩只写在一个地方；项目文档里与总部冲突的，不在项目里自行选边，提交 Horizon 决定。
+
 ## Skills
 
 Skill folders are below `skills/`; each has a `SKILL.md` with a frontmatter `description`. `agents.horizonyhj.com` scans them for the Skills view.
