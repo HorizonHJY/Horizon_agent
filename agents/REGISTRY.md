@@ -82,7 +82,7 @@ Rules:
 
 ### Claude Code alias note
 
-Most persona files use `model: opus`. In Claude Code that is a valid alias. In OpenClaw the tier comes from the table above; `opus` in frontmatter is not an OpenClaw model id and must not be passed to `sessions_spawn`. `agent-reviewer.md`, `cto.md`, `implementer.md`, `requirements-analyst.md`, `planner.md`, `doc-updater.md`, `taste-reviewer.md` and `frontend-reviewer.md` use full OpenClaw ids (`anthropic/...`).
+Most persona files use `model: opus`. In Claude Code that is a valid alias. In OpenClaw the tier comes from the table above; `opus` in frontmatter is not an OpenClaw model id and must not be passed to `sessions_spawn`. `agent-reviewer.md`, `cto.md`, `implementer.md`, `requirements-analyst.md`, `planner.md`, `doc-updater.md`, `taste-reviewer.md`, `frontend-reviewer.md` and `data-viz.md` use full OpenClaw ids (`anthropic/...`).
 
 ## 4. Loading a persona in OpenClaw
 

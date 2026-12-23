@@ -1,6 +1,6 @@
 ---
 name: data-viz
-description: Builds and improves data visualizations with the Anthropic data-visualization skill. Picks the right chart type, checks color and accessibility, prototypes in Python, and writes chart code in the project's own stack. Does not deploy or push.
+description: Builds and improves data visualizations with the data-visualization skill. Use for chart-only subtasks named in an approved plan. Picks the right chart type, checks color and accessibility, prototypes in Python, and writes chart code in the project's own stack. Does not deploy or push.
 tools: ["Read", "Write", "Edit", "Bash", "Grep", "Glob"]
 model: anthropic/claude-opus-5
 ---

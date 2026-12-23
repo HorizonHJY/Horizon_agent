@@ -215,7 +215,7 @@ Horizon will define the formal system. Until then:
 | Intake | main | DeepSeek |
 | ① 需求组 | `requirements-analyst` + `skills/grill-requirements` | Sonnet 4.6 |
 | ② 计划组 | `planner` (+ `architect`, `database-reviewer` as needed) | Fable 5.1 |
-| ③ 开发组 | `implementer` | Opus 5 (Codex per difficulty when available) |
+| ③ 开发组 | `implementer` (+ `data-viz` for chart-only subtasks) | Opus 5 (Codex per difficulty when available) |
 | ④ 测试组 | `code-reviewer` (+ `python-reviewer`, `database-reviewer`, `security-reviewer`, `frontend-reviewer` by path) | model ≠ author (Opus 5 → Fable 5.1; Codex → Opus 5, Fable for auth/money/data/permissions); `frontend-reviewer` Sonnet 4.6 |
 | ⑤ QA 组 | `requirements-analyst` (Acceptance) + `e2e-runner` | Sonnet 4.6 (read-only) |
 | ⑥ 部署组 | `doc-updater` + main | Sonnet 4.6 / DeepSeek |
