@@ -53,6 +53,8 @@ Daily CTO review runs at 21:30 (Fable 5.1).
 - **项目层：** 入口文件固定开头「先读总部」，下列只写本项目特有内容。
 - 一条规矩只写在一个地方；项目文档里与总部冲突的，不在项目里自行选边，提交 Horizon 决定。
 
+See `reviews/2026-12-23-project-rule-map.md` for the initial project rule classification (project-specific vs generic/HQ).
+
 ## Skills
 
 Skill folders are below `skills/`; each has a `SKILL.md` with a frontmatter `description`. `agents.horizonyhj.com` scans them for the Skills view.
