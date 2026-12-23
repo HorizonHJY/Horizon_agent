@@ -299,5 +299,21 @@ class Definitions(unittest.TestCase):
             self.assertEqual(serve.probe_automations(), [])
 
 
+class Skills(unittest.TestCase):
+    def test_load_skills_reads_nested_frontmatter(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = os.path.join(directory, "skills")
+            os.makedirs(os.path.join(root, "design", "demo"))
+            with open(os.path.join(root, "design", "demo", "SKILL.md"), "w", encoding="utf-8") as fh:
+                fh.write("---\nname: demo\ndescription: A demo skill\n---\n")
+            with patch.object(serve, "SKILLS_DIR", root):
+                got = serve.load_skills()
+        self.assertEqual(len(got), 1)
+        self.assertEqual(got[0]["name"], "demo")
+        self.assertEqual(got[0]["category"], "design")
+        self.assertEqual(got[0]["description"], "A demo skill")
+        self.assertTrue(got[0]["path"].endswith("design/demo/SKILL.md"))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

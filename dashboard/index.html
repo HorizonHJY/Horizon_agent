@@ -136,7 +136,7 @@
     main { padding: 12px; }
     header h1 small { display: none; }
     .meta > span:nth-child(2), #s-configured .src { display: none; }
-    main > section:not(#s-configured):not(#s-persona):not(.definitions-section) { display: none; }
+    main > section:not(#s-office):not(#s-configured):not(#s-persona):not(.definitions-section) { display: none; }
     .plist { grid-template-columns: minmax(0, 1fr); }
     .cards { grid-template-columns: minmax(0, 1fr); }
     .card > .role, .card > .kv:not(.mobile-activity), .card > .note { display: none; }
@@ -253,6 +253,11 @@
     <div class="pipeline-note" id="pipeline-note"></div>
     <div class="runs-h">Recent runs <span id="runs-sub">—</span></div>
     <div class="tablewrap"><table id="runs"><thead><tr><th></th><th>Agent</th><th>Task</th><th>Started</th><th>State</th><th>Stage</th></tr></thead><tbody></tbody></table></div>
+  </section>
+
+  <section id="s-skills" class="definitions-section" lang="zh-CN">
+    <h2>Skills <span class="count" id="skills-count"></span> <span class="src">skills/**/SKILL.md · summary 来自 frontmatter description</span></h2>
+    <div id="skills-list" class="definition-list"><p class="note">正在加载…</p></div>
   </section>
 
   <section id="s-configured">
@@ -464,7 +469,7 @@
     }).join('');
   }
 
-  var agentsData = null, activeData = null, definitionsData = null;
+  var agentsData = null, activeData = null, definitionsData = null, skillsData = null;
 
   function fmtAge(ms) {
     if (ms == null) return '';
@@ -568,6 +573,20 @@
     }).join('');
 
     $('#warnings').textContent = (agentsData.warnings || []).join(' · ');
+  }
+
+  function renderSkills() {
+    var rows = (skillsData && skillsData.skills) || [];
+    $('#skills-count').textContent = rows.length + ' skills';
+    if (!rows.length) { $('#skills-list').innerHTML = '<p class="note">暂无 skill 或来源暂不可用</p>'; return; }
+    var groups = {};
+    rows.forEach(function (s) { (groups[s.category] = groups[s.category] || []).push(s); });
+    $('#skills-list').innerHTML = Object.keys(groups).sort().map(function (cat) {
+      var items = groups[cat].map(function (s) {
+        return '<div class="definition-row"><b>' + esc(s.name) + '</b><div class="note">' + esc(s.description || '—') + '</div><div class="pf mono">' + esc(s.path) + '</div></div>';
+      }).join('');
+      return '<div class="definition-row" style="grid-column:1/-1"><b>' + esc(cat) + '</b> <span class="count">' + groups[cat].length + '</span></div>' + items;
+    }).join('');
   }
 
   function renderActive() {
@@ -721,9 +740,10 @@
     getJSON('/api/definitions').then(function (d) { definitionsData = d; renderDefinitions(); renderAgents(); }, function () { renderDefinitions(); });
     return Promise.all([
       getJSON('/api/agents').then(function (d) { agentsData = d; }, function (e) { succeeded = false; errors.push('/api/agents failed: ' + e); }),
-      getJSON('/api/active').then(function (d) { activeData = d; }, function (e) { succeeded = false; errors.push('/api/active failed: ' + e); activeData = { available: false, note: '/api/active failed: ' + e }; })
+      getJSON('/api/active').then(function (d) { activeData = d; }, function (e) { succeeded = false; errors.push('/api/active failed: ' + e); activeData = { available: false, note: '/api/active failed: ' + e }; }),
+      getJSON('/api/skills').then(function (d) { skillsData = d; renderSkills(); }, function () { skillsData = { skills: [] }; renderSkills(); })
     ]).then(function () {
-      renderAgents(); renderOffice(); renderWorkflow(); renderActive();
+      renderAgents(); renderOffice(); renderWorkflow(); renderActive(); renderSkills();
       if (errors.length) $('#warnings').textContent = errors.join(' · ');
       if (succeeded) lastUpdated = Date.now();
       updateRefreshAge();
