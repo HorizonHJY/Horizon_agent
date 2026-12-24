@@ -1,10 +1,10 @@
 # Agent dashboard — "Horizon agent overview"
 
-A one-file local page that shows the agents as people in an office (who is at a
-desk, who is on the sofa), the workflow stage each running agent is in, and
-below that the roster, who does what, which tools and models each persona uses,
-and what OpenClaw is running right now. Read-only: it renders the repo's files,
-it never edits them.
+A one-file local page with four top tabs: the agents as people in an office plus
+the workflow stage each running agent is in; which skills each agent owns; the
+skill catalog; and the configuration (roster, who does what, tools and models
+per persona, and what OpenClaw is running right now). Read-only: it renders the
+repo's files, it never edits them.
 
 ## Run
 
@@ -28,7 +28,27 @@ Python 3.9+ standard library only. No build step, no packages, no auth, binds
 | `/api/active` | Current OpenClaw activity from the CLI; `sessions` is the raw list, `runs` maps each session to a configured agent (see below); `{"available": false, ...}` when no CLI works |
 | `/api/definitions` | `{definitions: [{id, title, group, format, size}], agents: {name: metadata}, mcp_servers: [name], automations: [...]}`; no source paths, commands, payloads or config secrets |
 | `/api/definitions/<id>` | Fresh redacted text for a whitelist ID: `{ok, id, title, format, content}`; unknown IDs (including paths) return JSON 404; missing approved files return 503 |
+| `/api/skills` | `{generated_at, total, categories: [{id, count, installed}], skills: [{id, name, category, description, installed, has_detail, agents}], agents: [{name, file, configured_as, skills, missing}], unbound: [id], warnings}`; no filesystem paths |
+| `/api/skills/<id>` | Fresh redacted `SKILL.md` for one skill: `{ok, id, name, category, format, content}`; unknown IDs (including anything path-shaped) return JSON 404, an installed skill returns 403 with no content, an unreadable file returns 503 |
 | `/healthz` | `{"ok": true}` |
+
+## Tabs
+
+| Tab | Hash | Sections |
+|---|---|---|
+| 1 — 总览 Overview (default) | `#tab=overview` | Office, Workflow (including Recent runs) |
+| 2 — Agent · Skill | `#tab=relations` | One card per persona with the skills it owns, plus the unbound-skill group |
+| 3 — Skill 目录 | `#tab=catalog` | The three-level skill catalog |
+| 4 — 配置 Config | `#tab=config` | Configured agents, Persona-only, 项目说明, MCP 服务, 触发方式, Model routing, Tools by persona, Live activity |
+
+The active tab and the expanded skill live in `location.hash`, so a reload or a
+pasted link restores the same view:
+`#tab=catalog&cat=design,ops&skill=design__brand&detail=1`. `cat` is the list of
+open categories, `skill` the open skill id, `detail=1` its open SKILL.md. An
+unknown tab or a malformed skill id falls back to tab 1. The hash is written
+with `replaceState`, so tab clicks do not fill the back button, and `hashchange`
+re-applies the state. Tabs are a `role="tablist"` with arrow-key, Home and End
+navigation.
 
 ## Sections and their source of truth
 
@@ -36,6 +56,8 @@ Python 3.9+ standard library only. No build step, no packages, no auth, binds
 |---|---|---|
 | Header | live seconds since the last successful refresh, registry `Last updated` date | `agents/REGISTRY.md` |
 | Office | **Work area**: one desk per running run of a configured agent (avatar, task label, start time, inferred stage), padded to three desks with empty ones. **Rest area**: every configured agent with no running run sits on the sofa; hover shows their last session. **Persona shelf**: persona-only files in a quiet row, no live state because they are not OpenClaw agents | REGISTRY §1 for the people, `/api/active.runs` for the seats |
+| Agent · Skill | one card per persona: its `skills:` frontmatter resolved to catalog entries (click a skill to jump to tab 3 with it expanded), the configured agent ids bound to that persona, and any `skills:` entry that resolves to no skill folder. The last group lists, by category, every skill no persona's frontmatter names | `agents/*.md` frontmatter `skills:`, `skills/**/SKILL.md`, `agents/REGISTRY.md` §1 |
+| Skill 目录 | three levels: category rows collapsed by default with their skill count and installed count → the skill names in that category → the skill's intro (description, category, the agents using it, source) → its `SKILL.md`, fetched when the intro is clicked a second time | `skills/**/SKILL.md` frontmatter, `skills/installed.json` |
 | Workflow | the 8 stages Intake → Requirements → Approval → Plan → Implement → Review → Deploy → Daily CTO, with the persona per stage; running agents appear as chips on the stage `/api/active` inferred, a stage with people on it gets a green border; running agents whose stage could not be inferred are listed in a row under the strip, never placed; the note under it is REGISTRY §6 verbatim; **Recent runs** lists `/api/active.runs` (agent, task, started, state, stage; hover state/stage for the basis) | `WORKFLOW.md`, `agents/REGISTRY.md` §6, `/api/active` |
 | Configured agents | one card per row of REGISTRY §1: agent id, role, configured model, tools, persona path, status dot | `agents/REGISTRY.md` §1 (ids, models, notes); the bound `agents/<name>.md` frontmatter (tools, description); `/api/active` (status dot) |
 | Persona-only agents | `agents/*.md` files that no REGISTRY §1 entry points at; they are loaded by path in a spawn brief | `agents/*.md` frontmatter + REGISTRY §2 role/use-when |
@@ -54,16 +76,20 @@ is enough.
 
 ## Phone view
 
-Below 600 CSS pixels, the page switches to a single column of configured-agent
-cards. Each shows the agent name, the same status dot and text as desktop, last
+Below 600 CSS pixels, the tabs become four equal-width buttons and the page
+switches to a single column of configured-agent cards. Each shows the agent name, the same status dot and text as desktop, last
 activity time (local clock), and current running task(s) with inferred stage.
 When no run is running, a recent session label is shown when available; idle,
 unknown or unavailable activity shows a dash. Long names and tasks wrap without
-truncation. Persona-only agents and the new project/MCP/automation sections are also available
-on phones, with a near-full-screen scrollable definitions dialog. The office,
-workflow and other tables remain desktop-only;
-resize to 600 pixels or wider to see the unchanged full overview. Both views use
-the same `/api/agents` and `/api/active` responses and light/dark theme variables.
+truncation. Persona-only agents and the project/MCP/automation sections are also available
+on phones, with a near-full-screen scrollable definitions dialog. Every tab
+renders at phone width — splitting the page into tabs replaced the old rule that
+hid the office, workflow, routing, tools and activity sections below 600 pixels;
+the wide tables keep their horizontal scroll container. The Agent · Skill cards
+keep their file and skill rows on phones (the roster cards still collapse to the
+status summary). Catalog rows stack their intro fields into one column. All
+views use the same `/api/agents`, `/api/active` and `/api/skills` responses and
+light/dark theme variables.
 
 Auto-refresh remains every 30 seconds, with the existing manual refresh and
 checkbox controls. “Last updated: Ns ago” ticks every second and resets only
@@ -151,6 +177,28 @@ and a collapsible content area. Markdown is escaped before a minimal renderer
 adds headings, bold, inline/fenced code and lists; leading YAML frontmatter
 is shown as an escaped preformatted block (no raw HTML or active links).
 Other formats use escaped monospace text. There is no edit or save action.
+
+## Skills
+
+`/api/skills` scans `skills/**/SKILL.md` on every request. A skill's id is its
+directory path under `skills/` with `/` replaced by `__`
+(`design/data-visualization` → `design__data-visualization`); the id is checked
+against `^[A-Za-z0-9][A-Za-z0-9_-]*$` and then used as a dictionary key into the
+scan. No request string is ever joined to a filesystem path, and no payload
+contains one.
+
+Which agent owns which skill comes from one place: the `skills:` list in each
+`agents/<name>.md` frontmatter. Entries are directory paths relative to
+`skills/`; a leading `skills/` and a trailing `/SKILL.md` are accepted and
+normalised. An entry that matches no skill folder is reported per agent in the
+page and in `warnings`, and `serve.validate_skill_bindings()` — asserted empty
+by `test_serve.py` — fails the test run instead of shipping a dead link.
+
+`skills/installed.json` is the explicit list of third-party skills vendored from
+`~/.agents/skills`. Installed skills are listed and show their intro; their
+`SKILL.md` is never served (`/api/skills/<id>` answers 403), because the
+document belongs upstream and some are large. Nothing is inferred from file
+size. A manifest entry matching no skill folder is a validation warning.
 
 `dashboard/definitions.json` is the administrator-owned whitelist: exactly 20
 agent Markdown files (including REGISTRY), listed in the `WORKFLOW.md` group

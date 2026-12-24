@@ -58,3 +58,6 @@ See `reviews/2026-12-23-project-rule-map.md` for the initial project rule classi
 ## Skills
 
 Skill folders are below `skills/`; each has a `SKILL.md` with a frontmatter `description`. `agents.horizonyhj.com` scans them for the Skills view.
+
+- Which agent uses which skill is declared in one place: the `skills:` list in each `agents/<name>.md` frontmatter, holding directory paths relative to `skills/` (for example `design/data-visualization`). An entry that matches no skill folder fails `dashboard/test_serve.py`.
+- `skills/installed.json` lists the third-party skills vendored from `~/.agents/skills`. They are edited upstream and re-synced here; the dashboard shows their intro and never serves their `SKILL.md`.

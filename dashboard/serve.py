@@ -5,6 +5,8 @@ Routes
   /             -> dashboard/index.html
   /api/agents   -> JSON parsed from agents/*.md frontmatter + agents/REGISTRY.md
   /api/definitions[/<id>] -> whitelist index + safe metadata / redacted content
+  /api/skills[/<id>]      -> skill catalog (categories, agent bindings, unbound)
+                   and, for a non-installed skill, its redacted SKILL.md text
   /api/active   -> JSON of current OpenClaw activity (CLI probe, never fatal);
                    `runs` maps each session to a configured agent id with
                    state, started_at, task and a best-effort pipeline stage
@@ -30,6 +32,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
 AGENTS_DIR = os.path.join(REPO, "agents")
 SKILLS_DIR = os.path.join(REPO, "skills")
+SKILLS_MANIFEST = os.path.join(SKILLS_DIR, "installed.json")
 REGISTRY = os.path.join(AGENTS_DIR, "REGISTRY.md")
 INDEX = os.path.join(HERE, "index.html")
 DEFINITIONS = os.path.join(HERE, "definitions.json")
@@ -64,6 +67,15 @@ def _parse_scalar(raw):
     if len(raw) >= 2 and raw[0] == raw[-1] and raw[0] in "'\"":
         return raw[1:-1]
     return raw
+
+
+def _list_field(value):
+    """Frontmatter list field as a list of strings, from a JSON list or `a, b`."""
+    if isinstance(value, str):
+        return [v.strip() for v in value.split(",") if v.strip()]
+    if isinstance(value, list):
+        return [v.strip() for v in value if isinstance(v, str) and v.strip()]
+    return []
 
 
 def parse_frontmatter(text):
@@ -107,6 +119,7 @@ def load_personas():
             "description": fm.get("description", ""),
             "model": fm.get("model", ""),
             "tools": tools,
+            "skills": _list_field(fm.get("skills", [])),
             "has_frontmatter": bool(fm),
             "body_lines": body.count("\n"),
             "headings": headings[:12],
@@ -178,8 +191,56 @@ def _bullets(lines):
     return out
 
 
+# --------------------------------------------------------------------------- #
+# skills/**/SKILL.md: catalog, installed manifest, agent bindings
+# --------------------------------------------------------------------------- #
+# A skill id is its directory path under skills/ with the separator replaced, so
+# `design/data-visualization` -> `design__data-visualization`. Ids never contain
+# a path separator, a dot or an escape, and a request id is only ever used as a
+# dictionary key -- it is never joined to a filesystem path.
+SKILL_ID_RE = re.compile(r"\A[A-Za-z0-9][A-Za-z0-9_-]*\Z")
+_SKILL_SEGMENT_RE = re.compile(r"\A[A-Za-z0-9][A-Za-z0-9.-]*\Z")
+
+
+def skill_id(relative_dir):
+    """Id for a skill directory relative to skills/, or None if it is not safe."""
+    segments = [s for s in relative_dir.replace(os.sep, "/").split("/") if s not in ("", ".")]
+    if not segments or not all(_SKILL_SEGMENT_RE.match(s) for s in segments):
+        return None
+    candidate = "__".join(s.replace(".", "-") for s in segments)
+    return candidate if SKILL_ID_RE.match(candidate) else None
+
+
+def normalize_skill_ref(ref):
+    """`skills/design/x/SKILL.md`, `design/x/` and `design/x` all mean the same skill."""
+    ref = (ref or "").strip().strip("/")
+    if ref.startswith("skills/"):
+        ref = ref[len("skills/"):]
+    if ref.endswith("/SKILL.md"):
+        ref = ref[: -len("/SKILL.md")]
+    return ref.strip("/")
+
+
+def load_installed_manifest():
+    """Explicit list of vendored third-party skills. Never inferred from size."""
+    try:
+        with open(SKILLS_MANIFEST, encoding="utf-8") as fh:
+            data = json.load(fh)
+    except (OSError, ValueError):
+        return []
+    entries = data.get("installed") if isinstance(data, dict) else data
+    if not isinstance(entries, list):
+        return []
+    return [normalize_skill_ref(e) for e in entries if isinstance(e, str) and e.strip()]
+
+
 def load_skills():
-    """Scan ``skills/**/SKILL.md`` and return frontmatter summaries."""
+    """Scan ``skills/**/SKILL.md``; return summaries plus their absolute paths.
+
+    The absolute path stays server-side: it is what the detail route opens, and
+    it is deliberately absent from every JSON payload.
+    """
+    installed = set(load_installed_manifest())
     skills = []
     if not os.path.isdir(SKILLS_DIR):
         return skills
@@ -193,21 +254,126 @@ def load_skills():
         except (OSError, UnicodeError):
             continue
         fm, _body = parse_frontmatter(text)
-        relative = os.path.relpath(dirpath, SKILLS_DIR)
+        relative = os.path.relpath(dirpath, SKILLS_DIR).replace(os.sep, "/")
         if relative == ".":
             category = "general"
-        elif os.sep not in relative:
+        elif "/" not in relative:
             category = "team"
         else:
-            category = relative.split(os.sep)[0]
+            category = relative.split("/")[0]
+        is_installed = relative in installed
+        identifier = skill_id(relative)
         skills.append({
+            "id": identifier,
+            "ref": relative,
             "name": fm.get("name") or os.path.basename(dirpath),
             "category": category,
             "description": fm.get("description", ""),
-            "path": os.path.relpath(path, REPO),
+            "installed": is_installed,
+            # An installed skill is an upstream document: listed, never served.
+            "has_detail": bool(identifier) and not is_installed,
+            "abspath": path,
         })
-    skills.sort(key=lambda item: (item["category"], item["name"]))
+    skills.sort(key=lambda item: (item["category"], item["name"].lower()))
     return skills
+
+
+def skill_index():
+    """id -> skill record, for lookups by a request-supplied id."""
+    return {s["id"]: s for s in load_skills() if s["id"]}
+
+
+def load_skill_bindings(personas=None, skills=None):
+    """Resolve each persona's frontmatter `skills:` list against the scan.
+
+    Returns (bindings, problems): bindings is one row per persona with resolved
+    ids and unresolved raw entries; problems is a flat list of warnings.
+    """
+    personas = load_personas() if personas is None else personas
+    skills = load_skills() if skills is None else skills
+    by_ref = {s["ref"]: s for s in skills}
+    bindings, problems = [], []
+    for persona in personas:
+        resolved, missing = [], []
+        for raw in persona.get("skills", []):
+            skill = by_ref.get(normalize_skill_ref(raw))
+            if skill is None or not skill["id"]:
+                missing.append(raw)
+                problems.append("%s lists skill %r, which has no skills/<path>/SKILL.md"
+                                % (persona.get("file", "?"), raw))
+            elif skill["id"] not in resolved:
+                resolved.append(skill["id"])
+        bindings.append({"name": persona.get("name", ""), "file": persona.get("file", ""),
+                         "skills": resolved, "missing": missing})
+    for ref in load_installed_manifest():
+        if ref not in by_ref:
+            problems.append("skills/installed.json lists %r, which has no skills/<path>/SKILL.md" % ref)
+    return bindings, problems
+
+
+def validate_skill_bindings():
+    """Every `skills:` entry and manifest entry resolves. Empty list == healthy."""
+    return load_skill_bindings()[1]
+
+
+def build_skills_payload():
+    skills = load_skills()
+    personas = load_personas()
+    bindings, problems = load_skill_bindings(personas, skills)
+    configured = {}
+    try:
+        for entry in load_registry().get("configured", []):
+            if entry.get("persona") and entry.get("id"):
+                configured.setdefault(entry["persona"], []).append(entry["id"])
+    except Exception:
+        configured = {}
+
+    owners = {}
+    for row in bindings:
+        for identifier in row["skills"]:
+            owners.setdefault(identifier, []).append(row["name"] or row["file"])
+
+    categories = {}
+    out_skills = []
+    for skill in skills:
+        bucket = categories.setdefault(skill["category"], {"id": skill["category"], "count": 0, "installed": 0})
+        bucket["count"] += 1
+        bucket["installed"] += 1 if skill["installed"] else 0
+        out_skills.append({"id": skill["id"], "name": skill["name"], "category": skill["category"],
+                           "description": skill["description"], "installed": skill["installed"],
+                           "has_detail": skill["has_detail"],
+                           "agents": owners.get(skill["id"], [])})
+    agents = [dict(row, configured_as=configured.get(row["file"], [])) for row in bindings]
+    agents.sort(key=lambda row: (not row["skills"], row["name"].lower()))
+    return redact_data({
+        "generated_at": now_iso(),
+        "total": len(out_skills),
+        "categories": sorted(categories.values(), key=lambda c: c["id"]),
+        "skills": out_skills,
+        "agents": agents,
+        "unbound": [s["id"] for s in out_skills if s["id"] and not s["agents"]],
+        "warnings": problems,
+    })
+
+
+def get_skill(requested_id):
+    """Redacted SKILL.md for one non-installed skill. Id only, never a path."""
+    if not isinstance(requested_id, str) or not SKILL_ID_RE.match(requested_id):
+        return {"ok": False, "error": "not found"}, 404
+    skill = skill_index().get(requested_id)
+    if skill is None:
+        return {"ok": False, "error": "not found"}, 404
+    if skill["installed"]:
+        return {"ok": False, "id": skill["id"],
+                "error": "installed skill: intro only, detail is not served"}, 403
+    try:
+        with open(skill["abspath"], encoding="utf-8") as fh:
+            content = fh.read()
+    except (OSError, UnicodeError):
+        return {"ok": False, "error": "skill unavailable"}, 503
+    return redact_data({"ok": True, "id": skill["id"], "name": skill["name"],
+                        "category": skill["category"], "format": "md",
+                        "content": content}), 200
 
 
 def load_registry():
@@ -733,7 +899,10 @@ class Handler(BaseHTTPRequestHandler):
                 payload, code = get_definition(path[len("/api/definitions/"):])
                 self._json(payload, code)
             elif path == "/api/skills":
-                self._json({"skills": load_skills()})
+                self._json(build_skills_payload())
+            elif path.startswith("/api/skills/"):
+                payload, code = get_skill(path[len("/api/skills/"):])
+                self._json(payload, code)
             elif path == "/api/active":
                 self._json(get_active())
             elif path == "/healthz":

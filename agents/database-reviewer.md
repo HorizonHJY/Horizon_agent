@@ -3,6 +3,7 @@ name: database-reviewer
 description: Read-only SQLite and SQLAlchemy reviewer for Horisation. Use PROACTIVELY before schema changes, migrations, new queries, indexes, or features that add data volume. Knows the live schema, indexes, foreign keys, row counts, database size, and query plans; never writes production data.
 tools: ["Read", "Grep", "Glob", "Bash"]
 model: anthropic/claude-opus-4-7
+skills: []
 ---
 
 # Database Reviewer — Horisation

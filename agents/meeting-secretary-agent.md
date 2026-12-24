@@ -3,6 +3,7 @@ name: meeting-secretary-agent
 description: Meeting minutes and transcript summarizer. Produces a bilingual record, an email recap, and personal Chinese notes. Use when capturing or summarizing a meeting.
 tools: ["Read"]
 model: sonnet
+skills: []
 ---
 
 # Meeting Secretary Agent — Min
