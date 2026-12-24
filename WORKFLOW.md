@@ -57,6 +57,7 @@ Persona: `agents/planner.md` (Fable 5.1). `agents/architect.md` and
   implementation.
 - Any schema or migration step needs a read-only snapshot and verdict from
   `agents/database-reviewer.md` first.
+- 新页面、新场景、素材、整体改版先过 `agents/frontend-designer.md`（Fable 5.1），出一页设计说明和样稿后再进开发；改间距、对齐、按钮大小这类小修直接给 `agents/frontend-developer.md`（仍过 ④ ⑤）。拿不准的算前者。
 - **分给哪个开发小组**: name the sub-group (frontend / backend / quant /
   platform), the difficulty per subtask, and the shared-file owner.
 - **QA dry run 脚本**: the exact commands and steps QA will run, what to look
@@ -72,6 +73,10 @@ platform.
   feature into a frontend task and a backend task.
 - Chart-only subtasks go to `agents/data-viz.md`; a feature with chart and
   non-chart work stays with one implementer.
+- Frontend-only subtasks other than charts go to `agents/frontend-developer.md`
+  (Opus 5 by default; the difficulty rule below may still route a clear small
+  fix to Codex with this persona). A feature that also changes the backend
+  stays with one implementer, who reads `agents/lessons/frontend.md` first.
 - The plan marks each subtask's difficulty: hard (auth, money, data,
   permissions, migrations, concurrency, or unclear scope) → Opus 5; clear scope
   with explicit acceptance criteria → Codex (`implementer` persona + spawn model
@@ -129,6 +134,7 @@ the e2e suite, does not change product code).
   measurements, `Doc/log.md` for the result. A path under `/tmp` is not
   evidence.
 - Verdict: **ACCEPT / REJECT**, with the missing or unverified items named.
+- 任何画面截图（含第一版草稿）发给 Horizon 前，先过 `agents/lessons/frontend.md` 开头的样稿关卡：自己打开 390 和 1440 截图逐条看，有一条不过就不发：作者自己先改；QA 发现的记 REJECT 退回开发。Horizon 指出的画面问题由处理的人写进汇报，main 记进同一文件。
 - 开发完先由 agent 自己验收；验收通过后把截图发给 Horizon；Horizon 看完说没问题，才能上生产。没等到他点头不上线。项目验收档案明确写明无生产目标、可 agent 自验收的例外，按项目档案执行。
 
 ### ⑥ 部署组 — Release
