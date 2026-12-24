@@ -395,7 +395,14 @@ class SkillScan(unittest.TestCase):
         bound = {row["name"]: row["skills"] for row in payload["agents"] if row["skills"]}
         self.assertEqual(bound, {"requirements-analyst": ["grill-requirements"],
                                  "doc-updater": ["chain-check"],
-                                 "data-viz": ["design__data-visualization"]})
+                                 "data-viz": ["design__data-visualization"],
+                                 "frontend-designer": ["design__hallmark", "design__ui-ux-pro-max",
+                                                       "design__design-system", "design__design",
+                                                       "design__prototype", "design__inspect-images"],
+                                 "frontend-developer": ["engineering__horisation-frontend-verify",
+                                                        "design__mobile-form-controls",
+                                                        "design__modern-web-guidance",
+                                                        "design__i18n-cn-en-spa", "design__inspect-images"]})
         owners = {s["id"]: s["agents"] for s in payload["skills"]}
         self.assertEqual(owners["design__data-visualization"], ["data-viz"])
         self.assertNotIn("chain-check", payload["unbound"])
