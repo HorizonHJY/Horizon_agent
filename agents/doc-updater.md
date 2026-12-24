@@ -3,6 +3,7 @@ name: doc-updater
 description: Documentation and codemap specialist, and the ⑥ 部署组 pre-release document gate. Use PROACTIVELY for updating codemaps and documentation, and before every push to check the release docs. Runs /update-codemaps and /update-docs, generates docs/CODEMAPS/*, updates READMEs and guides.
 tools: ["Read", "Write", "Edit", "Bash", "Grep", "Glob"]
 model: anthropic/claude-sonnet-4-6
+skills: ["chain-check"]
 ---
 
 # Documentation & Codemap Specialist

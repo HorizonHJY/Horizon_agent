@@ -101,7 +101,9 @@ class BuildRuns(unittest.TestCase):
 
 
 
-class Definitions(unittest.TestCase):
+class HttpCase(unittest.TestCase):
+    """Shared loopback server fixture for the JSON routes."""
+
     @classmethod
     def setUpClass(cls):
         cls.server = serve.ThreadingHTTPServer(("127.0.0.1", 0), serve.Handler)
@@ -122,6 +124,8 @@ class Definitions(unittest.TestCase):
         conn.close()
         return status, body
 
+
+class Definitions(HttpCase):
     def test_whitelist_is_exactly_approved_files(self):
         entries = serve.load_definitions()
         # Grouped as in WORKFLOW.md: ① requirements, ② plan, ③ dev, ④ review, ⑤ QA, ⑥ release, cross-group.
@@ -299,20 +303,164 @@ class Definitions(unittest.TestCase):
             self.assertEqual(serve.probe_automations(), [])
 
 
-class Skills(unittest.TestCase):
-    def test_load_skills_reads_nested_frontmatter(self):
+def write_skill(root, relative, body="", description=""):
+    directory = os.path.join(root, *relative.split("/"))
+    os.makedirs(directory, exist_ok=True)
+    with open(os.path.join(directory, "SKILL.md"), "w", encoding="utf-8") as fh:
+        fh.write("---\nname: %s\ndescription: %s\n---\n%s" % (relative.split("/")[-1], description, body))
+
+
+def write_persona(root, name, skills):
+    with open(os.path.join(root, name + ".md"), "w", encoding="utf-8") as fh:
+        fh.write('---\nname: %s\ndescription: d\ntools: ["Read"]\nskills: %s\n---\nbody\n'
+                 % (name, json.dumps(skills)))
+
+
+class SkillScan(unittest.TestCase):
+    def fixture(self, directory, installed=None):
+        """A skills/ tree with one nested, one top-level and one installed skill."""
+        root = os.path.join(directory, "skills")
+        write_skill(root, "design/demo", description="A demo skill")
+        write_skill(root, "grill-requirements", description="Ask in rounds")
+        write_skill(root, "design/vendored", body="x" * 50000, description="Huge upstream doc")
+        manifest = os.path.join(root, "installed.json")
+        with open(manifest, "w", encoding="utf-8") as fh:
+            json.dump({"installed": installed if installed is not None else ["design/vendored"]}, fh)
+        return root, manifest
+
+    def test_scan_derives_ids_categories_and_keeps_paths_server_side(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root, manifest = self.fixture(directory)
+            with patch.object(serve, "SKILLS_DIR", root), patch.object(serve, "SKILLS_MANIFEST", manifest):
+                got = {s["id"]: s for s in serve.load_skills()}
+        self.assertEqual(set(got), {"design__demo", "design__vendored", "grill-requirements"})
+        self.assertEqual(got["design__demo"]["category"], "design")
+        self.assertEqual(got["design__demo"]["description"], "A demo skill")
+        self.assertEqual(got["grill-requirements"]["category"], "team")
+        self.assertTrue(got["design__demo"]["abspath"].endswith(os.path.join("design", "demo", "SKILL.md")))
+
+    def test_installed_flag_comes_from_the_manifest_not_from_size(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root, manifest = self.fixture(directory)
+            with patch.object(serve, "SKILLS_DIR", root), patch.object(serve, "SKILLS_MANIFEST", manifest):
+                marked = {s["id"]: s for s in serve.load_skills()}
+                with open(manifest, "w", encoding="utf-8") as fh:
+                    json.dump({"installed": ["skills/grill-requirements/SKILL.md"]}, fh)
+                moved = {s["id"]: s for s in serve.load_skills()}
+        # The 50 KB file is installed only while the manifest says so.
+        self.assertEqual((marked["design__vendored"]["installed"], marked["design__vendored"]["has_detail"]), (True, False))
+        self.assertEqual((marked["grill-requirements"]["installed"], marked["grill-requirements"]["has_detail"]), (False, True))
+        # Manifest entries are normalised, so a mirror path form still matches.
+        self.assertTrue(moved["grill-requirements"]["installed"])
+        self.assertTrue(moved["design__vendored"]["has_detail"])
+
+    def test_bindings_resolve_entry_forms_and_report_unknown_ones(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root, manifest = self.fixture(directory, installed=["design/vendored", "design/gone"])
+            agents = os.path.join(directory, "agents")
+            os.makedirs(agents)
+            write_persona(agents, "data-viz", ["skills/design/demo/SKILL.md"])
+            write_persona(agents, "doc-updater", ["grill-requirements", "grill-requirements"])
+            write_persona(agents, "planner", [])
+            write_persona(agents, "ghost", ["design/not-here"])
+            with patch.object(serve, "SKILLS_DIR", root), patch.object(serve, "SKILLS_MANIFEST", manifest), \
+                    patch.object(serve, "AGENTS_DIR", agents):
+                bindings, problems = serve.load_skill_bindings()
+        rows = {row["name"]: row for row in bindings}
+        self.assertEqual(rows["data-viz"]["skills"], ["design__demo"])
+        self.assertEqual(rows["doc-updater"]["skills"], ["grill-requirements"])  # de-duplicated
+        self.assertEqual(rows["planner"]["skills"], [])
+        self.assertEqual(rows["ghost"]["missing"], ["design/not-here"])
+        self.assertEqual(len(problems), 2)
+        self.assertTrue(any("design/not-here" in p for p in problems))
+        self.assertTrue(any("installed.json" in p and "design/gone" in p for p in problems))
+
+    def test_repo_bindings_and_manifest_all_exist(self):
+        self.assertEqual(serve.validate_skill_bindings(), [])
+
+    def test_payload_exposes_no_filesystem_paths(self):
+        payload = serve.build_skills_payload()
+        self.assertEqual(set(payload), {"generated_at", "total", "categories", "skills",
+                                        "agents", "unbound", "warnings"})
+        self.assertEqual(set(payload["skills"][0]),
+                         {"id", "name", "category", "description", "installed", "has_detail", "agents"})
+        self.assertEqual(set(payload["categories"][0]), {"id", "count", "installed"})
+        self.assertEqual(set(payload["agents"][0]), {"name", "file", "skills", "missing", "configured_as"})
+        encoded = json.dumps(payload)
+        for leak in (serve.SKILLS_DIR, "abspath", '"ref"', "SKILL.md"):
+            self.assertNotIn(leak, encoded)
+
+    def test_known_repo_bindings_and_unbound_group(self):
+        payload = serve.build_skills_payload()
+        bound = {row["name"]: row["skills"] for row in payload["agents"] if row["skills"]}
+        self.assertEqual(bound, {"requirements-analyst": ["grill-requirements"],
+                                 "doc-updater": ["chain-check"],
+                                 "data-viz": ["design__data-visualization"]})
+        owners = {s["id"]: s["agents"] for s in payload["skills"]}
+        self.assertEqual(owners["design__data-visualization"], ["data-viz"])
+        self.assertNotIn("chain-check", payload["unbound"])
+        self.assertIn("verification-loop", payload["unbound"])
+
+
+class SkillsApi(HttpCase):
+    def test_index_route_matches_the_payload(self):
+        status, body = self.request("/api/skills")
+        self.assertEqual(status, 200)
+        self.assertEqual(body["total"], len(body["skills"]))
+        self.assertEqual(body["warnings"], [])
+
+    def test_unknown_ids_paths_and_traversal_are_404(self):
+        variants = ["unknown", "design/data-visualization", "..", "../agents/implementer.md",
+                    "%2e%2e/skills/design/brand/SKILL.md", "skills%2Fchain-check",
+                    "chain-check/SKILL.md", "chain-check%2f..", "..%5cAGENTS.md",
+                    "installed.json", "grill-requirements.", "", "design__"]
+        for variant in variants:
+            with self.subTest(variant=variant):
+                status, body = self.request("/api/skills/" + variant)
+                self.assertEqual(status, 404)
+                self.assertNotIn("content", body)
+
+    def test_installed_skill_returns_intro_only(self):
+        listed = {s["id"]: s for s in self.request("/api/skills")[1]["skills"]}
+        self.assertTrue(listed["design__data-visualization"]["installed"])
+        self.assertFalse(listed["design__data-visualization"]["has_detail"])
+        status, body = self.request("/api/skills/design__data-visualization")
+        self.assertEqual(status, 403)
+        self.assertNotIn("content", body)
+        self.assertFalse(body["ok"])
+
+    def test_repo_skill_detail_is_served(self):
+        status, body = self.request("/api/skills/chain-check")
+        self.assertEqual(status, 200)
+        self.assertEqual(set(body), {"ok", "id", "name", "category", "format", "content"})
+        self.assertEqual((body["name"], body["category"], body["format"]), ("chain-check", "team", "md"))
+        self.assertIn("# Chain Check", body["content"])
+
+    def test_detail_is_redacted_and_missing_file_is_503(self):
         with tempfile.TemporaryDirectory() as directory:
             root = os.path.join(directory, "skills")
-            os.makedirs(os.path.join(root, "design", "demo"))
-            with open(os.path.join(root, "design", "demo", "SKILL.md"), "w", encoding="utf-8") as fh:
-                fh.write("---\nname: demo\ndescription: A demo skill\n---\n")
-            with patch.object(serve, "SKILLS_DIR", root):
-                got = serve.load_skills()
-        self.assertEqual(len(got), 1)
-        self.assertEqual(got[0]["name"], "demo")
-        self.assertEqual(got[0]["category"], "design")
-        self.assertEqual(got[0]["description"], "A demo skill")
-        self.assertTrue(got[0]["path"].endswith("design/demo/SKILL.md"))
+            write_skill(root, "team-demo", body="API_KEY=not-public\nhost 10.2.3.4\n")
+            manifest = os.path.join(root, "installed.json")
+            with open(manifest, "w", encoding="utf-8") as fh:
+                json.dump({"installed": []}, fh)
+            with patch.object(serve, "SKILLS_DIR", root), patch.object(serve, "SKILLS_MANIFEST", manifest):
+                status, body = self.request("/api/skills/team-demo")
+                self.assertEqual(status, 200)
+                self.assertNotIn("not-public", body["content"])
+                self.assertNotIn("10.2.3.4", body["content"])
+                self.assertIn(serve.MASK, body["content"])
+                os.unlink(os.path.join(root, "team-demo", "SKILL.md"))
+                status, body = self.request("/api/skills/team-demo")
+        self.assertEqual(status, 404)  # the scan no longer lists it
+        self.assertNotIn("content", body)
+
+    def test_unreadable_approved_skill_is_503(self):
+        skill = {"id": "x", "ref": "x", "name": "x", "category": "team", "description": "",
+                 "installed": False, "has_detail": True, "abspath": "/does-not-exist/SKILL.md"}
+        with patch.object(serve, "skill_index", return_value={"x": skill}):
+            payload, code = serve.get_skill("x")
+        self.assertEqual(code, 503)
+        self.assertNotIn("content", payload)
 
 
 if __name__ == "__main__":

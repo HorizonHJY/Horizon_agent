@@ -30,6 +30,14 @@
   button { font: inherit; font-size: .85rem; color: var(--fg); background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px; padding: 5px 11px; cursor: pointer; }
   button:hover { border-color: var(--accent); }
 
+  /* top tabs */
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: -6px 0 18px; border-bottom: 1px solid var(--line); padding-bottom: 8px; }
+  .tabs button { border-radius: 10px 10px 0 0; padding: 9px 14px; background: transparent; border: 1px solid transparent; border-bottom: 0; color: var(--muted); font-size: .92rem; }
+  .tabs button:hover { color: var(--fg); border-color: var(--line); }
+  .tabs button[aria-selected="true"] { color: var(--fg); background: var(--panel); border-color: var(--line); font-weight: 600; box-shadow: inset 0 2px 0 var(--accent); }
+  .panel[hidden] { display: none; }
+  .panel > section:last-child { margin-bottom: 8px; }
+
   section { margin-bottom: 26px; }
   h2 { font-size: 1.02rem; margin: 0 0 10px; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
   h2 .src { color: var(--muted); font-weight: 400; font-size: .8rem; }
@@ -136,10 +144,10 @@
     main { padding: 12px; }
     header h1 small { display: none; }
     .meta > span:nth-child(2), #s-configured .src { display: none; }
-    main > section:not(#s-office):not(#s-configured):not(#s-persona):not(.definitions-section) { display: none; }
     .plist { grid-template-columns: minmax(0, 1fr); }
     .cards { grid-template-columns: minmax(0, 1fr); }
-    .card > .role, .card > .kv:not(.mobile-activity), .card > .note { display: none; }
+    /* Scoped to the roster cards: the Agent · Skill cards need their rows. */
+    #configured .card > .role, #configured .card > .kv:not(.mobile-activity), #configured .card > .note { display: none; }
     .card .top { flex-wrap: wrap; }
     .card .id { min-inline-size: 0; overflow-wrap: anywhere; }
     .status-text { flex-basis: 100%; margin-inline-start: 19px; white-space: normal; font-size: .85rem; }
@@ -162,6 +170,38 @@
   td .tag { margin: 1px 2px 1px 0; }
   ul.rules { margin: 10px 0 0; padding-left: 20px; color: var(--muted); font-size: .86rem; }
   @media (max-width: 520px) { td.mono { white-space: normal; overflow-wrap: anywhere; } }
+
+  /* skill catalog: category -> names -> intro -> detail */
+  .cat { border: 1px solid var(--line); border-radius: 10px; background: var(--panel); margin-bottom: 8px; overflow: hidden; }
+  .cat-h { width: 100%; display: flex; align-items: center; gap: 10px; text-align: left; background: var(--panel); border: 0; border-radius: 0; padding: 11px 13px; font-size: .95rem; }
+  .cat-h:hover { background: var(--panel-2); }
+  .cat-h .tw { color: var(--muted); width: 12px; flex: none; }
+  .cat-h b { font-weight: 600; }
+  .cat-h .count { margin-left: auto; white-space: nowrap; }
+  .skill-names { list-style: none; margin: 0; padding: 0 0 6px; border-top: 1px solid var(--line); }
+  .skill-names > li { border-bottom: 1px solid var(--line); }
+  .skill-names > li:last-child { border-bottom: 0; }
+  .skill-name { width: 100%; text-align: left; background: transparent; border: 0; border-radius: 0; padding: 9px 13px 9px 32px; font-size: .9rem; display: flex; gap: 8px; align-items: baseline; }
+  .skill-name:hover { background: var(--panel-2); }
+  .skill-name[aria-expanded="true"] { color: var(--accent); font-weight: 600; }
+  .skill-name .pill { color: var(--muted); }
+  .skill-box { padding: 0 13px 12px 32px; }
+  .skill-intro { display: block; width: 100%; text-align: left; background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px; padding: 11px 13px; font-size: .86rem; }
+  button.skill-intro:hover { border-color: var(--accent); }
+  .skill-intro dl { display: grid; grid-template-columns: 86px minmax(0, 1fr); gap: 3px 10px; margin: 8px 0 0; }
+  .skill-intro dt { color: var(--muted); }
+  .skill-intro dd { margin: 0; overflow-wrap: anywhere; }
+  .skill-intro .hint { color: var(--muted); margin-top: 8px; display: block; }
+  .skill-detail { margin-top: 10px; border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; background: var(--panel); line-height: 1.6; overflow-wrap: anywhere; }
+  .skill-detail pre { white-space: pre; overflow: auto; max-height: 50dvh; padding: 10px; background: var(--panel-2); border-radius: 8px; }
+  .skill-detail h1, .skill-detail h2, .skill-detail h3 { margin-block: 16px 7px; font-size: 1rem; }
+  .tag.installed { color: var(--warn); border-color: var(--warn); }
+  .skill-chip { font-family: var(--mono); font-size: .78rem; padding: 2px 9px; border-radius: 999px; background: var(--panel-2); border: 1px solid var(--line); color: var(--accent); cursor: pointer; }
+  .skill-chip:hover { border-color: var(--accent); }
+  .unbound { display: flex; flex-direction: column; gap: 8px; }
+  .unbound-cat { display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; }
+  .unbound-cat > b { font-weight: 600; font-size: .85rem; min-width: 96px; }
+  .rel-skills { display: flex; flex-wrap: wrap; gap: 6px; }
 
   /* persona-only list */
   .plist { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 8px; }
@@ -207,6 +247,17 @@
     #definition-viewer { width: calc(100% - 12px); max-height: calc(100dvh - 12px); }
     .viewer-head, .viewer-body { padding: 12px; }
     .definition-list { grid-template-columns: minmax(0, 1fr); }
+    /* After the catalog rules above, so these win on source order. */
+    .tabs { gap: 4px; }
+    .tabs button { flex: 1 1 auto; padding: 10px 6px; font-size: .8rem; justify-content: center; }
+    .cat-h { padding: 11px 10px; gap: 7px; }
+    .cat-h .count { font-size: .76rem; }
+    .skill-name { padding: 10px 10px 10px 22px; flex-wrap: wrap; }
+    .skill-box { padding: 0 10px 12px 22px; }
+    .skill-intro dl { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .skill-intro dt { margin-top: 7px; }
+    .skill-detail { padding: 10px; }
+    .unbound-cat > b { min-width: auto; flex-basis: 100%; }
   }
 </style>
 </head>
@@ -222,6 +273,14 @@
     </div>
   </header>
 
+  <nav class="tabs" role="tablist" aria-label="Dashboard sections" lang="zh-CN">
+    <button type="button" role="tab" id="tab-overview" data-tab="overview" aria-controls="panel-overview" aria-selected="true">总览 Overview</button>
+    <button type="button" role="tab" id="tab-relations" data-tab="relations" aria-controls="panel-relations" aria-selected="false" tabindex="-1">Agent · Skill</button>
+    <button type="button" role="tab" id="tab-catalog" data-tab="catalog" aria-controls="panel-catalog" aria-selected="false" tabindex="-1">Skill 目录</button>
+    <button type="button" role="tab" id="tab-config" data-tab="config" aria-controls="panel-config" aria-selected="false" tabindex="-1">配置 Config</button>
+  </nav>
+
+  <div class="panel" id="panel-overview" role="tabpanel" aria-labelledby="tab-overview" tabindex="0">
   <section id="s-office">
     <h2>Office <span class="count" id="office-count"></span> <span class="src">configured agents from REGISTRY.md §1 · seats from /api/active</span></h2>
     <div class="office">
@@ -254,12 +313,27 @@
     <div class="runs-h">Recent runs <span id="runs-sub">—</span></div>
     <div class="tablewrap"><table id="runs"><thead><tr><th></th><th>Agent</th><th>Task</th><th>Started</th><th>State</th><th>Stage</th></tr></thead><tbody></tbody></table></div>
   </section>
+  </div>
 
-  <section id="s-skills" class="definitions-section" lang="zh-CN">
-    <h2>Skills <span class="count" id="skills-count"></span> <span class="src">skills/**/SKILL.md · summary 来自 frontmatter description</span></h2>
-    <div id="skills-list" class="definition-list"><p class="note">正在加载…</p></div>
+  <div class="panel" id="panel-relations" role="tabpanel" aria-labelledby="tab-relations" tabindex="0" hidden lang="zh-CN">
+  <section id="s-relations">
+    <h2>Agent · Skill 关系 <span class="count" id="relations-count"></span> <span class="src">agents/*.md frontmatter <code>skills:</code> 是唯一来源</span></h2>
+    <div class="cards" id="relations"><p class="note">正在加载…</p></div>
+    <div class="runs-h">未绑定的 skill <span id="unbound-sub">—</span></div>
+    <div id="unbound" class="unbound"></div>
+    <p class="note" id="relations-warnings"></p>
   </section>
+  </div>
 
+  <div class="panel" id="panel-catalog" role="tabpanel" aria-labelledby="tab-catalog" tabindex="0" hidden lang="zh-CN">
+  <section id="s-catalog">
+    <h2>Skill 目录 <span class="count" id="catalog-count"></span> <span class="src">skills/**/SKILL.md · 已安装清单来自 skills/installed.json</span></h2>
+    <p class="note">点分类展开名称 · 点名称看简介 · 再点简介看 SKILL.md 全文（已安装的第三方 skill 只给简介）</p>
+    <div id="catalog"><p class="note">正在加载…</p></div>
+  </section>
+  </div>
+
+  <div class="panel" id="panel-config" role="tabpanel" aria-labelledby="tab-config" tabindex="0" hidden>
   <section id="s-configured">
     <h2>Configured agents <span class="count" id="configured-count"></span> <span class="src">REGISTRY.md §1 · agents/*.md frontmatter · status from /api/active</span></h2>
     <div class="cards" id="configured"></div>
@@ -302,6 +376,7 @@
     <div class="tablewrap"><table id="activity"><thead><tr><th></th><th>Agent</th><th>Session</th><th>Kind</th><th>Status</th><th>Model</th><th>Last update</th><th>Tokens</th></tr></thead><tbody></tbody></table></div>
     <details id="activity-debug"><summary>Probe details</summary><pre></pre></details>
   </section>
+  </div>
 
   <footer>
     Read-only view. Source of truth: <code>agents/REGISTRY.md</code> for the roster and routing, each <code>agents/&lt;name&gt;.md</code> for persona frontmatter, <code>WORKFLOW.md</code> for the pipeline. Edit those files, not this page.
@@ -575,19 +650,233 @@
     $('#warnings').textContent = (agentsData.warnings || []).join(' · ');
   }
 
-  function renderSkills() {
-    var rows = (skillsData && skillsData.skills) || [];
-    $('#skills-count').textContent = rows.length + ' skills';
-    if (!rows.length) { $('#skills-list').innerHTML = '<p class="note">暂无 skill 或来源暂不可用</p>'; return; }
-    var groups = {};
-    rows.forEach(function (s) { (groups[s.category] = groups[s.category] || []).push(s); });
-    $('#skills-list').innerHTML = Object.keys(groups).sort().map(function (cat) {
-      var items = groups[cat].map(function (s) {
-        return '<div class="definition-row"><b>' + esc(s.name) + '</b><div class="note">' + esc(s.description || '—') + '</div><div class="pf mono">' + esc(s.path) + '</div></div>';
-      }).join('');
-      return '<div class="definition-row" style="grid-column:1/-1"><b>' + esc(cat) + '</b> <span class="count">' + groups[cat].length + '</span></div>' + items;
-    }).join('');
+  // ---- tabs + hash state -------------------------------------------------
+  // #tab=catalog&cat=design,ops&skill=design__brand&detail=1
+  var TABS = ['overview', 'relations', 'catalog', 'config'];
+  var SKILL_ID = /^[A-Za-z0-9][A-Za-z0-9_-]*$/;
+  var view = { tab: 'overview', cats: [], skill: null, detail: false };
+
+  function readView() {
+    var raw = {};
+    location.hash.replace(/^#/, '').split('&').forEach(function (kv) {
+      if (!kv) return;
+      var i = kv.indexOf('=');
+      try { raw[decodeURIComponent(i < 0 ? kv : kv.slice(0, i))] = i < 0 ? '' : decodeURIComponent(kv.slice(i + 1)); } catch (e) { /* keep defaults */ }
+    });
+    view.tab = TABS.indexOf(raw.tab) >= 0 ? raw.tab : TABS[0];
+    view.cats = String(raw.cat || '').split(',').filter(Boolean);
+    view.skill = SKILL_ID.test(raw.skill || '') ? raw.skill : null;
+    view.detail = raw.detail === '1' && !!view.skill;
   }
+
+  function writeView() {
+    var parts = ['tab=' + view.tab];
+    if (view.cats.length) parts.push('cat=' + view.cats.join(','));
+    if (view.skill) parts.push('skill=' + view.skill);
+    if (view.skill && view.detail) parts.push('detail=1');
+    var hash = '#' + parts.join('&');
+    // replaceState: tab clicks should not fill the back button.
+    if (location.hash !== hash) history.replaceState(null, '', hash);
+  }
+
+  function applyTabs() {
+    TABS.forEach(function (t) {
+      var tab = document.getElementById('tab-' + t), panel = document.getElementById('panel-' + t);
+      var on = t === view.tab;
+      tab.setAttribute('aria-selected', on ? 'true' : 'false');
+      tab.tabIndex = on ? 0 : -1;
+      panel.hidden = !on;
+    });
+  }
+
+  function selectTab(name, focus) {
+    view.tab = TABS.indexOf(name) >= 0 ? name : TABS[0];
+    writeView(); applyTabs();
+    if (focus) document.getElementById('tab-' + view.tab).focus();
+  }
+
+  $('.tabs').addEventListener('click', function (event) {
+    var button = event.target.closest('[role="tab"]');
+    if (button) selectTab(button.dataset.tab);
+  });
+  $('.tabs').addEventListener('keydown', function (event) {
+    var step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+    var index = TABS.indexOf(view.tab);
+    if (step) index = (index + step + TABS.length) % TABS.length;
+    else if (event.key === 'Home') index = 0;
+    else if (event.key === 'End') index = TABS.length - 1;
+    else return;
+    event.preventDefault();
+    selectTab(TABS[index], true);
+  });
+
+  // ---- tab 3: skill catalog (category -> names -> intro -> SKILL.md) ------
+  var skillDetail = {};   // id -> rendered html, or null while in flight
+
+  function skillById(id) {
+    return ((skillsData && skillsData.skills) || []).find(function (s) { return s.id === id; });
+  }
+
+  function ensureDetail(id) {
+    if (skillDetail[id] !== undefined) return;
+    skillDetail[id] = null;
+    var fill = function (html) {
+      skillDetail[id] = html;
+      var el = document.getElementById('detail-' + id);
+      if (el) el.innerHTML = html;
+    };
+    getJSON('/api/skills/' + encodeURIComponent(id)).then(function (d) {
+      fill(d.format === 'md' ? markdown(d.content) : '<pre>' + esc(d.content) + '</pre>');
+    }, function () {
+      fill('<p class="note">SKILL.md 暂不可用。</p>');
+    });
+  }
+
+  function introHtml(s) {
+    var body = '<b>' + esc(s.name) + '</b>' +
+      '<div class="note" style="margin-top:4px">' + esc(s.description || '该 skill 没有 description') + '</div>' +
+      '<dl><dt>分类</dt><dd>' + esc(s.category) + '</dd>' +
+      '<dt>使用它的 agent</dt><dd>' + (s.agents && s.agents.length ? esc(s.agents.join(', ')) : '— 未被任何 agent 绑定') + '</dd>' +
+      '<dt>来源</dt><dd>' + (s.installed ? '已安装的第三方 skill（skills/installed.json）' : '总部自建') + '</dd></dl>';
+    if (!s.has_detail) {
+      return '<div class="skill-intro">' + body +
+        '<span class="hint">已安装的 skill 只展示简介，不返回 SKILL.md 全文。</span></div>';
+    }
+    return '<button type="button" class="skill-intro" data-intro="' + esc(s.id) + '" aria-expanded="' + (view.detail ? 'true' : 'false') + '">' + body +
+      '<span class="hint">' + (view.detail ? '再点一下收起 SKILL.md 全文' : '点这块简介看 SKILL.md 全文') + '</span></button>';
+  }
+
+  function skillRow(s) {
+    var open = view.skill === s.id;
+    var marks = (s.installed ? '<span class="tag installed">installed</span>' : '') +
+      (s.agents && s.agents.length ? '<span class="tag">' + esc(s.agents.join(' · ')) + '</span>' : '');
+    var row = '<button type="button" class="skill-name" data-skill="' + esc(s.id) + '" aria-expanded="' + (open ? 'true' : 'false') + '">' +
+      '<span>' + esc(s.name) + '</span>' + marks + '</button>';
+    var box = '';
+    if (open) {
+      box = '<div class="skill-box">' + introHtml(s);
+      if (view.detail && s.has_detail) {
+        ensureDetail(s.id);
+        box += '<div class="skill-detail" id="detail-' + esc(s.id) + '">' + (skillDetail[s.id] || '<p class="note">正在读取…</p>') + '</div>';
+      }
+      box += '</div>';
+    }
+    return '<li id="skill-' + esc(s.id) + '">' + row + box + '</li>';
+  }
+
+  function renderCatalog(focusSelector) {
+    var data = skillsData || {};
+    var cats = data.categories || [], skills = data.skills || [];
+    $('#catalog-count').textContent = skills.length ? (skills.length + ' skills · ' + cats.length + ' 分类') : '';
+    var byCat = {};
+    skills.forEach(function (s) { (byCat[s.category] = byCat[s.category] || []).push(s); });
+    $('#catalog').innerHTML = cats.map(function (c) {
+      var open = view.cats.indexOf(c.id) >= 0;
+      return '<div class="cat">' +
+        '<button type="button" class="cat-h" data-cat="' + esc(c.id) + '" aria-expanded="' + (open ? 'true' : 'false') + '">' +
+          '<span class="tw" aria-hidden="true">' + (open ? '▾' : '▸') + '</span><b>' + esc(c.id) + '</b>' +
+          '<span class="count">' + c.count + ' skills' + (c.installed ? ' · ' + c.installed + ' installed' : '') + '</span>' +
+        '</button>' +
+        (open ? '<ul class="skill-names">' + (byCat[c.id] || []).map(skillRow).join('') + '</ul>' : '') +
+      '</div>';
+    }).join('') || '<p class="note">暂无 skill 或来源暂不可用</p>';
+    if (focusSelector) {
+      var el = document.querySelector(focusSelector);
+      if (el) el.focus({ preventScroll: true });
+    }
+  }
+
+  function openSkill(id) {
+    var s = skillById(id);
+    if (s && view.cats.indexOf(s.category) < 0) view.cats.push(s.category);
+    view.skill = id;
+    view.detail = false;
+    selectTab('catalog');
+    renderCatalog();
+    var el = document.getElementById('skill-' + id);
+    if (el) {
+      el.scrollIntoView({ block: 'center' });
+      var button = el.querySelector('.skill-name');
+      if (button) button.focus({ preventScroll: true });
+    }
+  }
+
+  $('#catalog').addEventListener('click', function (event) {
+    var intro = event.target.closest('[data-intro]');
+    if (intro) {
+      view.detail = !view.detail;
+      writeView(); renderCatalog('[data-intro="' + intro.dataset.intro + '"]');
+      return;
+    }
+    var name = event.target.closest('[data-skill]');
+    if (name) {
+      var id = name.dataset.skill;
+      var same = view.skill === id;
+      view.skill = same ? null : id;
+      view.detail = false;
+      writeView(); renderCatalog('[data-skill="' + id + '"]');
+      return;
+    }
+    var cat = event.target.closest('[data-cat]');
+    if (cat) {
+      var at = view.cats.indexOf(cat.dataset.cat);
+      if (at >= 0) view.cats.splice(at, 1); else view.cats.push(cat.dataset.cat);
+      writeView(); renderCatalog('[data-cat="' + cat.dataset.cat + '"]');
+    }
+  });
+
+  // ---- tab 2: agent -> skill relationships -------------------------------
+  function skillChip(id) {
+    var s = skillById(id) || { id: id, name: id, category: '', installed: false };
+    return '<button type="button" class="skill-chip" data-jump="' + esc(id) + '" title="' + esc((s.category ? s.category + ' · ' : '') + (s.description || '')) + '">' +
+      esc(s.name) + (s.installed ? ' ⚙' : '') + '</button>';
+  }
+
+  function renderRelations() {
+    var data = skillsData || {};
+    var agents = data.agents || [], unbound = data.unbound || [];
+    var bound = agents.filter(function (a) { return (a.skills || []).length; });
+    $('#relations-count').textContent = agents.length ? (agents.length + ' personas · ' + bound.length + ' 已绑定 skill') : '';
+    $('#relations').innerHTML = agents.map(function (a) {
+      var chips = (a.skills || []).map(skillChip).join('');
+      var missing = (a.missing || []).length ? '<div class="note err">frontmatter 里找不到的 skill：' + esc(a.missing.join(', ')) + '</div>' : '';
+      return '<div class="card">' +
+        '<div class="top"><span class="id mono">' + esc(a.name || a.file) + '</span>' +
+          '<span class="status-text">' + ((a.configured_as || []).length ? esc(a.configured_as.join(', ')) : 'persona only') + '</span></div>' +
+        '<div class="kv"><b>file</b><span class="mono">' + esc(a.file) + '</span>' +
+          '<b>skills</b><span class="rel-skills">' + (chips || '<span class="note">— frontmatter <code>skills:</code> 为空</span>') + '</span></div>' +
+        missing +
+      '</div>';
+    }).join('') || '<p class="note">暂无 persona 或来源暂不可用</p>';
+
+    $('#unbound-sub').textContent = unbound.length + ' 个 skill 没有被任何 agent 的 frontmatter 引用';
+    var byCat = {};
+    unbound.forEach(function (id) {
+      var s = skillById(id) || { category: '?' };
+      (byCat[s.category] = byCat[s.category] || []).push(id);
+    });
+    $('#unbound').innerHTML = Object.keys(byCat).sort().map(function (cat) {
+      return '<div class="unbound-cat"><b>' + esc(cat) + '</b>' + byCat[cat].map(skillChip).join('') + '</div>';
+    }).join('') || '<p class="note">所有 skill 都被至少一个 agent 绑定</p>';
+
+    $('#relations-warnings').textContent = (data.warnings || []).join(' · ');
+  }
+
+  $('#relations').addEventListener('click', function (event) {
+    var jump = event.target.closest('[data-jump]');
+    if (jump) openSkill(jump.dataset.jump);
+  });
+  $('#unbound').addEventListener('click', function (event) {
+    var jump = event.target.closest('[data-jump]');
+    if (jump) openSkill(jump.dataset.jump);
+  });
+
+  window.addEventListener('hashchange', function () {
+    readView();
+    // Rewrite the URL from the state we accepted, so an edited or stale hash
+    // cannot keep showing values the page ignored.
+    writeView(); applyTabs(); renderCatalog();
+  });
 
   function renderActive() {
     var head = $('#activity-head'), body = $('#activity tbody'), dbg = $('#activity-debug pre');
@@ -741,9 +1030,14 @@
     return Promise.all([
       getJSON('/api/agents').then(function (d) { agentsData = d; }, function (e) { succeeded = false; errors.push('/api/agents failed: ' + e); }),
       getJSON('/api/active').then(function (d) { activeData = d; }, function (e) { succeeded = false; errors.push('/api/active failed: ' + e); activeData = { available: false, note: '/api/active failed: ' + e }; }),
-      getJSON('/api/skills').then(function (d) { skillsData = d; renderSkills(); }, function () { skillsData = { skills: [] }; renderSkills(); })
+      // Rendered as soon as it lands: the catalog does not wait on the CLI probe.
+      getJSON('/api/skills').then(function (d) { skillsData = d; renderCatalog(); renderRelations(); },
+        function (e) {
+          skillsData = { skills: [], categories: [], agents: [], unbound: [], warnings: ['/api/skills failed: ' + e] };
+          renderCatalog(); renderRelations();
+        })
     ]).then(function () {
-      renderAgents(); renderOffice(); renderWorkflow(); renderActive(); renderSkills();
+      renderAgents(); renderOffice(); renderWorkflow(); renderActive(); renderCatalog(); renderRelations();
       if (errors.length) $('#warnings').textContent = errors.join(' · ');
       if (succeeded) lastUpdated = Date.now();
       updateRefreshAge();
@@ -751,6 +1045,8 @@
     });
   }
 
+  readView();
+  applyTabs();
   $('#refresh').addEventListener('click', refresh);
   var timer = null;
   function arm() { if (timer) clearInterval(timer); timer = null; if ($('#auto').checked) timer = setInterval(refresh, 30000); }
