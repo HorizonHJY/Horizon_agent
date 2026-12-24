@@ -132,7 +132,7 @@ the e2e suite, does not change product code).
   there.
 - Evidence goes in the repo: `Doc/fix-shots/<date>-<topic>/` for screenshots and
   measurements, `Doc/log.md` for the result. A path under `/tmp` is not
-  evidence.
+  evidence. 项目档案（`projects/<project>.md`）另有规定的，按项目档案。
 - Verdict: **ACCEPT / REJECT**, with the missing or unverified items named.
 - 任何画面截图（含第一版草稿）发给 Horizon 前，先过 `agents/lessons/frontend.md` 开头的样稿关卡：自己打开 390 和 1440 截图逐条看，有一条不过就不发：作者自己先改；QA 发现的记 REJECT 退回开发。Horizon 指出的画面问题由处理的人写进汇报，main 记进同一文件。
 - 开发完先由 agent 自己验收；验收通过后把截图发给 Horizon；Horizon 看完说没问题，才能上生产。没等到他点头不上线。项目验收档案明确写明无生产目标、可 agent 自验收的例外，按项目档案执行。
