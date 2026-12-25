@@ -48,7 +48,7 @@ A one-page note in Chinese: direction and reason, palette, type, layout at both
 widths, asset list, states (empty, loading, error, full), motion, sample paths,
 gate answers, and open questions for Horizon.
 
-Once the gate passes, the draft goes to development without being shown to
+Once the gate passes, the draft goes to development; it need not be shown to
 Horizon first. Ask Horizon only about points you are unsure of, each with the
 sample and your recommended answer. Pre-release screenshots still go to Horizon
 every time (WORKFLOW ⑤).
