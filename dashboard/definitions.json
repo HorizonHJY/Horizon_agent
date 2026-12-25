@@ -21,6 +21,11 @@
       "path": "agents/database-reviewer.md"
     },
     {
+      "id": "frontend-designer",
+      "title": "frontend-designer",
+      "path": "agents/frontend-designer.md"
+    },
+    {
       "id": "implementer",
       "title": "implementer",
       "path": "agents/implementer.md"
@@ -44,6 +49,11 @@
       "id": "data-viz",
       "title": "data-viz",
       "path": "agents/data-viz.md"
+    },
+    {
+      "id": "frontend-developer",
+      "title": "frontend-developer",
+      "path": "agents/frontend-developer.md"
     },
     {
       "id": "code-reviewer",

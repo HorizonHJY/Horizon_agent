@@ -130,8 +130,8 @@ class Definitions(HttpCase):
         entries = serve.load_definitions()
         # Grouped as in WORKFLOW.md: ① requirements, ② plan, ③ dev, ④ review, ⑤ QA, ⑥ release, cross-group.
         names = set(("requirements-analyst "
-                     "planner architect database-reviewer "
-                     "implementer tdd-guide build-error-resolver refactor-cleaner data-viz "
+                     "planner architect database-reviewer frontend-designer "
+                     "implementer tdd-guide build-error-resolver refactor-cleaner data-viz frontend-developer "
                      "code-reviewer python-reviewer security-reviewer frontend-reviewer taste-reviewer "
                      "e2e-runner "
                      "doc-updater "
@@ -142,7 +142,7 @@ class Definitions(HttpCase):
         self.assertEqual({v['path'] for v in entries.values() if v['group'] == 'projects'}, {
             '../Horisation/CLAUDE.md', '../Horisation/AGENTS.md', 'CLAUDE.md',
             '../StockTrading/CLAUDE.md', '/Users/horizon/AGENTS.md', '../horizon_profile/AGENTS.md'})
-        self.assertEqual(len(entries), 26)
+        self.assertEqual(len(entries), 28)
 
     def test_unlisted_ids_and_traversal_are_404(self):
         variants = ['unknown', '../agents/implementer.md', '%2e%2e/agents/implementer.md',
@@ -293,7 +293,7 @@ class Definitions(HttpCase):
     def test_sources_fail_independently(self):
         with patch.object(serve, 'OPENCLAW_CONFIG', '/does-not-exist'), patch.object(serve, 'probe_automations', side_effect=RuntimeError):
             body = serve.build_definitions_payload()
-        self.assertEqual(len(body['definitions']), 26)
+        self.assertEqual(len(body['definitions']), 28)
         self.assertEqual(body['agents'], {})
         self.assertEqual(body['mcp_servers'], [])
         self.assertEqual(body['automations'], [])
