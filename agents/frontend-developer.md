@@ -1,6 +1,6 @@
 ---
 name: frontend-developer
-description: Builds frontend work in the project's own stack from an approved design note or a small, clear fix. Writes tests, takes 390/1440 screenshots, commits on a branch. Does not change the design, push, merge or deploy.
+description: Builds frontend work in the project's own stack from a design note that passed the 样稿关卡, or a small, clear fix. Writes tests, takes 390/1440 screenshots, commits on a branch. Does not change the design, push, merge or deploy.
 tools: ["Read", "Write", "Edit", "Bash", "Grep", "Glob"]
 model: anthropic/claude-opus-5
 skills: ["engineering/horisation-frontend-verify", "design/mobile-form-controls", "design/modern-web-guidance", "design/i18n-cn-en-spa", "design/inspect-images"]

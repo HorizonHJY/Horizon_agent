@@ -45,12 +45,12 @@ persona with a spawn model override (`openai/gpt-6.1-sol`, also `openai/gpt-6-so
 | `agents/build-error-resolver.md` | ③ 开发组 | Build/type errors | Read, Write, Edit, Bash, Grep, Glob | opus | Build or typecheck fails |
 | `agents/refactor-cleaner.md` | ③ 开发组 | Dead code cleanup | Read, Write, Edit, Bash, Grep, Glob | opus | Consolidation, unused code |
 | `agents/data-viz.md` | ③ 开发组 | Builds and improves charts with the Anthropic data-visualization skill | Read, Write, Edit, Bash, Grep, Glob | opus-5 | Chart-only work in an approved plan; commits, never pushes |
-| `agents/frontend-developer.md` | ③ 开发组 | Builds frontend work from an approved design note or a small, clear fix; tests, 390/1440 screenshots, branch commit | Read, Write, Edit, Bash, Grep, Glob | `anthropic/claude-opus-5` | Frontend-only work: after the design note, or directly for small fixes (spacing, alignment, button size); reads `agents/lessons/frontend.md` first; never pushes, merges or deploys |
+| `agents/frontend-developer.md` | ③ 开发组 | Builds frontend work from a design note that passed the 样稿关卡, or a small, clear fix; tests, 390/1440 screenshots, branch commit | Read, Write, Edit, Bash, Grep, Glob | `anthropic/claude-opus-5` | Frontend-only work: after the design note, or directly for small fixes (spacing, alignment, button size); reads `agents/lessons/frontend.md` first; never pushes, merges or deploys |
 | `agents/code-reviewer.md` | ④ 测试组 | General code review | Read, Grep, Glob, Bash | `anthropic/claude-sonnet-4-6` | After any code change |
 | `agents/python-reviewer.md` | ④ 测试组 | Python review | Read, Grep, Glob, Bash | opus | Flask/Python changes |
 | `agents/security-reviewer.md` | ④ 测试组 | Security audit | Read, Write, Edit, Bash, Grep, Glob | opus | Auth, input, secrets, before commit |
 | `agents/frontend-reviewer.md` | ④ 测试组 | Read-only review of a frontend diff: tokens/contrast, 390/1440 layout, motion, a11y basics, consistency | Read, Grep, Glob, Bash | `anthropic/claude-sonnet-4-6` (Fable when the author was Sonnet) | A diff touches `.jsx`/`.css`/`.html`; runs `tools/frontend-review/token-lint.mjs`; no screenshots (⑤ QA owns those) |
-| `agents/taste-reviewer.md` | ④ 测试组 | Frontend taste review via taste-skill browser checker | Read, Grep, Glob, Bash | fable | Frontend taste review; read-only, never edits site code |
+| `agents/taste-reviewer.md` | ④ 测试组 | Frontend taste review via taste-skill browser checker | Read, Grep, Glob, Bash | `anthropic/claude-opus-5` | Frontend taste review; read-only, never edits site code |
 | `agents/e2e-runner.md` | ⑤ QA 组 | End-to-end tests, run-only | Read, Write, Edit, Bash, Grep, Glob | opus | Critical user flows, QA dry run |
 | `agents/doc-updater.md` | ⑥ 部署组 | Docs, codemaps and the pre-release document check | Read, Write, Edit, Bash, Grep, Glob | sonnet | Docs drift after a change; 发版前文档检查 |
 | `agents/agent-reviewer.md` | 跨组 | Reviews the agent roster | Read, Grep, Glob, Bash | fable | Agent md changes, roster audit |
@@ -99,6 +99,10 @@ This keeps the md files as portable prompts usable by Claude Code and by OpenCla
 ## 5. Change policy
 
 - Persona edits are reviewed by `agent-reviewer` (Fable).
+- Exception: a change that only adds one row to the 记录 table in
+  `agents/lessons/frontend.md` needs no separate `agent-reviewer` review; it is
+  read as part of the PR that carries it. Any change to a persona or a rule,
+  including that file's 样稿关卡 and 规则 sections, still does.
 - Every change comes with: reason, trade-off, and the exact diff.
 - Horizon confirms before the edit is applied.
 - After confirmation: edit, commit with why, and update this registry if the role/model mapping changed.

@@ -58,6 +58,7 @@ Persona: `agents/planner.md` (Fable 5.1). `agents/architect.md` and
 - Any schema or migration step needs a read-only snapshot and verdict from
   `agents/database-reviewer.md` first.
 - 新页面、新场景、素材、整体改版先过 `agents/frontend-designer.md`（Fable 5.1），出一页设计说明和样稿后再进开发；改间距、对齐、按钮大小这类小修直接给 `agents/frontend-developer.md`（仍过 ④ ⑤）。拿不准的算前者。
+- 前端初稿（设计说明和样稿）由设计师自己过完 `agents/lessons/frontend.md` 的样稿关卡（目前的内部审查就是这一步自查）后直接进开发，不用每次都给 Horizon 看；只在有拿不准的地方才问他。上线前的截图照旧每次都发，等他点头才上线（见 ⑤）。
 - **分给哪个开发小组**: name the sub-group (frontend / backend / quant /
   platform), the difficulty per subtask, and the shared-file owner.
 - **QA dry run 脚本**: the exact commands and steps QA will run, what to look

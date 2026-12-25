@@ -200,7 +200,7 @@ by `test_serve.py` — fails the test run instead of shipping a dead link.
 document belongs upstream and some are large. Nothing is inferred from file
 size. A manifest entry matching no skill folder is a validation warning.
 
-`dashboard/definitions.json` is the administrator-owned whitelist: exactly 20
+`dashboard/definitions.json` is the administrator-owned whitelist: exactly 22
 agent Markdown files (including REGISTRY), listed in the `WORKFLOW.md` group
 order, and six project documents. IDs are the
 only request input used for lookup; request strings never become filesystem
