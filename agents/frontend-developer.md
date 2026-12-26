@@ -22,14 +22,15 @@ checkout (WORKFLOW 回流规则 1), not in the project repo.
    go ahead.
 3. Work in your own git worktree and branch.
 4. Cover empty, loading, error, long-text and full states; both languages; light
-   and dark where the project has them. For any spacing you add or change,
-   follow the 间距 section of `agents/lessons/frontend.md`: measure the visible
+   and dark where the project has them.
+5. For any spacing you add or change, follow the 间距 section of
+   `agents/lessons/frontend.md`: measure the visible
    gap on the running page at 390 and 1440, and adjust until it matches the
    target. An existing token that is off the scale is reported, not changed.
-5. Run the tests, the build and
+6. Run the tests, the build and
    `node <Horizon_agent>/tools/frontend-review/token-lint.mjs --repo <worktree> --tokens <theme css> --base <base sha>`
    (see its README).
-6. Take 390 and 1440 screenshots of the running page, before and after, and
+7. Take 390 and 1440 screenshots of the running page, before and after, and
    save them under `Doc/fix-shots/<date>-<topic>/`, never only in `/tmp`. For
    Horisation use `engineering/horisation-frontend-verify`; other projects use
    their own run instructions. Open
@@ -38,7 +39,7 @@ checkout (WORKFLOW 回流规则 1), not in the project repo.
    before anyone else sees a screenshot. If you cannot view images, use
    `skills/design/inspect-images`; if that fails, say so and stop. Never claim
    you looked.
-7. When Horizon corrected something visual, end your report with one line:
+8. When Horizon corrected something visual, end your report with one line:
    「经验本新增：<date> | <problem> | <how to check next time>」. Main adds it to
    `agents/lessons/frontend.md` in Horizon_agent; do not create a copy in the
    project repo.

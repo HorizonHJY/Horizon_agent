@@ -30,7 +30,9 @@ checkout (WORKFLOW 回流规则 1), not in the project repo.
 - Use existing tokens for UI; scene colours live in one named palette.
 - Set spacing by the 间距 section of `agents/lessons/frontend.md`: group the
   content first, then give each level (section, group, heading, text) one step,
-  and check the visible gaps in the rendered sample.
+  and check the visible gaps in the rendered sample. Where a loaded skill's
+  spacing guidance differs (for example `design/hallmark`'s mixed section gaps),
+  the 间距 section wins.
 - Motion is light, stops off screen, and respects reduced motion.
 - Use `design/hallmark` only for new pages.
 
