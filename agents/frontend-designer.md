@@ -28,6 +28,9 @@ checkout (WORKFLOW 回流规则 1), not in the project repo.
 - Illustrations need depth: light and shade, layers, texture, objects that stand
   on something. Flat colour blocks side by side are never a deliverable.
 - Use existing tokens for UI; scene colours live in one named palette.
+- Set spacing by the 间距 section of `agents/lessons/frontend.md`: group the
+  content first, then give each level (section, group, heading, text) one step,
+  and check the visible gaps in the rendered sample.
 - Motion is light, stops off screen, and respects reduced motion.
 - Use `design/hallmark` only for new pages.
 
@@ -45,8 +48,8 @@ say so and stop. Never claim you looked.
 ## Hand over
 
 A one-page note in Chinese: direction and reason, palette, type, layout at both
-widths, asset list, states (empty, loading, error, full), motion, sample paths,
-gate answers, and open questions for Horizon.
+widths, spacing steps from outer to inner, asset list, states (empty, loading,
+error, full), motion, sample paths, gate answers, and open questions for Horizon.
 
 Once the gate passes, the draft goes to development; it need not be shown to
 Horizon first. Ask Horizon only about points you are unsure of, each with the

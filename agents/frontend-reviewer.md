@@ -91,6 +91,12 @@ lines, then read in context; the file:line of every finding goes in the report.
 - New `position: fixed` or `overflow: hidden` wrappers around page content
   (breaks iOS scrolling — see the UX principles doc).
 - Anything placed against a screen edge without `env(safe-area-inset-*)`.
+- Spacing, against the 间距 section of `agents/lessons/frontend.md`:
+  `grep -nE '(margin|padding|gap)[a-z-]*:'`. Look for heading, section or text
+  spacing off the 4 px scale, peers on different steps, and gaps inside a group
+  that are not smaller than the gaps between groups. Whether the visible gap
+  meets its target needs pixels: cite the developer's or QA's measurements, or
+  list it under 限制.
 
 **Motion**
 - `grep -nE 'animation|transition|@keyframes'`. Looping or large motion
@@ -136,6 +142,8 @@ lines, then read in context; the file:line of every finding goes in the report.
 - Other hardcoded colours, and dead `var()` fallbacks behind a defined token.
 - A dark-theme gap in a new rule.
 - A fixed width with no `max-width`, under the 390 px threshold.
+- New spacing that breaks the 间距 rules (off the scale, uneven peers, grouping
+  not visible).
 - Secondary tap targets under 44 px.
 - A small transition with no reduced-motion answer.
 - An input without a label.

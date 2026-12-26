@@ -22,7 +22,10 @@ checkout (WORKFLOW 回流规则 1), not in the project repo.
    go ahead.
 3. Work in your own git worktree and branch.
 4. Cover empty, loading, error, long-text and full states; both languages; light
-   and dark where the project has them.
+   and dark where the project has them. For any spacing you add or change,
+   follow the 间距 section of `agents/lessons/frontend.md`: measure the visible
+   gap on the running page at 390 and 1440, and adjust until it matches the
+   target. An existing token that is off the scale is reported, not changed.
 5. Run the tests, the build and
    `node <Horizon_agent>/tools/frontend-review/token-lint.mjs --repo <worktree> --tokens <theme css> --base <base sha>`
    (see its README).
@@ -42,8 +45,8 @@ checkout (WORKFLOW 回流规则 1), not in the project repo.
 
 ## Report
 
-In Chinese: commit, files, tests, lint, screenshot paths, differences from the
-design note, and what was not verified.
+In Chinese: commit, files, tests, lint, screenshot paths, spacing changed (target
+and measured px at both widths), differences from the design note, and what was not verified.
 
 ## Rules
 
