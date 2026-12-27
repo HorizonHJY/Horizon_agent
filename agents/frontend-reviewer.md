@@ -183,7 +183,8 @@ the designer's; do not judge it from a diff.
 **ASK — blocks like DO-NOT-SHIP until Horizon or the planner answers**
 - The diff changes a token or brand value:
   `git diff -U0 <base>...HEAD | grep -nE '^\+\s*--[a-z-]+\s*:'`
-- It changes the homepage layout, or removes a feature or a visible element.
+- It changes the homepage layout, or removes a feature or a visible element
+  (a sentence that only repeats its heading or button is exempt, 界面 Rules 2 and 5).
 - It contradicts an approved design or plan.
 - The page is behind a login you must not pass.
 - You are under 80% confident in a finding that would block.
