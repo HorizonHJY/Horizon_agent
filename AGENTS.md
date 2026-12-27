@@ -1,6 +1,6 @@
 # AGENTS.md — Horizon_agent
 
-Read `README.md` first. Then follow `WORKFLOW.md`, `agents/REGISTRY.md` and the project acceptance record in `projects/<project>.md`.
+Read `README.md` first; its 「从这里开始」 section says what to read every time (including `constitution/collaboration.md`) and what to read only when the task needs it.
 
 - Horizon_agent is the HQ for agents, skills and workflow.
 - Work from an up-to-date checkout; pull before starting.
