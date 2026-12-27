@@ -66,13 +66,12 @@ literal it misses is still yours to catch.
 
 ## Step 2 — the checklist
 
-Read the unit test and build result from the PR's GitHub check instead of
-running them (`projects/<project>.md` names the check; `WORKFLOW.md` Rules says
-what counts as a pass). Only when the project has no such check, run its unit
+Read the unit test and build result from the PR's GitHub check (`WORKFLOW.md`
+Rules). Only when `projects/<project>.md` lists no such check, run the unit
 tests yourself if `node_modules` is already installed. Do not run `npm ci`: it
-needs the network and writes into the tree. Do not run `npm run test:gates`;
-its route and interaction gates drive a browser, and that is ⑤ QA 组's job, not
-a second opinion from you. If QA has already
+needs the network and writes into the tree. Do not run `npm run test:gates`; its
+route and interaction gates drive a browser, and that is ⑤ QA 组's job, not a
+second opinion from you. If QA has already
 reported gate results for this branch, read them — **a gate failure QA reports
 is a P1** — and if no results exist, say so under 限制 and name QA as the owner.
 

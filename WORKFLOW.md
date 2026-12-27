@@ -111,7 +111,7 @@ context, spawned by main — never by the implementer.
   Sonnet 4.6, or Fable when the author was Sonnet. It runs
   `tools/frontend-review/token-lint.mjs` over the added lines, then checks
   tokens and contrast, motion, accessibility basics and component consistency.
-  It reads code only — screenshots, layout measurement and the browser gates
+  It opens no browser — screenshots, layout measurement and the browser gates
   belong to ⑤ QA 组, and anything it could not check is listed under 限制.
 - Verdict: **SHIP / DO-NOT-SHIP / ASK**. `ASK` means the diff cannot be judged
   without an answer from Horizon or the planner; it blocks like DO-NOT-SHIP
