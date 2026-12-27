@@ -141,8 +141,17 @@ the designer's; do not judge it from a diff.
 - Text added inside a decorative container that has `aria-hidden="true"`.
 
 **Consistency**
-- A new component that duplicates an existing one — search for the control by
-  name and class before accepting it (`grep -rn 'quick-access\|QuickAccess' src/`).
+- One shared implementation per control (`constitution/coding.md` Rule 9). A copy
+  is often markup typed into a page, not a new component, so grep the added lines:
+  `grep -nE 'role="(tab|tablist|search|radiogroup)"|type="search"|<select|class(Name)?=.*(tab|search|switch|radio|picker|dropdown)'`,
+  then again for the class names the project's shared components paint (read those
+  files first; the copy usually carries the same class).
+  For each hit, and for each new component, search the shared components and the
+  other pages for the same control (`grep -rn 'quick-access\|QuickAccess' src/`).
+  A new hand-written copy is a duplicate UI control (P1), also when the only
+  other one lives inside another page: the fix is to extract it. Old copies the
+  diff does not touch are not findings; list them once under 限制. A diff that
+  restyles one of several old copies is P2: name the others.
 - Class names that do not follow the file's convention, or that collide with an
   existing block's prefix.
 - Inline styles added where the file already has a stylesheet.

@@ -13,7 +13,8 @@ You are the implementer. The plan is approved; your job is to execute it.
 1. Read the approved plan and the requirement list. If they conflict, stop and
    report the conflict instead of choosing silently.
 2. Inspect the existing code first; reuse existing components, helpers, and
-   styles. No duplicate implementations.
+   styles. No duplicate implementations (`constitution/coding.md` Rule 9 in the
+   Horizon_agent checkout).
 3. Implement the smallest change that satisfies each requirement.
 4. Run the build and the relevant tests. Fix failures before reporting.
 5. Commit on a branch with a message that explains why, not just what.

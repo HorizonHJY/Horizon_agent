@@ -4,7 +4,7 @@ Horizon_agent is the headquarters for Horizon's agent team. **Read `README.md` f
 
 - `WORKFLOW.md` — six-group pipeline, review/QA gates, backflow rules and release rules.
 - `agents/REGISTRY.md` — the single source of truth for roster, OpenClaw model config (§1), persona map (§2), routing (§3) and change policy (§5).
-- `constitution/` — API, logging and dependency standards.
+- `constitution/` — coding, API, logging and dependency standards.
 - `projects/<project>.md` — acceptance record for each project.
 - `rules/` — common and language-specific rules; `rules/common/agents.md` points to REGISTRY.
 - `skills/` — skill library (categories under subfolders); synced copies under `~/.claude/skills` and `~/.openclaw/` are not edited directly.
