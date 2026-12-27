@@ -66,11 +66,13 @@ literal it misses is still yours to catch.
 
 ## Step 2 — the checklist
 
-Run the project's unit tests when `node_modules` is already installed
-(`npm test` in Horisation's `frontend/` — unit tests plus the i18n shadow
-check). Do not run `npm ci`: it needs the network and writes into the tree. Do
-not run `npm run test:gates`; its route and interaction gates drive a browser,
-and that is ⑤ QA 组's job, not a second opinion from you. If QA has already
+Read the unit test and build result from the PR's GitHub check instead of
+running them (`projects/<project>.md` names the check; `WORKFLOW.md` Rules says
+what counts as a pass). Only when the project has no such check, run its unit
+tests yourself if `node_modules` is already installed. Do not run `npm ci`: it
+needs the network and writes into the tree. Do not run `npm run test:gates`;
+its route and interaction gates drive a browser, and that is ⑤ QA 组's job, not
+a second opinion from you. If QA has already
 reported gate results for this branch, read them — **a gate failure QA reports
 is a P1** — and if no results exist, say so under 限制 and name QA as the owner.
 
@@ -215,7 +217,7 @@ what happens next.
     - 作者模型 / 审查模型：…
     - 范围：<base>…<head>，N 个前端文件
     - token-lint：P1 N · P2 N（exit N）
-    - 单测：npm test 结果，或未跑的原因；QA 门禁结果（有则引用，无则写在限制）
+    - 单测和构建：GitHub 检测的结果（绿 / 红 / 等 GitHub 检测），没有检测的项目写自己跑的结果；QA 门禁结果（有则引用，无则写在限制）
     - P1
       1. <file>:<line> — 现在什么样 / 为什么挡版 / 怎么改
     - P2
