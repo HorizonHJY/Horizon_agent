@@ -18,26 +18,24 @@ from serve import load_skills  # noqa: E402
 
 INDEX = ROOT / "skills" / "INDEX.md"
 MARKER = "<!-- 以下由 tools/skill-index.py 生成，不要手改 -->\n"
-MAX = 110
+MAX = 160
 
 
 def summary(skill):
-    """First sentence of the description, cut to MAX characters."""
+    """The description on one line, cut to MAX characters."""
     text = skill["description"]
-    if text in ("", "|", ">", "|-", ">-"):  # block scalar or none: read the file
+    if text[:1] in ("", "|", ">"):  # block scalar or none: read the file
         source = Path(skill["abspath"]).read_text(encoding="utf-8")
-        block = re.search(r"^description: *[|>]-?\n((?:[ \t]+.*\n)+)", source, re.M)
-        prose = re.search(r"^[A-Za-z].*$", source, re.M)
+        block = re.search(r"^description: *[|>][-+0-9]*[ \t]*\n((?:[ \t]+.*\n)+)", source, re.M)
+        prose = re.search(r"^[A-Za-z].*$", source.split("\n---\n", 1)[-1], re.M)
         text = block.group(1) if block else prose.group(0) if prose else ""
     text = " ".join(text.split())
-    # "e.g." and a full stop before a small letter do not end the sentence.
-    first = re.match(r".{20,}?(?:(?<!e\.g)[.!?](?= [A-Z]|$)|。)", text)
-    text = first.group(0) if first else text
     return text if len(text) <= MAX else text[:MAX].rsplit(" ", 1)[0] + "…"
 
 
 def render(skills):
     out = []
+    skills = sorted(skills, key=lambda s: (s["category"], s["ref"]))
     for category, group in groupby(skills, key=lambda s: s["category"]):
         group = list(group)
         out.append(f"\n## {category} ({len(group)})\n\n")
@@ -46,6 +44,8 @@ def render(skills):
 
 
 def main():
+    if sys.argv[1:] not in ([], ["--check"]):
+        sys.exit(__doc__)
     skills = load_skills()
     current = INDEX.read_text(encoding="utf-8")
     head, marker, _ = current.partition(MARKER)
@@ -56,11 +56,11 @@ def main():
     if unknown:
         sys.exit(f"INDEX.md names skills that do not exist: {', '.join(sorted(unknown))}")
     fresh = head + MARKER + render(skills)
-    if "--check" in sys.argv[1:]:
+    if sys.argv[1:]:
         if fresh != current:
             sys.exit("skills/INDEX.md is out of date: run python3 tools/skill-index.py")
     else:
-        INDEX.write_text(fresh, encoding="utf-8")
+        INDEX.write_bytes(fresh.encode("utf-8"))  # same newlines on Windows
     print(f"{len(skills)} skills, INDEX.md up to date")
 
 

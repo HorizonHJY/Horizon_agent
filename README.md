@@ -8,9 +8,9 @@ Horizon 派活时可能只说一句「去读 Horizon_agent 的 README」。临�
 
 **每次都读：**
 
-1. 本页，重点是下面的 Bottom lines。
+1. 先把本仓库 pull 到最新，再读本页，重点是下面的 Bottom lines。
 2. `constitution/collaboration.md` — 接了活怎么做：先找团队里的 agent 和 skill，开工前说一声，做完留记录。
-3. 你要动的项目：它仓库里的入口文件（`CLAUDE.md` 或 `AGENTS.md`），和这里的 `projects/<项目>.md`。
+3. 你要动的项目：它仓库里的入口文件（`CLAUDE.md` 或 `AGENTS.md`），和这里的 `projects/<项目>.md`。项目仓库和本仓库在同一个 GitHub 账号下，没有权限就问 Horizon。
 
 **用到才读：**
 
@@ -18,7 +18,7 @@ Horizon 派活时可能只说一句「去读 Horizon_agent 的 README」。临�
 |---|---|
 | 找合适的 agent | `agents/REGISTRY.md` §2 |
 | 找合适的 skill | `skills/INDEX.md` |
-| 改代码、提 PR、上线 | `WORKFLOW.md`、`constitution/coding.md` |
+| 写需求或计划、改代码、审查、验收、提 PR、上线 | `WORKFLOW.md`；改代码再加 `constitution/coding.md` |
 | 改接口 / 加依赖 / 写日志 | `constitution/api.md` / `dependencies.md` / `logging.md` |
 | 改前端画面 | `agents/lessons/frontend.md` |
 | 选模型、派子 agent | `agents/REGISTRY.md` §1、§3、§4 |
