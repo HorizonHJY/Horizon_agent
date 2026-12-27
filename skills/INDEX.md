@@ -34,7 +34,7 @@
 | 接第三方 API 之前先验证 | `ops/verify-external-api-before-shipping` |
 | 用 GitHub Actions 部署 | `ops/github-actions-deploy` |
 | 远程服务时好时坏，要重试 | `ops/retry-remote-infra-failures` |
-| 服务器内存、磁盘吃紧，要备份 | `ops/server-resource-triage` |
+| 服务器内存或磁盘吃紧，或要做备份 | `ops/server-resource-triage` |
 | 仓库里发现密钥 | `ops/repo-secret-exposure-triage` |
 | 给 OpenClaw 接第三方 MCP server | `ops/connect-mcp-server` |
 | OpenClaw 定时或延后跑的任务 | `ops/deferred-agent-job` |

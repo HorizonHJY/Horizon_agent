@@ -69,4 +69,4 @@ Skill folders are below `skills/`; each has a `SKILL.md` with a frontmatter `des
 
 - Which agent uses which skill is declared in one place: the `skills:` list in each `agents/<name>.md` frontmatter, holding directory paths relative to `skills/` (for example `design/data-visualization`). An entry that matches no skill folder fails `dashboard/test_serve.py`.
 - `skills/installed.json` lists the third-party skills vendored from `~/.agents/skills`. They are edited upstream and re-synced here; the dashboard shows their intro and never serves their `SKILL.md`.
-- `skills/INDEX.md` is the quick index agents scan to pick a skill. After adding, removing or renaming one, run `python3 tools/skill-index.py` and commit the result with it.
+- `skills/INDEX.md` is the quick index agents scan to pick a skill. After adding, removing or renaming one, or changing its description, run `python3 tools/skill-index.py` and commit the result with it.

@@ -30,6 +30,8 @@ def summary(skill):
         prose = re.search(r"^[A-Za-z].*$", source.split("\n---\n", 1)[-1], re.M)
         text = block.group(1) if block else prose.group(0) if prose else ""
     text = " ".join(text.split())
+    if not text:
+        sys.exit(f"{skill['ref']}: no description")
     return text if len(text) <= MAX else text[:MAX].rsplit(" ", 1)[0] + "…"
 
 
