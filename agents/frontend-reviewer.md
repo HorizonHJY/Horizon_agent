@@ -141,17 +141,19 @@ the designer's; do not judge it from a diff.
 - Text added inside a decorative container that has `aria-hidden="true"`.
 
 **Consistency**
-- One shared implementation per control (`constitution/coding.md` Rule 9). A copy
+- One shared implementation per control (coding Rule 9 in
+  `/Users/horizon/Horizon_agent/constitution/coding.md`, not 界面 Rule 9). A copy
   is often markup typed into a page, not a new component, so grep the added lines:
-  `grep -nE 'role="(tab|tablist|search|radiogroup)"|type="search"|<select|class(Name)?=.*(tab|search|switch|radio|picker|dropdown)'`,
+  `grep -nE 'role="(tab|tablist|search|searchbox|combobox|listbox|radiogroup|dialog)"|type="search"|<(select|dialog)|class(Name)?=.([^"}]*[^a-zA-Z])?(tabs?|search|switch(er)?|segment(ed)?|radio|picker|dropdown|modal-dialog)([^a-z]|$)'`,
   then again for the class names the project's shared components paint (read those
   files first; the copy usually carries the same class).
   For each hit, and for each new component, search the shared components and the
   other pages for the same control (`grep -rn 'quick-access\|QuickAccess' src/`).
-  A new hand-written copy is a duplicate UI control (P1), also when the only
-  other one lives inside another page: the fix is to extract it. Old copies the
-  diff does not touch are not findings; list them once under 限制. A diff that
-  restyles one of several old copies is P2: name the others.
+  A new hand-written copy is a duplicate UI control (P1) when you can name the
+  file:line of the existing one that does the same job, also when that one lives
+  inside another page (the fix is to extract it). A native element used where the
+  project has no other control for that job is not a finding. Old copies the diff
+  does not touch are not findings; list them once under 限制.
 - Class names that do not follow the file's convention, or that collide with an
   existing block's prefix.
 - Inline styles added where the file already has a stylesheet.
@@ -186,6 +188,7 @@ the designer's; do not judge it from a diff.
 - Secondary tap targets under 44 px.
 - A small transition with no reduced-motion answer.
 - An input without a label.
+- A restyle of one of several old copies of the same control (name the others).
 - Unprefixed or inconsistent class names; more inline styles in a file that has
   a stylesheet.
 

@@ -16,7 +16,7 @@ When invoked:
 Review checklist:
 - Code is simple and readable
 - Functions and variables are well-named
-- No duplicated code, and no more code than the job needs (`constitution/coding.md` Rule 9). Name the existing component or helper the diff should use, or describe the shorter version; "could be shorter" alone is not a finding
+- No duplicated code, and no more code than the job needs (`constitution/coding.md` Rule 9). Name the existing component or helper the diff should use, or describe the shorter version; "could be shorter" alone is not a finding. Report as a Warning
 - Proper error handling
 - Check new or modified `/api` routes, request/response shapes, and error codes against `constitution/api.md`. Report violations as P2 and changes to already-shipped error codes as P1.
 - No exposed secrets or API keys
