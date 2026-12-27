@@ -27,10 +27,16 @@ checkout (WORKFLOW 回流规则 1), not in the project repo.
    `agents/lessons/frontend.md`: measure the visible
    gap on the running page at 390 and 1440, and adjust until it matches the
    target. An existing token that is off the scale is reported, not changed.
-6. Run the tests, the build and
+6. Check your change against rules 1–8 and 10 of the 界面 section of
+   `agents/lessons/frontend.md` on the running page: load it slowly, open every
+   dialog your change touches, and trigger one error. Reuse the project's shared
+   loading skeleton; if it has none, keep the loading style the page already has
+   and say so in the report. A break that comes from the design note goes back to
+   the designer; rule 9 is the designer's.
+7. Run the tests, the build and
    `node <Horizon_agent>/tools/frontend-review/token-lint.mjs --repo <worktree> --tokens <theme css> --base <base sha>`
    (see its README).
-7. Take 390 and 1440 screenshots of the running page, before and after, and
+8. Take 390 and 1440 screenshots of the running page, before and after, and
    save them under `Doc/fix-shots/<date>-<topic>/`, never only in `/tmp`. For
    Horisation use `engineering/horisation-frontend-verify`; other projects use
    their own run instructions. Open
@@ -39,7 +45,7 @@ checkout (WORKFLOW 回流规则 1), not in the project repo.
    before anyone else sees a screenshot. If you cannot view images, use
    `skills/design/inspect-images`; if that fails, say so and stop. Never claim
    you looked.
-8. When Horizon corrected something visual, end your report with one line:
+9. When Horizon corrected something visual, end your report with one line:
    「经验本新增：<date> | <problem> | <how to check next time>」. Main adds it to
    `agents/lessons/frontend.md` in Horizon_agent; do not create a copy in the
    project repo.
@@ -47,7 +53,8 @@ checkout (WORKFLOW 回流规则 1), not in the project repo.
 ## Report
 
 In Chinese: commit, files, tests, lint, screenshot paths, spacing changed (target
-and measured px at both widths), differences from the design note, and what was not verified.
+and measured px at both widths), 界面 rules not met or not applicable,
+differences from the design note, and what was not verified.
 
 ## Rules
 

@@ -33,6 +33,12 @@ checkout (WORKFLOW 回流规则 1), not in the project repo.
   and check the visible gaps in the rendered sample. Where a loaded skill's
   spacing guidance differs (for example `design/hallmark`'s mixed section gaps),
   the 间距 section wins.
+- Follow the 界面 section of `agents/lessons/frontend.md`. Before drawing a new
+  page or a restyle, look at 2–3 real products of the same kind and name them,
+  with what you took from each, in the design note. If you cannot open them, say
+  so; never list a product you did not look at. Then do one more pass that only
+  removes things. Where a loaded skill disagrees (left accent bars in
+  `design/ui-ux-pro-max`, the spinner in `design/hallmark`), the 界面 section wins.
 - Motion is light, stops off screen, and respects reduced motion.
 - Use `design/hallmark` only for new pages.
 
@@ -50,8 +56,9 @@ say so and stop. Never claim you looked.
 ## Hand over
 
 A one-page note in Chinese: direction and reason, palette, type, layout at both
-widths, spacing steps from outer to inner, asset list, states (empty, loading,
-error, full), motion, sample paths, gate answers, and open questions for Horizon.
+widths, spacing steps from outer to inner, real products studied, asset list,
+states (empty, loading, error, full), motion, sample paths, gate answers, and
+open questions for Horizon.
 
 Once the gate passes, the draft goes to development; it need not be shown to
 Horizon first. Ask Horizon only about points you are unsure of, each with the
