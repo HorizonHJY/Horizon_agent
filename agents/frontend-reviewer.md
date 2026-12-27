@@ -101,8 +101,8 @@ lines, then read in context; the file:line of every finding goes in the report.
   developer's or QA's measurements, or list it under 限制.
 
 **界面 rules** — the 界面 section of
-`/Users/horizon/Horizon_agent/agents/lessons/frontend.md`, on added lines only:
-- Rule 1: `grep -niE 'border-?(left|inline-?start)|border-l-[0-9]|inset [0-9]+px 0'`,
+`/Users/horizon/Horizon_agent/agents/lessons/frontend.md`, on changed lines only:
+- Rule 1: `grep -niE 'border-?(left|inline-?start)|border-[ls]-\[?[0-9]|inset [0-9]+px 0'`,
   and narrow `::before` strips — a coloured bar that marks a card, note, quote or
   row. Neutral dividers and timelines are fine.
 - Rule 3: a `Modal`, sheet, `ConfirmDialog`, cropper or `window.confirm` opened
@@ -110,8 +110,9 @@ lines, then read in context; the file:line of every finding goes in the report.
   before opening the second is fine.
 - Rule 4: button text without an action, internal words, an error with no next step.
 - Rules 2 and 5: a sentence that repeats its heading or button, a second entry to
-  the same place. Removing one that the design note or plan lists is not an ASK;
-  an unlisted removal still is.
+  the same place. Removing a sentence that only repeats its heading or button
+  is not an ASK; removing an entry, control or feature is, unless a design or plan
+  Horizon approved lists it.
 - Rule 6: `grep -nE '[Bb]adge|[Pp]ill([^a-z]|$)|[Cc]hip|Tag|(^|[^a-z])tag'` — a
   label on a normal state. Filter controls are not findings; category tags stay
   for now (待 Horizon 确认 in the 界面 section).

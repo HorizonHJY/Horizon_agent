@@ -57,7 +57,8 @@ say so and stop. Never claim you looked.
 
 A one-page note in Chinese: direction and reason, palette, type, layout at both
 widths, spacing steps from outer to inner, real products studied, asset list,
-states (empty, loading, error, full), motion, sample paths, gate answers, and open questions for Horizon.
+states (empty, loading, error, full), motion, sample paths, gate answers, and
+open questions for Horizon.
 
 Once the gate passes, the draft goes to development; it need not be shown to
 Horizon first. Ask Horizon only about points you are unsure of, each with the
