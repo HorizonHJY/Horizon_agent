@@ -100,6 +100,27 @@ lines, then read in context; the file:line of every finding goes in the report.
   visible gap. Whether the visible gap meets its target needs pixels: cite the
   developer's or QA's measurements, or list it under 限制.
 
+**界面 rules** — the 界面 section of
+`/Users/horizon/Horizon_agent/agents/lessons/frontend.md`, on added lines only:
+- Rule 1: `grep -niE 'border-?(left|inline-start)|inset [0-9]+px 0'`, and
+  narrow `::before` strips — a coloured bar that marks a card, note, quote or
+  row. Neutral dividers and timelines are fine.
+- Rule 3: a `Modal`, sheet, `ConfirmDialog`, cropper or `window.confirm` opened
+  while another dialog is still mounted. Trace the state; closing the first one
+  before opening the second is fine.
+- Rule 4: button text without an action, internal words, an error with no next step.
+- Rules 2 and 5: a sentence that repeats its heading or button, a second entry to
+  the same place.
+- Rule 6: `grep -niE 'badge|pill|chip|tag'` — a label on a normal state. Filter
+  controls and category tags are not findings.
+- Rule 7: an `<img>` with no size or `aspect-ratio`, or a block inserted above
+  existing content after a fetch, a selection or an error.
+- Rule 8: a row with one destination where only the title or a small button is
+  clickable.
+- Rule 10: any loading state other than the project's shared skeleton.
+Whether the page really jumps needs pixels: list it under 限制 for QA. Rule 9 is
+the designer's; do not judge it from a diff.
+
 **Motion**
 - `grep -nE 'animation|transition|@keyframes'`. Looping or large motion
   (`infinite`, transforms over ~100 px, full-screen fades) needs a
@@ -146,6 +167,8 @@ lines, then read in context; the file:line of every finding goes in the report.
 - A fixed width with no `max-width`, under the 390 px threshold.
 - New heading, section or text spacing that breaks the 间距 rules (off the scale
   with no declared target, uneven peers, grouping not visible).
+- A new break of the 界面 rules. A design or plan Horizon approved wins: record
+  the conflict as ASK, not as a finding.
 - Secondary tap targets under 44 px.
 - A small transition with no reduced-motion answer.
 - An input without a label.
