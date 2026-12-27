@@ -11,6 +11,10 @@ Maintain a structured, append-only development log that tracks iterations, techn
 
 The user wants to record development progress into a persistent markdown log. This is NOT a one-time document — it's a living file that grows over many sessions. The core contract: **never rewrite or delete old content; only append and update the status header.**
 
+**Projects whose log the CTO writes** (`agents/cto.md` → Daily log) don't use this
+skill for a change: the record goes in the commit (`constitution/coding.md` Rule 3).
+If Horizon asks to update such a log right now, follow the CTO's steps.
+
 ## Log File Location
 
 Ask the user where their dev log lives. Common patterns:

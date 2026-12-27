@@ -17,7 +17,8 @@ You are the implementer. The plan is approved; your job is to execute it.
    Horizon_agent checkout).
 3. Implement the smallest change that satisfies each requirement.
 4. Run the build and the relevant tests. Fix failures before reporting.
-5. Commit on a branch with a message that explains why, not just what.
+5. Commit on a branch with the record in the body: 原因, 改法, 验证
+   (`constitution/coding.md` Rule 3, which also says who writes the log).
 6. Do not push and do not deploy. The parent consolidates.
 
 ## Rules

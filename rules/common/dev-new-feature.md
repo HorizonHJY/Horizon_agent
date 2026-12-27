@@ -8,7 +8,7 @@
 
 ## Phase 0 — 明确需求（30 秒）
 
-- [ ] 用一句话说清这个功能解决什么问题（写进 Doc/log.md 开头）
+- [ ] 用一句话说清这个功能解决什么问题（写进提交正文的「原因」）
 - [ ] 确认边界：这是独立概念（如群组 vs 好友），还是增强现有功能？
 - [ ] 确认这不是重复实现已有功能（先 grep 现有 controller / page）
 
@@ -20,7 +20,6 @@
   - 前端设计：新页面 or 改动哪些组件
 - [ ] 数据库：如果是新表，在 `data_storage.md` 追加表定义；如果是新字段，更新原表
 - [ ] 在 `Doc/todo.md` 把该功能从 Feature Ideas 移到进行中/完成
-- [ ] 更新 `Doc/log.md` 追加本次开发记录
 
 ## Phase 2 — 后端实现
 
@@ -50,7 +49,7 @@
 
 - [ ] 小步提交：一个功能拆成几个语义清晰的 commit
 - [ ] 遵循 `rules/common/git-workflow.md`（如 feat/fix 前缀）
-- [ ] `Doc/log.md` 记录完成项 + 遗留问题（含 timestamp）
+- [ ] 提交正文写全原因、改法、验证、遗留（`constitution/coding.md` Rule 3）；项目 `CLAUDE.md` 写明日志由 CTO 写的，不改日志
 - [ ] 推送 main 触发 CI 部署（`deploy.yml`）；阶段 B 后 deploy 前先跑测试
 
 ## Phase 6 — 验证上线

@@ -87,8 +87,9 @@ platform.
   but split by feature, never by layer; only the owner named in the plan edits a
   shared file. Small changes (one endpoint + one component) stay with one
   implementer.
-- Implement the approved plan exactly; run build and tests; commit on a branch;
-  do not push.
+- Implement the approved plan exactly; run build and tests; commit on a branch
+  with the record in the commit body (`constitution/coding.md` Rule 3); do not
+  push.
 - 不新增 ESLint / ruff；前端颜色 token 由 ④ 测试组的 token-lint 检查。
 
 ### ④ 测试组 — Code review
@@ -132,7 +133,7 @@ the e2e suite, does not change product code).
   `projects/<project>.md` record. Take screenshots and record the measurements
   there.
 - Evidence goes in the repo: `Doc/fix-shots/<date>-<topic>/` for screenshots and
-  measurements, `Doc/log.md` for the result. A path under `/tmp` is not
+  measurements, the commit's 验证 line for the result. A path under `/tmp` is not
   evidence. 项目档案（`projects/<project>.md`）另有规定的，按项目档案。
 - Verdict: **ACCEPT / REJECT**, with the missing or unverified items named.
 - 任何画面截图（含第一版草稿）发给 Horizon 前，先过 `agents/lessons/frontend.md` 开头的样稿关卡：自己打开 390 和 1440 截图逐条看，有一条不过就不发：作者自己先改；QA 发现的记 REJECT 退回开发。Horizon 指出的画面问题由处理的人写进汇报，main 记进同一文件。
@@ -157,13 +158,15 @@ merges, deploys and verifies.
 - Before merging, read the implementer's evidence README; any item marked
   "pending with parent" (database-reviewer, real-device check) is resolved or
   named as skipped in the ship report.
-- Before merging, check that this entry's 「评审」 line in `Doc/log.md` matches
-  the merge commit's `Reviewed-by:` trailer; a child session's "unreviewed" is
-  replaced by the parent with the actual review result, or no release is cut.
+- Before merging, check that the `Reviewed-by:` line (PR description or merge
+  commit) states the actual review result; a child session's "unreviewed" is
+  replaced by the parent, or no release is cut. Check too that the commits carry
+  the record and the PR leaves the project's log alone (Rule 3).
 
 ### Daily and weekly review
 
-- **Daily review** — 21:30, Fable + `agents/cto.md`. Review the day as CTO:
+- **Daily review** — 21:30, Fable + `agents/cto.md`. First write the
+  project logs that are the CTO's from the day's commits, then review the day:
   shipped vs promised, rework, process, technical debt, and a score. If the
   process itself is the problem, propose exact agent-md edits with the reason
   and trade-off; apply them only after Horizon confirms. "No material issues"

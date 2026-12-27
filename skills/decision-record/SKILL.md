@@ -17,7 +17,8 @@ decision gets reversed.
 technical-decisions table, that format is authoritative — follow it and don't invent a
 parallel structure. Two places defining "how we record decisions" is precisely the drift
 this whole practice exists to prevent. Look for `docs/DEV_LOG.md`, `docs/decisions/`, or
-whatever the project's `CLAUDE.md` names, and write there.
+whatever the project's `CLAUDE.md` names, and write there. Where the CTO writes the log
+(`constitution/coding.md` Rule 3), put it in the commit's 决定 line; the CTO copies it over.
 
 ## What counts as a decision worth recording
 

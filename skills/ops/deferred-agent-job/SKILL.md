@@ -50,7 +50,7 @@ When the owner says "work through the night" or names a stop time, do not rely o
 ## Rules
 
 - Keep a repeating job's prompt stable and idempotent: it re-reads data each run and must not repeat yesterday's output.
-- When the job changes code, the prompt must carry the full close-out: restore debug edits, precise `git add`, update `Doc/log.md`, `npm run build`, commit with the why, push, and wait for the deploy to report success.
+- When the job changes code, the prompt must carry the full close-out: restore debug edits, precise `git add`, `npm run build`, commit with the record in the body (`constitution/coding.md` Rule 3), push, and wait for the deploy to report success.
 - Never schedule a job to run `openclaw update`, install packages globally, or restart the gateway.
 - A subagent completion reply cannot attach a file: `message` refuses `media` and `attachments` there with "Completion source replies cannot use the ... argument". Deliver from a one-shot job instead — a cron run is its own turn, so the restriction does not apply. Put every absolute file path, the target and the caption in the prompt:
 

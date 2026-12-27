@@ -54,7 +54,7 @@ persona with a spawn model override (`openai/gpt-6.1-sol`, also `openai/gpt-6-so
 | `agents/e2e-runner.md` | ⑤ QA 组 | End-to-end tests, run-only | Read, Write, Edit, Bash, Grep, Glob | opus | Critical user flows, QA dry run |
 | `agents/doc-updater.md` | ⑥ 部署组 | Docs, codemaps and the pre-release document check | Read, Write, Edit, Bash, Grep, Glob | sonnet | Docs drift after a change; 发版前文档检查 |
 | `agents/agent-reviewer.md` | 跨组 | Reviews the agent roster | Read, Grep, Glob, Bash | fable | Agent md changes, roster audit |
-| `agents/cto.md` | 跨组 | Daily technical and process review | Read, Grep, Glob, Bash | fable | Daily 21:30 |
+| `agents/cto.md` | 跨组 | Daily project logs from commits; technical and process review | Read, Grep, Glob, Bash | fable | Daily 21:30 |
 | `agents/meeting-secretary-agent.md` | 跨组 | Meeting notes | Read | sonnet | Meeting capture |
 
 Archived 2026-12-22 (no Go work in the current projects; files kept for
