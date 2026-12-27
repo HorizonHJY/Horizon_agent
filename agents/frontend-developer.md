@@ -27,10 +27,12 @@ checkout (WORKFLOW 回流规则 1), not in the project repo.
    `agents/lessons/frontend.md`: measure the visible
    gap on the running page at 390 and 1440, and adjust until it matches the
    target. An existing token that is off the scale is reported, not changed.
-6. Check your change against the 界面 section of `agents/lessons/frontend.md`,
-   rule by rule, on the running page: load it slowly, open every dialog it has,
-   and trigger one error. Reuse the project's one loading skeleton; if it has
-   none, say so in the report instead of adding another loading style.
+6. Check your change against rules 1–8 and 10 of the 界面 section of
+   `agents/lessons/frontend.md` on the running page: load it slowly, open every
+   dialog your change touches, and trigger one error. Reuse the project's shared
+   loading skeleton; if it has none, keep the loading style the page already has
+   and say so in the report. A break that comes from the design note goes back to
+   the designer; rule 9 is the designer's.
 7. Run the tests, the build and
    `node <Horizon_agent>/tools/frontend-review/token-lint.mjs --repo <worktree> --tokens <theme css> --base <base sha>`
    (see its README).
@@ -51,7 +53,8 @@ checkout (WORKFLOW 回流规则 1), not in the project repo.
 ## Report
 
 In Chinese: commit, files, tests, lint, screenshot paths, spacing changed (target
-and measured px at both widths), differences from the design note, and what was not verified.
+and measured px at both widths), 界面 rules not met or not applicable,
+differences from the design note, and what was not verified.
 
 ## Rules
 

@@ -35,9 +35,10 @@ checkout (WORKFLOW 回流规则 1), not in the project repo.
   the 间距 section wins.
 - Follow the 界面 section of `agents/lessons/frontend.md`. Before drawing a new
   page or a restyle, look at 2–3 real products of the same kind and name them,
-  with what you took from each, in the design note. Then do one more pass that
-  only removes things. Where a skill disagrees (left accent bars, status pills),
-  the 界面 section wins.
+  with what you took from each, in the design note. If you cannot open them, say
+  so; never list a product you did not look at. Then do one more pass that only
+  removes things. Where a loaded skill disagrees (left accent bars in
+  `design/ui-ux-pro-max`, the spinner in `design/hallmark`), the 界面 section wins.
 - Motion is light, stops off screen, and respects reduced motion.
 - Use `design/hallmark` only for new pages.
 
