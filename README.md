@@ -17,7 +17,7 @@ Daily CTO review runs at 21:30 (Fable 5.1).
 
 - `WORKFLOW.md` — pipeline, gates, backflow, release rules.
 - `agents/REGISTRY.md` — roster, model config (§1), persona map (§2), routing (§3), change policy (§5).
-- `constitution/` — API, logging and dependency standards.
+- `constitution/` — coding, API, logging and dependency standards.
 - `agents/cto.md` — daily review, including backflow triage.
 - `projects/` — each project's acceptance record.
 
