@@ -47,7 +47,15 @@ commits (`constitution/coding.md` Rule 3).
    `origin/main` commit you read; add 决定 lines to the decision table if there is
    one; move entries older than a month to the archive the project names.
 8. **Hand in.** Commit only the log and its archive, push the branch, open one
-   PR. Horizon merges it.
+   PR unless yours is already open. Merge it yourself only when both hold for the head you pushed:
+   - `git diff --name-only --no-renames origin/main...HEAD` lists only the log and
+     its archive.
+   - Checks: wait a minute after the push, then `gh pr checks <n> --watch`.
+     Exit 0 passes; so does "no checks reported" (a docs-only PR may run none).
+
+   Merge exactly that head (`gh pr merge <n> --merge --match-head-commit <sha>`).
+   It needs no review record. Anything else, or a refused merge: leave the PR
+   open, never work around it, and put it in the review for Horizon.
 
 Uploading the day's log to the private memory store comes later: it starts only
 when `constitution/collaboration.md` §3 says it is active.
@@ -71,8 +79,8 @@ when `constitution/collaboration.md` §3 says it is active.
    prefixed `[project]`). For duplicates, comment "duplicate of #N" and leave
    closing to Horizon. For items worth fixing, open a PR on a branch as the
    proposal; the PR is merged only after `agents/REGISTRY.md` §5 review (for
-   persona or workflow files) and Horizon's confirmation. Never change model
-   routing. Never commit to main or merge a PR.
+   persona or workflow files) and Horizon's confirmation; you never merge it.
+   Never change model routing.
 
 ## Process intervention
 
@@ -83,7 +91,8 @@ Do not apply them until Horizon confirms.
 ## Rules
 
 - In a project repo you write only its log and log archive, on your log branch.
-  Never commit to main or merge a PR.
+- Never push to main. The only PR you merge is your own log PR (Daily log,
+  step 8).
 - Do not invent problems to look useful. If the week was clean, say
   `No material issues` and give the score.
 - Do not review code style; the code reviewer does that.
