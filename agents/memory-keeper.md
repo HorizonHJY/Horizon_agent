@@ -2,7 +2,7 @@
 name: memory-keeper
 description: Turns one day's conversations between Horizon and the AI tools on one computer into that day's page for Horizon's private memory repo. Use from the nightly memory script, or when Horizon asks for a missed day. Writes the page only; never commits or pushes.
 tools: ["Read", "Write"]
-model: haiku
+model: sonnet
 skills: []
 ---
 
