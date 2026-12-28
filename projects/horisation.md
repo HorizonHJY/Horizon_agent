@@ -2,6 +2,16 @@
 
 Applies the general pipeline in `WORKFLOW.md`; the extra gates below are Arch Bay-specific.
 
+## Frontend design review
+
+**Arch Bay 界面改版先给 Horizon 看样稿。** 这条优先于通用流程中「自查后直接开发」。在仓库外画出 390 和 1440 的实际比例，先过[前端经验本](../agents/lessons/frontend.md)的样稿关卡。把图片直接贴进对话。涉及动效时给能播放一整轮的 GIF 或短视频，另附关键帧。若图片打不开，先换交付方式。确认设计后再改产品代码和开 PR。保留已认可的部分，只调整被指出的问题。上线另看明确授权。
+
+- **简约、清新、有层次。** 跟随站点字号和间距，给文字和操作留白。用自然配色、少量明暗和不完全对称的轮廓。避免通用高光图标、过大标签、无关人物和页底布景。手稿看构图与动线，参考图看光色与质感。
+- **让动作说明选择。** 一张卡突出一个动作。先试角落、边框和局部反馈，别让动效挤动内容。遮字检查能否区分，静音看一轮检查动作的先后和联动。另测减少动态效果、长文案和深浅主题。
+- **真心话 · 大冒险 V4（2026-12-27，Horisation #87）。** 绿框内小叶随卷风走，左上弯曲日芒旋转并带黄晕，火焰沿四边跳动配左下小火山，随机轮换三种天气。哑光红心每跳一次，卡片轻动、上方落小心。闪电从云层往下劈完才闪。其他页面按功能选动作，不照搬这些图案。
+
+## Acceptance checks
+
 - **UI acceptance is the heaviest.** The agent operates the UI tests, checks for regressions in nearby flows, measures 390 and 1440, and sends screenshots to Horizon. Horizon must confirm before production.
 - **GitHub checks (2026-12-27).** How to read them: `WORKFLOW.md` Rules.
   - `Frontend tests and build`: `npm test` (unit tests, i18n shadow check, release script tests) and `npm run build`, on every PR.
