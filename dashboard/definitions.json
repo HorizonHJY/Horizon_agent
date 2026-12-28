@@ -101,6 +101,11 @@
       "path": "agents/cto.md"
     },
     {
+      "id": "memory-keeper",
+      "title": "memory-keeper",
+      "path": "agents/memory-keeper.md"
+    },
+    {
       "id": "meeting-secretary-agent",
       "title": "meeting-secretary-agent",
       "path": "agents/meeting-secretary-agent.md"
