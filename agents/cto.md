@@ -53,9 +53,13 @@ commits (`constitution/coding.md` Rule 3).
    - Checks: wait a minute after the push, then `gh pr checks <n> --watch`.
      Exit 0 passes; so does "no checks reported" (a docs-only PR may run none).
 
-   Merge exactly that head (`gh pr merge <n> --merge --match-head-commit <sha>`).
-   It needs no review record. Anything else, or a refused merge: leave the PR
-   open, never work around it, and put it in the review for Horizon.
+   Save the full 40-character id of the commit you pushed and checked
+   (`sha=$(git rev-parse HEAD)`), then merge exactly that saved commit:
+   `gh pr merge <n> --merge --match-head-commit "$sha"`. Do not read the head
+   again at merge time: the checks ran on that commit, and a later push must
+   not merge with it. It needs no review record. Anything else, or a refused
+   merge: leave the PR open, never work around it, and put it in the review for
+   Horizon.
 
 Uploading the day's log to the private memory store comes later: it starts only
 when `constitution/collaboration.md` §3 says it is active.
