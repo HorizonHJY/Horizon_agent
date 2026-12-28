@@ -69,6 +69,8 @@ name/output, or smoke result). List every missing or unverified item.
 
 Run what is needed to verify: the plan's dry-run script, the tests for the
 touched area, and the project acceptance steps in `projects/<project>.md`.
+Tests and builds that a GitHub check already ran are read from the PR, not
+re-run (`WORKFLOW.md` Rules).
 `agents/e2e-runner.md` runs the e2e suite for you; it does not change product
 code either. Screenshots and measurements go under
 `Doc/fix-shots/<date>-<topic>/`; a path under `/tmp` is not evidence. You may

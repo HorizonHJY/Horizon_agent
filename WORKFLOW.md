@@ -112,9 +112,8 @@ context, spawned by main — never by the implementer.
   Sonnet 4.6, or Fable when the author was Sonnet. It runs
   `tools/frontend-review/token-lint.mjs` over the added lines, then checks
   tokens and contrast, motion, accessibility basics and component consistency.
-  It reads code and runs unit tests only — screenshots, layout measurement and
-  the browser gates belong to ⑤ QA 组, and anything it could not check is listed
-  under 限制.
+  It opens no browser — screenshots, layout measurement and the browser gates
+  belong to ⑤ QA 组, and anything it could not check is listed under 限制.
 - Verdict: **SHIP / DO-NOT-SHIP / ASK**. `ASK` means the diff cannot be judged
   without an answer from Horizon or the planner; it blocks like DO-NOT-SHIP
   until answered.
@@ -182,6 +181,7 @@ merges, deploys and verifies.
   implementer still gets a review before the release step; `scripts/release.mjs`
   refuses to bump when HEAD lacks a `Reviewed-by:` trailer or an explicit
   `Unreviewed: <author model>` trailer.
+- **GitHub 跑过的不再手动重跑。** `projects/<project>.md` 列出的 GitHub 检测盖住的单元测试和构建，④ ⑤ ⑥ 只看 PR 最新提交上的结果。红了、没跑或没跑完都不算通过；评审时还没开 PR，就写「等 GitHub 检测」，main 合并前确认是绿的。作者开 PR 前自己跑一遍照旧；独立评审、截图和界面走查、EC2 真实数据这几步也照旧，GitHub 不能代替。
 - Report the author model and the reviewer in the final message.
 - Review verdicts and P2 lists are committed to the repo (Doc/fix-shots/<date>-<topic>/verification.md or Horizon_agent/reviews/). A path under /tmp is not a review record.
 - Docs-only or typo-only work may skip groups ① to ⑤; say so in the report.
