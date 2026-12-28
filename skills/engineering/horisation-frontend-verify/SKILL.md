@@ -50,8 +50,8 @@ Start Flask (5100) and Vite (5199) as persistent background sessions via the she
 9. Delete the seeded row if the seed block was used.
 10. Keep a dev virtualenv out of the repo. `python -m venv .venv-dev` inside the working tree leaves 355 MB that `git status` shows as one harmless-looking `??` line and `.gitignore` does not cover; create it under `/tmp` (`/opt/homebrew/bin/python3.11 -m venv /tmp/horisation-dev`) and `mv` any such directory you find to `/tmp` before committing rather than deleting it.
 11. `git status --short` and `git diff --stat` before `git add`: only files this change touched may appear — never `_shots/`, a stray `package.json`, `node_modules`, the untracked review md, or a `??` directory you did not create.
-12. Update `Doc/log.md` (always) and the matching doc (CLAUDE.md, PRODUCT.md, Doc/ai_service.md) when routes/files/decisions changed.
-13. `npm run build` in `frontend`, commit with the WHY, push to `origin main`.
+12. Update the matching doc (CLAUDE.md, PRODUCT.md, Doc/ai_service.md) when routes/files/decisions changed.
+13. `npm run build` in `frontend`, commit with the record in the body (`constitution/coding.md` Rule 3; not in `Doc/log.md`), push to `origin main`.
 14. Report with the commit hash, the screenshots, and the deploy status. When `message` refuses the attachment with "Completion source replies cannot use the media argument", send the files through the same tool by name: `tool_call` id `openclaw:core:message` with `{action:"send", message:"<caption>", attachments:[{media:"<absolute path>"}]}`. A file under `/tmp` is rejected as outside the allowed directory, so screenshot into `~/.openclaw/scratch/<topic>/` and attach from there. When even that is unavailable, schedule a one-shot automation and prove it delivered: `openclaw cron add <name> "<send these files>" --at 1m --session current --channel whatsapp --to <number> --account main --announce --delete-after-run`, then read `deliveryStatus: delivered` from `openclaw cron runs <id>` before saying the images reached the phone.
 
 ## Confirm the shipped block on the live site, with real rows

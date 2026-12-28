@@ -32,20 +32,37 @@ Before starting any implementation or change in a directory, **first read the ne
 
 ## Rule 3: Commit Convention (Conventional Commits)
 
-Follow the **Conventional Commits** format derived from the `git-commit.skill` in Horisation:
+Commits are the record of a change; the CTO writes each project's log from them
+(`agents/cto.md` → Daily log). What isn't in the commit doesn't reach the log.
 
 ```
 <type>(<scope>): <summary>
 
-<body>
+原因：为什么改；修 bug 写根因
+改法：改了什么、怎么改的
+验证：跑了什么、结果数字；没验证的写「没验证：…」
+决定：选了什么、放弃了什么；Horizon 定的写明是他定的（有才写）
+遗留：没做完的、评审留下的 P2（有才写）
+
 <footer>
 ```
 
 - **Summary line**: ≤ 72 characters, imperative mood
-- **Types**: `feat`, `fix`, `refactor`, `docs`, `style`, `test`, `chore`
+- **Types**: `feat`, `fix`, `refactor`, `docs`, `style`, `test`, `perf`, `ci`, `chore`
 - **Scope**: primary module/component affected (short, 1-2 words)
-- **Body**: 2-4 sentences, concise, wraps at 72 chars
-- The dev log (`log.md` or similar) is the single source of truth for commit messages
+- **Body**: keep the labels above, each at the start of a line, one to three
+  sentences each. Every commit that changes behaviour carries 原因, 改法 and 验证.
+  Typos, formatting and merge commits need only the summary line. A follow-up
+  commit writes only what it adds.
+- **Footer**: `Reviewed-by:` / `Unreviewed:`, `Co-Authored-By:` and the project's
+  own marks.
+- One logical change per commit. A squash merge keeps every commit's body.
+- **A PR never edits the project's log file**, in a project whose `CLAUDE.md` says
+  the CTO writes it, so parallel PRs no longer conflict there. A PR opened before
+  the project took this rule keeps the entry it has and merges as usual. Need to
+  know what changed today? Read `git log`.
+- A pushed message can't be taken back: no secrets, and in a public repo no
+  private-project details.
 
 ## Rule 4: Comments — Concise, Supplement with README
 

@@ -28,8 +28,9 @@ at the thing it's for.
 
 ### The checklist
 
-1. **Changelog updated.** Every non-trivial change gets an entry. Include what was wrong,
-   what was done, which files it touched, and how it was verified.
+1. **Change recorded.** Every non-trivial change says what was wrong, what was done and
+   how it was verified: in the commit body where someone writes the log from commits
+   (Horizon's projects: `constitution/coding.md` Rule 3), otherwise in the changelog.
 
 2. **Definitions document, if a rule or formula moved.** If the change altered how
    something is computed, classified, or validated, the document that defines it must
@@ -70,7 +71,7 @@ at the thing it's for.
 
 10. **Removed logic: check why it existed.** Before deleting a workaround or a special
     case, read the changelog history for why it was added. If the reason still holds,
-    don't delete it. If it doesn't, say so in the new entry — otherwise the next person
+    don't delete it. If it doesn't, say so in the new record — otherwise the next person
     re-adds it.
 
 11. **New lessons go into the checklist.** If this change surfaced a consequence not
@@ -94,7 +95,7 @@ the value is in the reader being able to spot the item you got wrong.
 
 Prefer:
 
-> Updated CHANGELOG and the file map (two new modules). Grepped `old_name` — zero hits.
+> Commit body has the reason and test numbers. Updated the file map (two new modules). Grepped `old_name` — zero hits.
 > No definition changes, so DOMAIN.md untouched. Added `tzdata` to requirements with a
 > note on why it's required on Windows.
 

@@ -23,12 +23,12 @@ decides whether to fix or hold the release.
 
 | 检查项 | 什么时候要改 | 怎么算通过 |
 |---|---|---|
-| `Doc/log.md` | 总是 | 新条目插在「Latest Summary」标题正下方（不是文件顶部）；「Current Status」重写成固定五行：线上版本、进行中、阻塞、下一步、更新日期 |
+| 提交正文 | 总是 | 按 `constitution/coding.md` Rule 3 写了原因、改法、验证；项目日志由 CTO 写的，这个 PR 没有改它（同一条规则里的例外照算） |
 | `CLAUDE.md` | 路由、文件、表、字段或约定变了 | *Key Files* 和 *API Endpoints* 两张表与代码一致；删功能时同步删接口说明 |
 | `README.md` | 加或删一个用户看得见的功能 | 功能表有这一行，并链到该功能的文档 |
 | `PRODUCT.md` | Horizon 确认了产品决定 | 写成「Confirmed YYYY-MM-DD：…」 |
 | `release.json` | 改了应用代码 | version / git_sha / released_at / summary_zh / summary_en 全部更新，与即将推送的 sha 一致 |
-| Reviewed-by 对得上 | 总是 | 合并提交的 `Reviewed-by:`（或 `Unreviewed: <author model>`）trailer 与 `Doc/log.md` 里该条目的「评审」行一致 |
+| Reviewed-by 对得上 | 总是 | PR 描述或合并提交里的 `Reviewed-by:`（或 `Unreviewed: <author model>`）与实际评审结论一致 |
 | 其他 `Doc/*.md` | 改动落在某个领域 | 该领域的文档跟着改；没有对应文档就新建并加进 README 目录 |
 
 Then run `skills/chain-check/SKILL.md` over the same diff and report its items

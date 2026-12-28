@@ -2,13 +2,7 @@
 
 ## Commit Message Format
 
-```
-<type>: <description>
-
-<optional body>
-```
-
-Types: feat, fix, refactor, docs, test, chore, perf, ci
+See `constitution/coding.md` Rule 3.
 
 Note: Attribution disabled globally via ~/.claude/settings.json.
 
@@ -41,5 +35,4 @@ When creating PRs:
    - Fix MEDIUM issues when possible
 
 4. **Commit & Push**
-   - Detailed commit messages
-   - Follow conventional commits format
+   - Commit messages follow `constitution/coding.md` Rule 3
