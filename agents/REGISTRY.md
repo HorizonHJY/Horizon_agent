@@ -7,7 +7,7 @@ personas, no agent files outside this repo. A new agent needs a persona file, a
 row in this registry, and a Fable review via `agent-reviewer.md` before first
 use. The main agent must pass the persona path in every spawn brief.
 
-Last updated: 2026-12-24
+Last updated: 2026-12-28
 
 ## 1. OpenClaw configured agents
 
@@ -55,6 +55,7 @@ persona with a spawn model override (`openai/gpt-6.1-sol`, also `openai/gpt-6-so
 | `agents/doc-updater.md` | ⑥ 部署组 | Docs, codemaps and the pre-release document check | Read, Write, Edit, Bash, Grep, Glob | sonnet | Docs drift after a change; 发版前文档检查 |
 | `agents/agent-reviewer.md` | 跨组 | Reviews the agent roster | Read, Grep, Glob, Bash | fable | Agent md changes, roster audit |
 | `agents/cto.md` | 跨组 | Daily project logs from commits, merging only its own log PR; technical and process review | Read, Grep, Glob, Bash | fable | Daily 21:30 |
+| `agents/memory-keeper.md` | 跨组 | Writes one day's page of Horizon's AI conversations for the private memory repo `let_i_know_me`; its README holds the rules | Read, Write | haiku (待 Horizon 确认) | Nightly memory script, or a missed day Horizon asks for; never commits or pushes |
 | `agents/meeting-secretary-agent.md` | 跨组 | Meeting notes | Read | sonnet | Meeting capture |
 
 Archived 2026-12-22 (no Go work in the current projects; files kept for
