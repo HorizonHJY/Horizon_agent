@@ -9,6 +9,11 @@ Applies the general pipeline in `WORKFLOW.md`; the extra gates below are Arch Ba
 - **简约、清新、有层次。** 跟随站点字号和间距，给文字和操作留白。用自然配色、少量明暗和不完全对称的轮廓。避免通用高光图标、过大标签、无关人物和页底布景。手稿看构图与动线，参考图看光色与质感。
 - **让动作说明选择。** 一张卡突出一个动作。先试角落、边框和局部反馈，别让动效挤动内容。遮字检查能否区分，静音看一轮检查动作的先后和联动。另测减少动态效果、长文案和深浅主题。
 - **真心话 · 大冒险 V4（2026-12-27，Horisation #87）。** 绿框内小叶随卷风走，左上弯曲日芒旋转并带黄晕，火焰沿四边跳动配左下小火山，随机轮换三种天气。哑光红心每跳一次，卡片轻动、上方落小心。闪电从云层往下劈完才闪。其他页面按功能选动作，不照搬这些图案。
+- **插画画风：水墨水彩（2026-12-30，只属于 Arch Bay）。** 深棕黑手绘墨线，粗细有变化，暗部用细密排线；水彩、水粉上色，看得见纸纹；钴蓝、暖金黄、奶油纸色、草绿，少量砖红。它是[定画风的方法](../horizon_prompt/design/art-style.md)的一个例子：从 Horizon 喜欢的塔罗新牌面取画法，去掉牌框、符号这些塔罗元素，三张样图看过后重画了娱乐页的 10 张封面。界面颜色、按钮、表单和正文不跟着变；农场游戏里面仍用自己的卡通画风。
+- **静态图放在固定位置，换图用同名文件。** 路径都在 Horisation 仓库：
+  - 娱乐页封面：`frontend/public/fun/<card>.webp`，换图后把 `frontend/src/pages/FunGroup.jsx` 图片地址的 `?v=` 加一。
+  - 塔罗新牌面：`frontend/public/tarot/upgraded/<id>.jpg`，同时换 `frontend/public/tarot/thumb/upgraded/<id>.webp`。
+  - 宠物店背景：`frontend/src/assets/pet-shop/` 的 `phone`、`wide`、`door`（webp），猫和文字不画进图里；柜子位置变了，同时改 `frontend/src/lib/petShop.js` 里的位置。
 
 ## Acceptance checks
 

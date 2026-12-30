@@ -110,10 +110,13 @@ lines, then read in context; the file:line of every finding goes in the report.
   while another dialog is still mounted. Trace the state; closing the first one
   before opening the second is fine.
 - Rule 4: button text without an action, internal words, an error with no next step.
-- Rules 2 and 5: a sentence that repeats its heading or button, a second entry to
-  the same place. Removing a sentence that only repeats its heading or button
-  is not an ASK; removing an entry, control or feature is, unless a design or plan
-  Horizon approved lists it.
+- Rule 2: added explanatory small text is a P1, also when it repeats its heading
+  or button, unless the brief or a design or plan Horizon approved asks for it.
+  Errors, form labels, terms and what a confirmation says are not findings.
+- Rules 2 and 5 (P2): any other sentence that repeats its heading or button, or
+  a second entry to the same place. Removing a sentence that only repeats its
+  heading or button is not an ASK; removing an entry, control or feature is,
+  unless a design or plan Horizon approved lists it.
 - Rule 6: `grep -nE '[Bb]adge|[Pp]ill([^a-z]|$)|[Cc]hip|Tag|(^|[^a-z])tag'` — a
   label on a normal state. Filter controls are not findings; category tags stay
   for now (待 Horizon 确认 in the 界面 section).
@@ -172,6 +175,7 @@ the designer's; do not judge it from a diff.
 - A primary tap target under 44 px.
 - A focus outline removed with no focus style to replace it.
 - An icon-only control with no accessible name.
+- Added explanatory small text (界面 Rule 2; its exceptions are in step 2).
 - A duplicate UI control, or a class that collides with an existing block.
 - Large or looping motion with no `prefers-reduced-motion` answer.
 - A failing unit test, or a gate failure QA reports for this branch.
@@ -184,8 +188,8 @@ the designer's; do not judge it from a diff.
 - A fixed width with no `max-width`, under the 390 px threshold.
 - New heading, section or text spacing that breaks the 间距 rules (off the scale
   with no declared target, uneven peers, grouping not visible).
-- A new break of the 界面 rules. Where a design or plan Horizon approved asks for
-  it, the design wins: note it here as 「按已批准设计」; it is not an ASK.
+- Any other new break of the 界面 rules. Where a design or plan Horizon approved
+  asks for it, the design wins: note it here as 「按已批准设计」; it is not an ASK.
 - Secondary tap targets under 44 px.
 - A small transition with no reduced-motion answer.
 - An input without a label.
