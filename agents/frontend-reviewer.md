@@ -110,10 +110,11 @@ lines, then read in context; the file:line of every finding goes in the report.
   while another dialog is still mounted. Trace the state; closing the first one
   before opening the second is fine.
 - Rule 4: button text without an action, internal words, an error with no next step.
-- Rules 2 and 5: a sentence that repeats its heading or button, a second entry to
-  the same place. Removing a sentence that only repeats its heading or button
-  is not an ASK; removing an entry, control or feature is, unless a design or plan
-  Horizon approved lists it.
+- Rules 2 and 5: added explanatory small text, unless the brief or an
+  approved design says Horizon asked for it; a sentence that repeats its heading
+  or button; a second entry to the same place. Removing a sentence that only
+  repeats its heading or button is not an ASK; removing an entry, control or
+  feature is, unless a design or plan Horizon approved lists it.
 - Rule 6: `grep -nE '[Bb]adge|[Pp]ill([^a-z]|$)|[Cc]hip|Tag|(^|[^a-z])tag'` — a
   label on a normal state. Filter controls are not findings; category tags stay
   for now (待 Horizon 确认 in the 界面 section).
